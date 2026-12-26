@@ -137,12 +137,40 @@ def test_retry_usage_unknown_is_distinct_from_empty_measurement():
     from playground.parallax.live.check_retry import assess
 
     retry = {"op": "retry", "usage": {"search": 1}}
-    known = assess([{"op": "apply", "usage": {}}, retry])
-    missing = assess([{"op": "apply"}, retry])
+    known = assess([{"op": "apply", "usage": {}}, retry], history_available=True)
+    missing = assess([{"op": "apply"}, retry], history_available=True)
     assert known["reported"] == missing["reported"] == {"search": 1}
     assert known["unreported"] == 0 and missing["unreported"] == 1
     assert missing["interpretation"] == "lower bound" and missing["attempts"] == 2
     assert assess([retry, retry])["reported"]["search"] == 2
+
+
+def test_retry_history_grades_travel_with_each_total(capsys):
+    from playground.parallax.live.check_retry import check_controls
+
+    check_controls()
+    assert capsys.readouterr().out.splitlines() == [
+        "usage-history-complete-exact | searches: exactly 1 | history: complete | "
+        "attempts: 2 | missing reports: 0",
+        "usage-crashed-attempt-counted | searches: at least 1 | history: crashed-attempt-recorded | "
+        "attempts: 2 | missing reports: 1",
+        "usage-history-unavailable-unknown | searches: at least 1 | history: unavailable | "
+        "attempts: unknown | missing reports: unknown",
+    ]
+
+
+def test_retry_totals_require_explicit_history_and_an_initial_attempt():
+    from playground.parallax.live.check_retry import assess
+
+    retry = {"op": "retry", "usage": {"search": 1}}
+    partial = [{"op": "apply", "usage": {}}, retry]
+    for row in (assess([retry]), assess([retry], history_available=True),
+                assess(partial), assess(partial, history_available=False)):
+        assert row["reported"] == {"search": 1} and row["history"] == "unavailable"
+        assert row["attempts"] is None and row["unreported"] is None
+        assert row["interpretation"] == "lower bound"
+    with pytest.raises(ValueError):
+        assess(partial, history_available="false")
 
 
 def disputed(port, keys):

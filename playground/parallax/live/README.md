@@ -328,22 +328,40 @@ and a JSON export in a disposable room.
 
 ### An interoperability exercise
 
-The [A2A skill outcomes discussion](https://github.com/a2aproject/A2A/issues/2670)
-asks what an agent actually delivered. Keep the agent's report separate
-from any evaluation. With a local copy of the experimental
-[retry examples](https://github.com/Chamudu/a2a_prop/blob/4ae3bb27adb37e3bc14184b0d949400f21865758/v1/vectors/retry.json),
-run the following from the Open Recursion root.
+For the [A2A retry discussion](https://github.com/a2aproject/A2A/issues/2670#issuecomment-8105605970),
+we hold the surviving retry fixed at one reported search and vary the
+history available to a consumer. Run all three [local controls](retry_history.json)
+from the repository root with Python alone.
+
+```sh
+python -m playground.parallax.live.check_retry
+```
+
+| History printed beside the total | Attempts | Missing reports | Searches |
+| --- | ---: | ---: | --- |
+| `complete` | 2 | 0 | Exactly 1 |
+| `crashed-attempt-recorded` | 2 | 1 | At least 1 |
+| `unavailable` | Unknown | Unknown | At least 1 |
+
+Here `usage: {}` explicitly measures no work. A recorded crash can leave a
+known attempt without a measurement. If only the retry survives, there is
+no way to count all attempts or missing reports. The local JSON uses
+`null` for those two unknown counts. The checker prints `unknown` for both.
+
+The local `assess` helper defaults to unavailable history. Declare
+`history_available=True` only for a complete list of attempts. Even then,
+a list starting with a retry cannot establish an exact total. A missing
+report alone does not establish a crash. The fixture marks that event
+explicitly with `crashed`. These fields are local to the exercise.
+
+To compare the seven experimental [upstream retry examples](https://github.com/Chamudu/a2a_prop/blob/4ae3bb27adb37e3bc14184b0d949400f21865758/v1/vectors/retry.json)
+as well, pass their file as an argument. This comparison treats those
+examples as complete step lists. It checks integer usage sums only.
+Task status, measurement accuracy and A2A conformance remain outside scope.
 
 ```sh
 python -m playground.parallax.live.check_retry /path/to/a2a_prop/v1/vectors/retry.json
 ```
-
-This compares integer usage totals only. It assumes an explicit empty
-usage object represents no usage in these examples. The extra local case
-omits the first usage report entirely. Have two members assess whether
-the total after a successful retry is exact. Retain any disagreement and
-record what measurement would settle it. This example neither implements
-the A2A protocol nor establishes that a reported measurement is correct.
 
 ```yaml
 provenance:
