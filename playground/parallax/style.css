@@ -284,3 +284,56 @@ button:disabled,select:disabled {opacity:.56;cursor:default}
   .modes {display:flex;gap:0 14px}
   #field .intro h1 {font-size:31px}
 }
+
+/* PARALLAX 04 */
+#observers .lab {background:#070d14ed;margin:0 0 20px}
+#observers .light {display:inline-block;flex-shrink:0;text-decoration:none}
+#observers label {display:grid;gap:6px;font-size:14px;color:var(--muted);min-width:0}
+#observers input,#observers select {font:15px system-ui;color:var(--text);background:#0b1521;border:1px solid #37485b;border-radius:8px;height:43px;padding:0 10px;width:100%;min-width:0}
+.obs-controls,#metrics,#pairReadout {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
+.obs-controls .wide {grid-column:1/-1}
+.obs-key {display:flex;flex-wrap:wrap;gap:18px;margin:24px 0 10px;color:var(--muted);font-size:14px}
+.obs-key span:before {display:inline-block;content:"";width:9px;height:9px;background:var(--sky);margin-right:8px;border-radius:2px}
+.obs-key span + span:before {background:var(--mint)}
+#levels>div {display:grid;grid-template-columns:158px 1fr 68px;gap:4px 14px;align-items:center;border-top:1px solid #25323e;padding:11px 0}
+#levels b {grid-row:span 2;font-weight:560;font-size:15px}
+#levels strong,#trend>div {font:14px var(--mono);color:var(--muted)}
+.track {background:#1b2835;height:10px;border-radius:3px;overflow:hidden}
+.track span {display:block;height:100%;background:var(--sky)}
+.after span {background:var(--mint)}
+#trade,#comparisonScore {background:#0b201f;border-left:2px solid var(--mint);color:#b1efdb;font-size:15px;padding:13px 16px;margin:17px 0 24px}
+#tiles {display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;margin:17px 0 10px}
+#tiles button {padding:10px 0;background:#141f2b;border-radius:8px;border:1px solid #334458;color:var(--muted);font:15px var(--mono)}
+#tiles .gain {background:#0c2a26;color:var(--mint);border-color:#2d685e}
+#tiles .loss {background:#2d2116;color:var(--gold);border-color:#795431}
+#tiles .both {color:var(--sky)}
+#tiles [aria-pressed=true],#tiles button:hover {border-color:white;box-shadow:0 0 0 1px white}
+#tiles small {display:block;font:12px system-ui;margin-top:3px}
+#pairReadout {grid-template-columns:repeat(2,minmax(0,1fr))}
+#pairReadout>div,#metrics>div {background:#101b27;border:1px solid #263748;padding:16px;border-radius:9px}
+#pairReadout p {margin-top:6px;font-size:14px}
+#observers details,#observers form {border-top:1px solid var(--line);padding-top:14px;margin:16px 0}
+#observers summary {cursor:pointer;font-size:15px}
+#observers details a {margin:0}
+#metrics {grid-template-columns:repeat(4,minmax(0,1fr))}
+#metrics b {font:600 clamp(21px,2vw,32px) var(--mono);display:block;margin:6px 0}
+#metrics small {color:var(--muted)}
+#trend>div {display:grid;grid-template-columns:175px 1fr 245px;align-items:center;gap:10px;margin:12px 0}
+#logbook {overflow-wrap:anywhere}
+#fileControls,#logStatus {margin-top:12px}
+#logStatus {color:var(--gold)}
+@media(max-width:1120px) {
+  #tiles {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .modes {flex-wrap:wrap}
+}
+@media(max-width:760px) {
+  #metrics {grid-template-columns:1fr 1fr;gap:8px}
+  #metrics>div {padding:10px}
+  .obs-controls,#pairReadout {grid-template-columns:minmax(0,1fr);gap:10px}
+  #levels>div {grid-template-columns:1fr 56px}
+  #levels b {grid-row:auto;grid-column:1/-1}
+  #trend>div {grid-template-columns:1fr;gap:4px;font-size:13px}
+  #tiles {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #observers .intro {align-items:flex-start;flex-direction:column}
+  #observers .field-heading {display:grid;grid-template-columns:minmax(0,1fr)}
+}

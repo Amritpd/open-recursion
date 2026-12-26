@@ -104,6 +104,8 @@ record will connect, compare with the atlas, then explore how geometry or
 shared AI sensors can change what an observation means. The separate
 **Path lab** traces a fictional signal to two institutions. Try changing
 who can inspect the original readings and see which explanations survive.
+**Observers** shows which pairs of explanations each institution can tell
+apart. Track forecast accuracy by domain and date in a separate offline ledger.
 
 ## Check whether a reviewed file changed
 
