@@ -99,8 +99,9 @@ or use the optional script with an [evidence trail](docs/evidence-trail.md).
 
 When two reports agree, did they draw on the same statement?
 [Project PARALLAX](playground/parallax/README.md) is an interactive
-Open NHI graph of four UAP retrieval claims. Follow the sources, inspect
-contrary evidence and see which dependencies remain unknown.
+Open NHI study of four UAP retrieval claims. Predict which sources a public
+record will connect, compare with the atlas, then explore how geometry or
+shared AI sensors can change what an observation means.
 
 ## Check whether a reviewed file changed
 

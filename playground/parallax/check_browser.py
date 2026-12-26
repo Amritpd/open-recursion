@@ -12,6 +12,7 @@ def check(browser, width):
     page.on("pageerror", lambda error: errors.append(error))
     page.on("request", lambda request: requests.append(request.url))
     page.goto(Path(__file__).with_name("index.html").resolve().as_uri())
+    page.locator("#mode-atlas").click()
     page.set_default_timeout(5000)
     for case in page.locator("#cases button").all():
         case.click()
@@ -43,6 +44,58 @@ def check(browser, width):
     page.close()
 
 
+def check_lab(browser, width, uri):
+    page = browser.new_page(viewport={"width": width, "height": 860}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error))
+    page.set_default_timeout(4000)
+    page.goto(uri)
+    assert page.locator("#motion").inner_text() == "Move stars"
+    page.locator("#motion").click()
+    page.wait_for_timeout(120)
+    page.locator("#motion").click()
+    for i, case in enumerate(page.locator("#rounds button").all()):
+        case.click()
+        page.wait_for_function(f"document.querySelectorAll('#rounds button')[{i}].ariaPressed === 'true'")
+        page.locator("#link-0").press("End")
+        page.locator("#link-1").press("Home")
+        assert page.locator("#ranking .recorded").count() == 0
+        page.locator("#reveal").click()
+        assert page.locator("#after").is_visible()
+        assert page.locator("#ranking .recorded").count() > 0
+        assert page.locator("#link-0").is_disabled()
+        if i == 0:
+            assert "0.000" in page.locator("#score").inner_text()
+        assert page.evaluate("document.body.scrollWidth <= innerWidth")
+        page.locator("#retry").click()
+        assert page.locator("#link-0").input_value() == "50"
+    page.locator(".future summary").click()
+    page.locator("#futureP").press("End")
+    with page.expect_download() as download:
+        page.locator("#download").click()
+    forecast = json.loads(download.value.path().read_text(encoding="utf-8"))
+    assert forecast["case"] == "metal" and forecast["probability"] == 1
+    assert forecast["status"] == "unresolved" and forecast["citation"] is None
+    page.locator("#mode-physics").click()
+    page.locator("#height").wait_for()
+    page.locator("#height").press("Home")
+    assert page.locator("#distance").inner_text() == "1 mm"
+    page.locator("#angle").press("End")
+    assert page.locator("#apparent").inner_text() == "0.99 c"
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    page.locator("#mode-ai").click()
+    page.locator("#share").wait_for()
+    for key, result in [("Home", "45.00%"), ("End", "8.33%")]:
+        page.locator("#share").press(key)
+        assert page.locator("#posterior").inner_text() == result
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    page.locator("#mode-atlas").click()
+    page.locator("#node-burchett").click()
+    assert page.locator("#title").inner_text() == "Tim Burchett"
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", help="optional path to an existing Chromium executable")
@@ -50,6 +103,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium)
         for width in (375, 1360):
+            check_lab(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check(browser, width)
             print(f"Browser checks passed at {width}px")
         browser.close()
