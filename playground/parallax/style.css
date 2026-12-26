@@ -213,3 +213,74 @@ details p,.lenses p,.lab a,#explanations p,.board a,.future label {margin-top:12
 .rank b {margin-right:auto}
 .rank span {color:var(--muted)}
 .rank .recorded {color:var(--mint)}
+
+/* PARALLAX 03 · synthetic path lab */
+#field .lab {margin:16px 0;background:#080d14ed}
+#field .fieldmap {background:#03070b8f}
+.samples,.field-heading {display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.samples button,.light {border-radius:9px;border:1px solid #425163;font-size:14px;padding:11px 15px;background:#0b111a}
+.samples [aria-pressed=true] {color:var(--mint);border-color:#458e7e;background:#0a2923}
+.samples .cta {background:var(--mint);margin:0}
+.samples .cta:hover {background:white}
+button:disabled,select:disabled {opacity:.56;cursor:default}
+#field label {display:flex;flex-direction:column;align-items:stretch;gap:6px;font-size:13px;color:var(--muted);min-width:0}
+#field input,#field select {color:var(--text);background:#0d1621;border:1px solid #37485b;border-radius:7px;width:100%;max-width:100%;height:43px;padding:0 10px;font:500 14px system-ui}
+#field select {cursor:pointer}
+#field .field-config {padding:18px 22px}
+.config-top,.config-rows {display:grid;grid-template-columns:1fr 1fr 2fr;gap:16px;align-items:center}
+#field .config-top p {font-size:14px}
+.config-rows {grid-template-columns:repeat(4,1fr);padding-top:14px}
+.field-config > .config-top {grid-template-columns:repeat(3,minmax(0,1fr))}
+#field #lensNote {margin:10px 0 0}
+.field-heading {justify-content:space-between}
+#survive {font:600 14px var(--mono);color:var(--mint)}
+#transport {margin:17px 0}
+.lane {display:grid;grid-template-columns:repeat(5,1fr);gap:25px;margin:12px 0}
+.stage {position:relative;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:13px 14px;background:#0d1921;border:1px solid #2d5557;border-radius:10px}
+.stage h3 {font-size:11px}
+.stage b {font-size:15px;line-height:1.34;font-weight:570;white-space:pre-wrap}
+.stage small {color:var(--muted)}
+.stage.many {border-color:#a2744c;background:#221c17}
+.stage.many h3 {color:var(--gold)}
+.stage + .stage:before {content:'→';position:absolute;right:calc(100% + 5px);top:calc(50% - 13px);color:var(--sky)}
+#inference,#suggest,#orderNote,#outcomeNote {color:var(--mint);font-size:15px;margin:15px 0}
+#field details {border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+#field .challenge label,#word {max-width:600px}
+#field table {border-collapse:collapse;width:100%;font-size:14px;margin:15px 0}
+#field th,#field td {padding:10px;text-align:left;border-block:1px solid var(--line)}
+#field td {color:#c7d5e4}
+#field thead {background:#151f2a}
+#field #resolve {margin-top:18px}
+#field #order .config-top {margin-top:12px}
+@media (max-width:900px) {
+  .lane {gap:15px}
+  .stage {padding:10px}
+  .stage + .stage:before {right:calc(100% + 1px);font-size:12px;top:calc(50% - 9px)}
+  .config-rows,.config-top {grid-template-columns:1fr 1fr}
+  .config-top p {grid-column:1/-1}
+}
+@media (max-width:740px) {
+  .modes {flex-wrap:wrap;gap:0 18px}
+  .modes a {padding:9px 0}
+  #transport {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;overflow-wrap:anywhere}
+  .lane {grid-template-columns:1fr;grid-template-rows:subgrid;grid-row:span 5;gap:20px;margin:0}
+  @supports not (grid-template-rows:subgrid) { .lane {display:flex;flex-direction:column} }
+  .stage {flex:1}
+  .stage b {font-size:14px}
+  .stage + .stage:before {content:'↓';font-size:15px;top:-22px;left:48%;right:auto}
+  #field table,#field tbody,#field tr,#field td,#field th {display:block}
+  #field thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #field tbody th {background:#17212e}
+  #field td {display:grid;grid-template-columns:42% 1fr;gap:12px;padding:6px;border:0}
+  #field td:before {content:attr(data-heading);color:var(--muted)}
+  #field tr {padding-bottom:8px}
+  #field .field-config {padding:14px}
+  .config-top,.config-rows {gap:10px}
+  .field-config > .config-top {grid-template-columns:1fr}
+}
+@media(max-width:490px) {
+  .config-top,.config-rows {grid-template-columns:1fr}
+  .samples button {width:100%}
+  .modes {display:flex;gap:0 14px}
+  #field .intro h1 {font-size:31px}
+}
