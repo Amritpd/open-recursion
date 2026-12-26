@@ -33,7 +33,7 @@ function upstream(id) {
 function navigate(item, id) {
   const hash = '#' + item.id + '/' + id;
   if (location.hash !== hash) history.pushState(null, '', hash);
-  render();
+  route();
 }
 
 function inspect(id) {
@@ -74,7 +74,7 @@ function renderMap() {
 function draw() {
   const wires = byId('wires');
   wires.replaceChildren();
-  if (listing) return;
+  if (!trail || byId('atlas').hidden || listing) return;
   const parent = byId('layout').getBoundingClientRect();
   const box = el => {
     const b = el.getBoundingClientRect();
@@ -181,6 +181,5 @@ byId('save').onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 };
-addEventListener('hashchange', render);
+
 new ResizeObserver(draw).observe(byId('layout'));
-render();

@@ -8,9 +8,13 @@
   <meta name="description" content="Follow four UAP retrieval claims through public testimony, coverage, archives and laboratory analysis.">
   <link rel="stylesheet" href="style.css">
   <script defer src="records.js"></script>
+  <script defer src="stars.js"></script>
+  <script defer src="prediction.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="lab.js"></script>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <header>
   <div class="wrap bar">
     <div class="brand">
@@ -22,11 +26,189 @@
       </svg>
       PARALLAX <span>Open NHI</span>
     </div>
-    <button id="about">How to read this</button>
+    <div class="controls"><button id="motion">Pause stars</button><button id="about">Guide</button></div>
   </div>
 </header>
 <main class="wrap">
   <noscript>Enable JavaScript to explore the graph. This page runs offline.</noscript>
+  <div class="modes" role="group" aria-label="Workspace">
+    <a href="#predict" id="mode-predict">Predict links</a>
+    <a href="#program/grusch" id="mode-atlas">Evidence atlas</a>
+    <a href="#physics" id="mode-physics">Physics</a>
+    <a href="#ai" id="mode-ai">Future AI</a>
+  </div>
+  <section id="predict" class="pane">
+    <div class="intro">
+      <div>
+        <div class="eyebrow">Open NHI &nbsp; / &nbsp; PARALLAX 02</div>
+        <h1>Predict the missing links</h1>
+        <p>Which sources will the next record connect? Set your odds, then reveal the evidence.</p>
+      </div>
+    </div>
+    <nav id="rounds" aria-label="Prediction cases"></nav>
+    <div class="prediction-grid">
+      <section class="lab">
+        <div class="eyebrow" id="roundTag"></div>
+        <h2 id="prompt"></h2>
+        <p id="brief"></p>
+        <div class="constellation">
+          <div id="candidates"></div>
+          <svg id="paths" viewBox="0 0 120 300" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 50 C65 50 45 150 120 150"/>
+            <path d="M0 150 H120"/>
+            <path d="M0 250 C65 250 45 150 120 150"/>
+          </svg>
+          <div class="destination">
+            <div class="orb" aria-hidden="true"><i></i></div>
+            <h3>Target record</h3>
+            <b id="target"></b>
+            <p id="when"></p>
+          </div>
+        </div>
+        <p class="fine">Each slider estimates a separate link. The values can sum to more than 100%.</p>
+        <details id="model">
+          <summary>Can the graph predict its own links?</summary>
+          <p id="modelTarget"></p>
+          <div id="ranking"></div>
+          <p class="fine">A simple model ranks earlier entries by how often their type links to this target type in the other three cases. Rank ties are preserved. Reveal the record to compare against the curated links.</p>
+          <p class="fine">This uses editorial order, not publication time. An unlisted link stays unknown. Ranks use (linked + 1) / (pairs + 2), giving unseen types a neutral weight. These are uncalibrated ranks, not credibility estimates.</p>
+        </details>
+      </section>
+      <aside class="board">
+        <div class="eyebrow">Historical replay</div>
+        <div id="before">
+          <h2>How to play</h2>
+          <p>Give each proposed link a probability. Some questions may remain open even after the record is public.</p>
+          <button id="reveal" class="cta">Reveal &amp; score →</button>
+          <p class="fine">Answers ship with the atlas. Practice only. Your estimates stay on this device.</p>
+        </div>
+        <div id="after" hidden aria-live="polite">
+          <h2 id="score"></h2>
+          <p id="coverage"></p>
+          <div id="explanations"></div>
+          <a id="citation" target="_blank" rel="noopener noreferrer"></a>
+          <p id="passage" class="fine"></p>
+          <a id="inspect">Inspect the recorded graph →</a>
+          <button class="cta" id="advance">Next case →</button>
+          <button id="retry">Retry this case</button>
+        </div>
+        <details>
+          <summary>How scoring works</summary>
+          <p>The Brier score averages (probability − outcome)² across resolved links. Yes is 1, no is 0. A perfect score is 0. Always picking 50% scores 0.25. Unknowns are omitted.</p>
+          <p>A negative label here concerns a specific passage. It says nothing about what exists outside that passage. The graph shows your hypotheses separately from the public record.</p>
+        </details>
+      </aside>
+    </div>
+    <details class="lab future">
+      <summary>Make a forward prediction</summary>
+      <p id="futureText"></p>
+      <p class="fine" id="deadline"></p>
+      <label>Chance of a documented link <output id="chance"></output>
+        <input type="range" min="0" max="100" value="50" id="futureP">
+      </label>
+      <button id="download" class="cta">Export dated forecast ↓</button>
+      <p class="fine">Review the forecast manually. Only mark yes with a dated, public citation that meets the criterion. A missing or inaccessible record stays unresolved. A local timestamp is editable.</p>
+    </details>
+  </section>
+  <section id="physics" class="pane" hidden>
+    <div class="intro"><div>
+      <div class="eyebrow">Physics &nbsp; / &nbsp; Model checks</div>
+      <h1>Could the geometry work?</h1>
+      <p>A coherent equation, a realizable source and an observed effect answer different questions.</p>
+    </div></div>
+    <div class="lenses">
+      <article class="lab">
+        <h3>01 &nbsp; Measured effect</h3>
+        <h2>Clocks at different heights</h2>
+        <p>A higher stationary clock near Earth runs slightly faster. JILA researchers measured the effect across a millimeter. Change the vertical separation to estimate the offset.</p>
+        <label class="axis" for="height">Height difference <output id="distance"></output></label>
+        <input type="range" id="height" min="-3" max="3" step="0.1" value="0">
+        <div class="ends"><span>1 mm</span><span>1 km</span></div>
+        <strong id="offset"></strong>
+        <p id="fraction"></p>
+        <p class="fine">Weak field approximation Δf/f ≈ gΔh/c², with g ≈ 9.81 m/s². This estimate ignores motion and local variations in gravity.</p>
+        <a href="https://www.nist.gov/news-events/news/2022/02/jila-atomic-clocks-measure-einsteins-general-relativity-millimeter-scale">NIST · JILA clock measurement</a>
+      </article>
+      <article class="lab">
+        <h3>02 &nbsp; Mathematical model</h3>
+        <h2>Engineering a spacetime metric</h2>
+        <div class="formula">G<sub>μν</sub> + Λg<sub>μν</sub> = (8πG/c⁴) T<sub>μν</sub></div>
+        <p>Einstein’s field equations relate spacetime geometry to stress and energy. Specify a metric and you can calculate the source it requires. Can known matter supply those stresses and remain stable as the configuration forms, moves and stops?</p>
+        <p>The original Alcubierre geometry requires exotic stress-energy. Fuchs and colleagues report a different, subluminal constant-velocity model satisfying energy conditions. That model leaves acceleration and practical construction open.</p>
+        <div class="refs">
+          <a href="https://www.einstein-online.info/en/explandict/einsteins-equation/">Einstein Online</a>
+          <a href="https://arxiv.org/abs/gr-qc/0009013">Alcubierre</a>
+          <a href="https://arxiv.org/abs/2105.03079">Energy constraints</a>
+          <a href="https://arxiv.org/abs/2405.02709">Fuchs et al.</a>
+        </div>
+      </article>
+    </div>
+    <div class="lenses">
+    <article class="lab">
+      <h3>03 &nbsp; An uncanny observation</h3>
+      <h2>Apparently faster than light</h2>
+      <p>A distant jet knot moves at 0.99 times light speed toward an observer at an angle. The second flash travels less distance to reach us than the first. That compresses the arrival interval.</p>
+      <label for="angle" class="axis">Angle from the line of sight <output id="degrees"></output></label>
+      <input id="angle" type="range" min="0" max="90" value="10">
+      <div class="ends"><span>Toward us</span><span>Across the sky</span></div>
+      <strong id="apparent"></strong>
+      <p>Apparent transverse speed. The actual speed stays at 0.99c.</p>
+      <p class="fine">For a distant source with β = v/c, the apparent speed in units of c is β sin θ / (1 − β cos θ). This astronomical example illustrates how viewing geometry changes an inference.</p>
+      <a href="https://science.nasa.gov/missions/hubble/hubble-video-shows-shock-collision-inside-black-hole-jet/">NASA · Apparent superluminal motion</a>
+    </article>
+    <article class="lab">
+      <h3>04 &nbsp; Connection to an observation</h3>
+      <h2>What would change the assessment?</h2>
+      <p>Choose a metric, observer paths and instrument locations in advance. Predict a signed timing or tidal signal, its magnitude and when it should appear. Compare independent clock records against ordinary motion, local gravity, synchronization errors and instrument drift. A null result can constrain a model only if the predicted effect exceeds measurement uncertainty.</p>
+      <p>None of the four trails here supplies such a test. Even a real timing anomaly would need an explanation before attributing it to engineering or intelligence. No probability of exotic propulsion is assigned.</p>
+      <a href="#metal/analysis">Compare what the metal analysis actually tested →</a>
+    </article>
+    </div>
+  </section>
+  <section id="ai" class="pane" hidden>
+    <div class="intro"><div>
+      <div class="eyebrow">Asymmetric intelligence &nbsp; / &nbsp; Synthetic scenario</div>
+      <h1>Two agents. How many sensors?</h1>
+      <p>A future AI may see more of the world than its human reviewer can inspect. Which observations can we verify?</p>
+    </div></div>
+    <div class="lenses">
+      <article class="lab">
+        <h3>Hypothetical monitoring system</h3>
+        <h2>Both agents report a signal</h2>
+        <p>The agents relay sensor readings exactly. They might query separate instruments, or both might read the same cached measurement.</p>
+        <svg viewBox="0 0 400 176" class="network" role="img" aria-label="Agent A always reads sensor one. Agent B may share sensor one or use sensor two.">
+          <path d="M112 42 H286" stroke="var(--mint)"/>
+          <path id="privateLine" d="M112 132 H286" stroke="var(--mint)"/>
+          <path id="sharedLine" d="M112 42 C215 42 180 132 286 132" stroke="var(--gold)" stroke-dasharray="6 4"/>
+          <rect x="2" y="21" width="110" height="42" rx="10"/><rect x="2" y="111" width="110" height="42" rx="10"/>
+          <rect x="286" y="21" width="112" height="42" rx="10"/><rect x="286" y="111" width="112" height="42" rx="10"/>
+          <text x="57" y="48">Sensor 1</text><text x="57" y="138">Sensor 2</text>
+          <text x="342" y="48">Agent A +</text><text x="342" y="138">Agent B +</text>
+        </svg>
+        <label class="axis" for="share">Prior chance of a shared reading <output id="q"></output></label>
+        <input id="share" type="range" min="0" max="100" value="50">
+        <div class="ends"><span>Separate</span><span>Shared</span></div>
+        <strong id="posterior"></strong>
+        <p>Chance of a real signal after two positive reports, under these assumptions.</p>
+      </article>
+      <article class="lab">
+        <h3>What the reviewer knows</h3>
+        <h2>Evidence access can be unequal</h2>
+        <p>Suppose the signal occurs in 1% of checks. Each sensor detects 90% of real signals and flags 10% of absent ones. Separate sensors are independent given the signal’s state. Sharing is independent of that state.</p>
+        <p>If both agents read one sensor, agreement adds no new observation. If their sensors are independent, the second detection changes the odds substantially.</p>
+        <details>
+          <summary>Show the calculation</summary>
+          <p>For prior sharing chance q and positive rate p, the likelihood of two positives is L(p) = qp + (1 − q)p². Apply Bayes’ rule using 0.01 L(0.90) divided by 0.01 L(0.90) + 0.99 L(0.10).</p>
+          <p>All rates are illustrative. They have no empirical connection to UAP testimony or any deployed AI system.</p>
+        </details>
+        <div class="limit"><b>What to ask the agents for</b>
+          <p>Get acquisition IDs, raw timestamps, cache lineage and calibration records. Request a fresh reading from a separately operated instrument before showing its operator the other verdicts.</p>
+        </div>
+        <a href="#predict/biology">Try the shared-source problem in the atlas →</a>
+      </article>
+    </div>
+  </section>
+  <section id="atlas" class="pane" hidden>
   <div class="intro">
     <div>
       <div class="eyebrow">Open Recursion &nbsp; / &nbsp; Public record atlas &nbsp; 01</div>
@@ -75,13 +257,15 @@
     <section><h3>What the trail shows</h3><p id="reading"></p></section>
     <section><h3>What would help next</h3><p id="next"></p></section>
   </div>
-  <footer><span>Selected records through November 2024 · Independence unresolved</span>
+  </section>
+  <footer><span>Open NHI · Selected U.S. records through November 2024</span>
     <a href="https://github.com/DeepNeuron/open-recursion" rel="noreferrer">Open Recursion on GitHub</a>
   </footer>
 </main>
 <dialog aria-labelledby="guide">
   <form method="dialog"><button>Close ×</button></form>
   <h2 id="guide">Reading PARALLAX</h2>
+  <p>Predict links to test what you expect to find in a public record. The atlas lets you check the sources directly. Physics examines whether an explanation makes measurable predictions. Future AI explores how access to a shared instrument changes the value of agreement.</p>
   <p>These four curated U.S. cases illustrate how claims travel. A document can verify that someone made a statement while leaving the underlying event unresolved.</p>
   <p>Choose a node to see the source, passage and limits. Arrows lead from a referenced item, question or input toward the discussion or check. Read each relationship in the inspector. A parallel statement need not have caused the other one.</p>
   <p>Dashed arrows mark a gap in the account. Each gap describes missing information. It represents no particular number of people. Separate gaps could overlap.</p>
