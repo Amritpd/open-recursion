@@ -35,7 +35,7 @@ def request(port, token, body=None, tag=None, expected=200):
             client.request("POST", "/v1/events", json.dumps(body), headers)
         res = client.getresponse()
         data = res.read()
-        assert res.status == expected, data
+        assert res.status in (expected if isinstance(expected, tuple) else (expected,)), data
         return json.loads(data) if data else None, res.getheader("ETag")
     finally:
         client.close()
@@ -143,3 +143,112 @@ def test_retry_usage_unknown_is_distinct_from_empty_measurement():
     assert known["unreported"] == 0 and missing["unreported"] == 1
     assert missing["interpretation"] == "lower bound" and missing["attempts"] == 2
     assert assess([retry, retry])["reported"]["search"] == 2
+
+
+def disputed(port, keys):
+    reviewer, critic, producer = keys
+    request(port, reviewer, event("challenge", 0, role="Audit"))
+    request(port, producer, event("evidence", 1, target=1, source="Two merge badges"))
+    request(port, critic, event("dissent", 2, target=2, revisit="Verify main at a named revision"))
+    request(port, producer, event("revision", 3, key="fix", target=2, source="Tree B"))
+
+
+def test_resolution_reopens_on_exact_supersession_and_survives_restart(tmp_path):
+    path = tmp_path / "reconcile.sqlite3"
+    keys = [provision(path, name, "human") for name in ("judge", "critic", "author")]
+    judge, critic, author = keys
+    with running(path) as port:
+        disputed(port, keys)
+        case = request(port, critic)[0]["objections"][0]
+        assert case["severity"] == "unspecified"
+        assert case["evidence"] is None and case["correction"] is None
+        assert case["status"] == "open"  # Revising disputed work alone settles nothing.
+        close = event("resolve", 4, "Verified the file at B", key="review", target=3, basis=4)
+        for party in (author, critic):
+            request(port, party, close, expected=403)
+        request(port, judge, close)
+        request(port, critic, event("response", 5, key="note", target=3))
+        request(port, judge, event("decision", 6, key="act", target=1))
+        state = request(port, judge)[0]
+        assert state["objections"][0]["status"] == "resolved"
+        assert state["objections"][0]["basis"] == 4
+        assert state["dissent"] == [3]
+        request(port, author, event("revision", 7, key="new", target=4, source="Tree C"))
+        assert request(port, judge, close)[0] == {"id": 5, "replay": True}
+        request(port, judge, event("resolve", 8, key="stale", target=3, basis=4), expected=409)
+        before = request(port, judge)[0]
+        assert before["objections"][0]["status"] == "open"
+        assert before["objections"][0]["timeline"] == [3, 5, 6, 8]
+        assert before["events"][4]["author"] == "judge"
+        assert before["events"][4]["basis"] == 4
+    with running(path) as port:
+        assert request(port, judge)[0] == before
+        request(port, judge, event("resolve", 8, key="again", target=3, basis=8))
+        assert request(port, critic)[0]["objections"][0]["timeline"] == [3, 5, 6, 8, 9]
+
+
+def test_risk_is_a_named_choice_not_a_factual_resolution(room):
+    port, keys = room
+    judge, critic, author = keys
+    disputed(port, keys)
+    risk = event("accept_risk", 4, "Can validate later", key="risk", target=3, scope="Local demo only")
+    request(port, author, risk, expected=403)
+    request(port, judge, event("accept_risk", 4, key="blank", target=3, scope=" "), expected=400)
+    request(port, judge, risk)
+    state = request(port, judge)[0]
+    case = state["objections"][0]
+    assert case["status"] == "risk_accepted" and case["basis"] is None
+    assert state["events"][case["since"]-1]["author"] == "reviewer"
+    request(port, judge, event("resolve", 5, key="also", target=3, basis=4), expected=409)
+    request(port, critic, event("reopen", 4, key="old", target=3), expected=409)
+    request(port, critic, event("reopen", 5, key="return", target=3))
+    request(port, critic, event("reopen", 6, key="twice", target=3), expected=409)
+    request(port, judge, event("resolve", 6, key="reuse", target=3, basis=4), expected=409)
+    assert request(port, judge)[0]["objections"][0]["timeline"] == [3, 5, 6]
+
+
+def test_basis_scope_authority_and_freshness(room, tmp_path):
+    port, keys = room
+    judge, critic, author = keys
+    disputed(port, keys)
+    bot = provision(tmp_path / "room.sqlite3", "other", "ai")
+    request(port, bot, event("resolve", 4, target=3, basis=4), expected=403)
+    request(port, bot, event("accept_risk", 4, target=3, scope="demo"), expected=403)
+    request(port, judge, event("challenge", 4, key="other", role="Analyze"))
+    request(port, author, event("evidence", 5, key="wrong", target=5, source="Other task"))
+    request(port, judge, event("evidence", 6, key="self", target=1, source="Own assertion"))
+    for basis, code in [(7, 403), (6, 400), (5, 400), (2, 409), (True, 400), (9, 400)]:
+        request(port, judge, event("resolve", 7, key="bad", target=3, basis=basis), expected=code)
+    request(port, judge, event("resolve", 7, key="none", target=3), expected=400)
+    request(port, judge, event("resolve", 7, key="wrong-id", target=4, basis=4), expected=400)
+    request(port, judge, event("resolve", 4, key="old", target=3, basis=4), expected=409)
+    request(port, judge, event("resolve", 7, key="ok", target=3, basis=4))
+    request(port, author, event("revision", 8, key="other", target=6, source="Other change"))
+    assert request(port, judge)[0]["objections"][0]["status"] == "resolved"
+
+
+def test_detailed_dissent_and_competing_settlements(room):
+    port, keys = room
+    judge, critic, author = keys
+    disputed(port, keys)
+    note = event("dissent", 4, key="details", target=2, revisit="Retest", severity="high",
+                 correction="Cite the exact commit", evidence=4)
+    for field, bad in [("evidence", False), ("evidence", 1), ("severity", "fake"), ("correction", "")]:
+        request(port, critic, dict(note, event=dict(note["event"], **{field: bad})), expected=400)
+    request(port, critic, note)
+    request(port, author, event("revision", 5, key="latest", target=4, source="Tree D"))
+
+    def settle(i):
+        message = event("resolve", 6, key=f"race{i}", target=5, basis=6)
+        return request(port, judge, message, expected=(200, 409))[0]
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        replies = list(pool.map(settle, range(2)))
+        assert sum(r.get("id") == 7 for r in replies) == 1
+        assert sum("Review the current record" in r.get("error", "") for r in replies) == 1
+    state = request(port, author)[0]
+    assert state["version"] == 7
+    first, second = state["objections"]
+    assert first["status"] == "open" and second["status"] == "resolved"
+    assert second["severity"] == "high" and second["evidence"] == 4
+    assert second["correction"] == "Cite the exact commit"

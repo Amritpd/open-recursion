@@ -36,3 +36,13 @@ article div {font:13px/1.6 ui-monospace,monospace;color:#b5c8da}
   .columns>div {min-width:0}
   #join {margin-top:6vh}
 }
+
+#minority .case {border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:14px;margin-bottom:12px}
+#minority .resolved {border-left-color:var(--mint)}
+#minority .risk_accepted {border-left-color:var(--sky)}
+.case b {display:block;font-size:15px;margin-bottom:6px}
+.case summary {color:var(--sky);cursor:pointer;margin:12px 0}
+.case details article {padding-left:10px}
+.case .bar {gap:6px}
+.case button {font:13px system-ui;padding:9px 10px}
+#active,#archive {font-size:13px;padding:8px 10px}

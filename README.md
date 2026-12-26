@@ -120,7 +120,8 @@ simulated observations actually reconcile the clock readings.
 and AI to tasks, and compares acting now with one more observation.
 [Live Council](playground/parallax/live/README.md) connects human browsers
 and MCP agents to a persistent shared record. Try a matched task, challenge
-a conclusion, and check what survives the next revision.
+a conclusion, and see why an objection reopens when someone revises
+the evidence that settled it.
 
 ## Check whether a reviewed file changed
 

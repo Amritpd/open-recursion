@@ -7,8 +7,12 @@ import secrets
 import sqlite3
 from contextlib import closing, contextmanager
 
+from .reconciliation import (DETAILS, TRANSITIONS, Conflict, review,
+                             validate_dissent, validate_transition)
+
 ROLES = ("Acquire", "Analyze", "Audit")
 FIELDS = {
+    **TRANSITIONS,
     "challenge": {"role"},
     "evidence": {"source", "target"},
     "revision": {"source", "target"},
@@ -17,10 +21,6 @@ FIELDS = {
     "decision": {"target"},
     "probe": {"target", "outcomes"},
 }
-
-
-class Conflict(ValueError):
-    pass
 
 
 @contextmanager
@@ -95,7 +95,9 @@ def snapshot(path, token, known=None):
             return tag, None
         history = events(db)
         superseded = {e["target"] for e in history if e["type"] == "revision"}
-        return tag, dict(format="PARALLAX-011/v1", me=name, kind=kind, version=version,
+        cases = list(review(history).values())
+        return tag, dict(format="PARALLAX-012/v1", me=name, kind=kind, version=version,
+                         objections=cases,
                          members=members, events=history, profiles=profiles(history),
                          evidence=[e["id"] for e in history if e["type"] in ("evidence", "revision")
                                    and e["id"] not in superseded],
@@ -109,11 +111,15 @@ def require(condition, message):
 
 def validate(payload, name, kind, history):
     action = payload.get("type")
-    require(isinstance(action, str) and action in FIELDS and
-            set(payload) == FIELDS[action] | {"type", "text", "seen"}, "Invalid event fields.")
+    require(isinstance(action, str) and action in FIELDS, "Invalid event type.")
+    required = FIELDS[action] | {"type", "text", "seen"}
+    if action in TRANSITIONS:
+        required = required | {"target"}
+    optional = DETAILS if action == "dissent" else set()
+    require(required <= set(payload) <= required | optional, "Invalid event fields.")
     seen = payload["seen"]
     require(type(seen) is int and 0 <= seen <= len(history), "Invalid snapshot version.")
-    for key in ("text", "source", "revisit"):
+    for key in ("text", "source", "revisit", "scope", "correction"):
         if key in payload:
             value = payload[key]
             require(isinstance(value, str) and value.strip() and len(value) <= 2000,
@@ -123,6 +129,8 @@ def validate(payload, name, kind, history):
             raise PermissionError("Only a human may record a decision or matched assessment.")
         if seen != len(history):
             raise Conflict("New contributions arrived. Read them before committing.")
+    if action in TRANSITIONS and seen != len(history):
+        raise Conflict("Review the current record before changing an objection.")
     if action == "challenge":
         require(payload["role"] in ROLES, "Choose Acquire, Analyze or Audit.")
         return
@@ -133,6 +141,10 @@ def validate(payload, name, kind, history):
 
     target = payload["target"]
     parent = lookup(target)
+    if action == "dissent":
+        return validate_dissent(payload, parent, history, lookup)
+    if action in TRANSITIONS:
+        return validate_transition(payload, parent, history, lookup, name, kind)
     if action in ("evidence", "decision", "probe"):
         require(parent["type"] == "challenge", "Select a challenge.")
     if action == "revision":
