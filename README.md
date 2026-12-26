@@ -101,7 +101,9 @@ When two reports agree, did they draw on the same statement?
 [Project PARALLAX](playground/parallax/README.md) is an interactive
 Open NHI study of four UAP retrieval claims. Predict which sources a public
 record will connect, compare with the atlas, then explore how geometry or
-shared AI sensors can change what an observation means.
+shared AI sensors can change what an observation means. The separate
+**Path lab** traces a fictional signal to two institutions. Try changing
+who can inspect the original readings and see which explanations survive.
 
 ## Check whether a reviewed file changed
 

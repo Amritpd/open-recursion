@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>PARALLAX · Open NHI</title>
-  <meta name="description" content="Follow four UAP retrieval claims through public testimony, coverage, archives and laboratory analysis.">
+  <meta name="description" content="Test competing explanations for two reports in a synthetic signal lab, or trace four UAP retrieval claims through public records.">
   <link rel="stylesheet" href="style.css">
   <script defer src="records.js"></script>
   <script defer src="stars.js"></script>
   <script defer src="prediction.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="field.js"></script>
   <script defer src="lab.js"></script>
+  <script defer src="field-ui.js"></script>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -32,12 +34,114 @@
 <main class="wrap">
   <noscript>Enable JavaScript to explore the graph. This page runs offline.</noscript>
   <div class="modes" role="group" aria-label="Workspace">
+    <a href="#field" id="mode-field">Path lab</a>
     <a href="#predict" id="mode-predict">Predict links</a>
     <a href="#program/grusch" id="mode-atlas">Evidence atlas</a>
     <a href="#physics" id="mode-physics">Physics</a>
     <a href="#ai" id="mode-ai">Future AI</a>
   </div>
-  <section id="predict" class="pane">
+  <section id="field" class="pane" hidden>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">PARALLAX 03 &nbsp; / &nbsp; Synthetic world</div>
+        <h1>Predictive epistemic graphs</h1>
+        <p>Follow a signal from a possible source to two final reports. Which explanations survive?</p>
+      </div>
+      <button class="light" id="fieldReset">Reset scenario</button>
+    </div>
+    <div class="samples" role="group" aria-label="Load an example">
+      <button data-sample="loss">A signal disappears</button>
+      <button data-sample="silence">Two silent institutions</button>
+      <button data-sample="copy">One record, two reports</button>
+      <button data-sample="audit">Unequal source access</button>
+    </div>
+    <div class="lab field-config">
+      <div class="config-top">
+        <label>Candidate intelligence<select id="lens"></select></label>
+        <label>Evidence lineage<select id="route"></select></label>
+        <label>Source decision log<select id="sourceLog"></select></label>
+      </div>
+      <p id="lensNote" class="fine"></p>
+
+      <div class="config-rows">
+        <label>Institution A · access<select id="accessA"></select></label>
+        <label>Report A · window 2<select id="reportA"></select></label>
+        <label>Institution B · access<select id="accessB"></select></label>
+        <label>Report B · window 2<select id="reportB"></select></label>
+      </div>
+      <details id="prior">
+        <summary>Condition on one additional observation</summary>
+        <div class="config-top">
+          <label>Earlier check<select id="priorCheck"></select></label>
+          <label>Observed outcome<select id="priorValue"></select></label>
+          <p id="priorNote" class="fine"></p>
+        </div>
+      </details>
+    </div>
+    <section class="lab fieldmap" aria-label="Paths consistent with the final reports">
+      <div class="field-heading"><h2>Distortion possibility field</h2><span role="status" id="survive"></span></div>
+      <p class="fine">Amber cells have multiple possible values. Read each pair in time order. + detected, − covered with no detection, ? no coverage.</p>
+      <div id="transport"></div>
+      <div id="inference"></div>
+      <details>
+        <summary>How the paths work</summary>
+        <p>Two windows describe a hypothetical radio feature. The emitter, transmission path and receiver can each change what gets recorded. Path B either collects separately or reuses A’s acquisition. Its access to a source log is a separate permission.</p>
+        <p>Source access gives an institution the readings and permission to check the log. Even with permission, an opaque source yields no verifiable decision record. The log setting applies to both institutions. Readings alone retain timing. Summary access reports whether either window had a hit. No access produces no release in this toy model. Unknown access branches over all four. Changing the source label changes the audit question only.</p>
+        <p>The field is the union of values from compatible paths. Cells cannot be combined freely. Inspect one hypothesis below or export the exact joint paths. Counts describe possibilities under the rules, never odds. A mismatch may mean the rules are incomplete.</p>
+      </details>
+    </section>
+    <section class="lab" id="comparison">
+      <div class="field-heading"><h2>Competing predictions</h2><label>Trace one model<select id="isolate"></select></label></div>
+      <p class="fine">Rows predict readings before filtering by reports. Status reflects the filters. Select a compatible model to trace its path above. Infrared excess is a scenario assumption.</p>
+      <div id="hypotheses"></div>
+      <p id="modelNote"></p>
+      <details>
+        <summary>What would count as active technosignature reduction?</summary>
+        <p>Here the source feature drops below threshold in the second window, an infrared excess persists, and a trusted control record explicitly attributes the change to a reduction directive. A scheduled pause has identical physical readings in this example. Only the stipulated log distinguishes these two mechanisms. Try changing Source decision log to Cannot verify decisions while keeping the same institutional permissions. Neither identifies the intelligence behind the signal.</p>
+        <p>An unknown or inaccessible log stays unresolved. A non-detection alone cannot establish a masking intent. Real measurements would need matched exposure, coverage and sensitivity limits, independent calibration and checks for interference and ordinary backgrounds. These six models are deliberately incomplete.</p>
+        <a href="https://science.nasa.gov/universe/search-for-life/searching-for-signs-of-intelligent-life-technosignatures/">NASA · Technosignature searches and infrared backgrounds</a>
+      </details>
+    </section>
+    <section class="lab challenge">
+      <h2>Which observation would separate them?</h2>
+      <p class="fine">Compare checks across all compatible models. The guaranteed reduction is the smallest number ruled out over modeled outcomes, assuming the check resolves. A follow-up may require new access to the underlying records. Leave unavailable readings unresolved.</p>
+      <div id="suggest"></div>
+      <label>Next check<select id="probe"></select></label>
+      <p id="rule"></p>
+      <div id="forecast"></div>
+      <div class="samples">
+        <button class="cta" id="lock">Freeze predictions</button>
+        <button class="light" id="exportField" disabled>Export forecast ↓</button>
+        <button class="light" id="unlock" hidden>New comparison</button>
+      </div>
+      <div id="resolve" hidden>
+        <label>Test a hypothetical outcome<select id="outcome"></select></label>
+        <p id="outcomeNote" role="status"></p>
+        <p class="fine">Exploration only. Export contains the original forecast before the hypothetical outcome. A local timestamp does not establish priority.</p>
+      </div>
+    </section>
+    <section class="lab" id="order">
+      <h2>What changes when the order changes?</h2>
+      <p>Keep the two input records fixed. Compare isolating window 2 before summarizing against asking for window 2 after timing has been discarded.</p>
+      <div class="config-top">
+        <label>First mechanism<select id="firstModel"></select></label>
+        <label>Second mechanism<select id="secondModel"></select></label>
+        <p class="fine">Controlled comparison at receiver A, independent of the access settings above.</p>
+      </div>
+      <div id="orders"></div>
+      <p id="orderNote" role="status"></p>
+      <details>
+        <summary>Connection to Epistemic Holonomy · Try the spin example</summary>
+        <p>The reporting operations discard information. Their order can change distinguishability even without agency. They have no general inverse, so this is an order comparison rather than a geometric loop.</p>
+        <p>The linked quantum model uses reversible rotations, starting at +Z. A rotates by π/3 about y. B rotates by ±π/2 about z under two alternatives. Try up to nine chronological operations and compare squared trace distances.</p>
+        <label>Operation sequence<input id="word" type="text" maxlength="9" autocomplete="off" spellcheck="false" value="ABABABAAB"></label>
+        <p id="quantum" role="status"></p>
+        <p class="fine">D² is one quarter of the squared separation of the final Bloch vectors. The pinned repository gives a grouped ceiling of 3/4 for this angle and alphabet. This browser calculation illustrates individual words only. It does not reproduce the symbolic minimality proof or establish a quantum effect in reporting.</p>
+        <a href="https://github.com/DeepNeuron/epistemic-holonomy/tree/b39b6fa6f4d945fc3379c42e907ec8cc8ac2c15a">Pinned Epistemic Holonomy certificate · b39b6fa</a>
+      </details>
+    </section>
+  </section>
+  <section id="predict" class="pane" hidden>
     <div class="intro">
       <div>
         <div class="eyebrow">Open NHI &nbsp; / &nbsp; PARALLAX 02</div>
@@ -258,13 +362,14 @@
     <section><h3>What would help next</h3><p id="next"></p></section>
   </div>
   </section>
-  <footer><span>Open NHI · Selected U.S. records through November 2024</span>
+  <footer><span>Open NHI · Synthetic models and selected U.S. records through November 2024</span>
     <a href="https://github.com/DeepNeuron/open-recursion" rel="noreferrer">Open Recursion on GitHub</a>
   </footer>
 </main>
 <dialog aria-labelledby="guide">
   <form method="dialog"><button>Close ×</button></form>
   <h2 id="guide">Reading PARALLAX</h2>
+  <p>The Path lab works backward from reports to compatible explanations. Choose an example, change one access setting, then freeze the predictions and try an outcome. All paths are fictional and separate from the four public cases.</p>
   <p>Predict links to test what you expect to find in a public record. The atlas lets you check the sources directly. Physics examines whether an explanation makes measurable predictions. Future AI explores how access to a shared instrument changes the value of agreement.</p>
   <p>These four curated U.S. cases illustrate how claims travel. A document can verify that someone made a statement while leaving the underlying event unresolved.</p>
   <p>Choose a node to see the source, passage and limits. Arrows lead from a referenced item, question or input toward the discussion or check. Read each relationship in the inspector. A parallel statement need not have caused the other one.</p>

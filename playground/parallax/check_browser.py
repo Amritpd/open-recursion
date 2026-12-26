@@ -50,6 +50,7 @@ def check_lab(browser, width, uri):
     page.on("pageerror", lambda error: errors.append(error))
     page.set_default_timeout(4000)
     page.goto(uri)
+    page.locator("#mode-predict").click()
     assert page.locator("#motion").inner_text() == "Move stars"
     page.locator("#motion").click()
     page.wait_for_timeout(120)
@@ -96,6 +97,61 @@ def check_lab(browser, width, uri):
     page.close()
 
 
+def check_field(browser, width, uri):
+    page = browser.new_page(viewport={"width": width, "height": 860}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error))
+    page.set_default_timeout(4000)
+    page.goto(uri)
+    get = page.locator
+    assert get("#survive").inner_text().startswith("4 / 6")
+    assert get(".lane .stage").count() == 10
+    get('[data-sample="silence"]').click()
+    assert get("#survive").inner_text().startswith("6 / 6")
+    get("#accessA").select_option("raw")
+    assert get("#survive").inner_text().startswith("0 / 6")
+    assert get("#lock").is_disabled()
+    get('[data-sample="copy"]').click()
+    assert "one acquisition" in get("#inference").inner_text()
+    get('[data-sample="audit"]').click()
+    assert get("#survive").inner_text().startswith("3 / 6")
+    get("#prior summary").click()
+    get("#priorValue").select_option("10")
+    assert get("#survive").inner_text().startswith("2 / 6")
+    get("#lens").select_option("nhi")
+    get("#isolate").select_option("active")
+    assert "directive" in get("#modelNote").inner_text()
+    get("#lock").click()
+    assert get("#priorValue").is_disabled() and get("#lens").is_disabled()
+    get("#outcome").select_option("reduction")
+    assert get("#outcomeNote").inner_text() == "Still compatible · Active signature reduction"
+    with page.expect_download() as download:
+        get("#exportField").click()
+    data = json.loads(download.value.path().read_text(encoding="utf-8"))
+    assert data["check"] == "auditA" and data["lens"] == "nhi"
+    assert data["assumptions"]["prior"] == {"key": "rawB", "outcome": "10"}
+    assert [r["id"] for r in data["paths"]] == ["pause", "active"]
+    assert "outcome" not in data
+    get("#outcome").select_option("any")
+    assert "Routine pause" in get("#outcomeNote").inner_text()
+    get("#outcome").select_option("none")
+    assert "Outside all" in get("#outcomeNote").inner_text()
+    get("#unlock").click()
+    get("#sourceLog").select_option("opaque")
+    assert "No single check" in get("#suggest").inner_text()
+    assert "Log unavailable" in get("#forecast").inner_text()
+    get("#order details summary").click()
+    assert "0.949219" in get("#quantum").inner_text()
+    assert "0.000000" in get("#quantum").inner_text()
+    get("#word").fill("AB")
+    assert "0.750000" in get("#quantum").inner_text()
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    get("#fieldReset").click()
+    assert get("#survive").inner_text().startswith("4 / 6")
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", help="optional path to an existing Chromium executable")
@@ -103,6 +159,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium)
         for width in (375, 1360):
+            check_field(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_lab(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check(browser, width)
             print(f"Browser checks passed at {width}px")

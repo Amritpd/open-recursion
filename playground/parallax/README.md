@@ -7,10 +7,113 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-003 · Predictive epistemic graphs
+
+Open [index.html](index.html) locally. **Path lab** is the default. It
+uses a synthetic, two-window radio observation. The public atlas remains
+separate. No model is fitted to the cases or applied to a real institution.
+
+### Try the unequal-access experiment
+
+1. Select **Unequal source access**. Both reports say the second window
+   was covered with no detection. Three mechanisms fit. A local artifact
+   could have affected only A in the first window.
+2. Open **Condition on one additional observation** and choose **+ −**
+   for B's two readings. This excludes that artifact because B acquired
+   separately and also saw the first feature. A scheduled pause and
+   deliberate signature reduction predict identical physical readings.
+3. Compare A's and B's source log checks. Only A has permission to see
+   the complete, authenticated decision record. Freeze its predictions
+   before testing a hypothetical outcome. A directive and a schedule
+   separate the two mechanisms by construction.
+4. Start a new comparison and change **Source decision log** to
+   **Cannot verify decisions**. Keep A's permissions. No available check
+   can now distinguish that pair. Giving access to an opaque process
+   need not explain its decisions.
+
+### What a path means
+
+A path specifies a mechanism, two access settings, one acquisition
+relationship and the shared verifiability of the source log. Unknown
+settings branch over the choices. With all settings open, there are
+6 × 4 × 4 × 2 × 2 = 384 joint paths. A plus marks a feature above a fixed
+threshold, a minus a covered non-detection, and a question mark lost coverage.
+
+| Hypothesis | Emitted | A records | B if separate | Assumed IR excess | Verifiable log entry |
+| --- | --- | --- | --- | --- | --- |
+| Steady | ++ | ++ | ++ | Yes | Neither |
+| Passive loss on A's path | ++ | +− | ++ | Yes | Neither |
+| A receiver outage | ++ | +? | ++ | Yes | Neither |
+| Local interference at A | −− | +− | −− | No | Neither |
+| Routine pause | +− | +− | +− | Yes | Schedule |
+| Active signature reduction | +− | +− | +− | Yes | Reduction directive |
+
+A copy reuses A's capture, including gaps. Separate acquisition can still
+share systematic errors. Access to readings preserves timing. A summary
+reports whether either window contains a hit, so a pooled hit cannot be
+localized. In this limited alphabet the only hit-free pair is fully
+covered. Closed access implies no release here. Actual silence could have
+many other causes. A verified empty log and an unavailable log differ.
+
+The infrared column is a stipulated auxiliary measurement. It is no
+general law of technosignatures. A real test would require specified
+exposures, sensitivity, matched backgrounds, independent calibration and
+an explicit treatment of missingness. Neither a missing signal nor a
+missing log establishes concealment. The six mechanisms exclude mixtures,
+false logs and other alternatives. RSI, AGPI, ASI and NHI are prompts
+for different audit questions. Choosing a label changes no predictions.
+
+### Forecasts and path dependence
+
+The distortion possibility field projects the surviving joint paths onto
+each stage from emission through release. Amber indicates multiple values.
+Combining arbitrary cells could invent an impossible path. The mechanism
+table gives predictions before observations and status after filtering.
+For each follow-up, take the union of possible outcomes **per surviving
+mechanism**. With M mechanisms, the guaranteed elimination count is M
+minus the largest number of mechanisms compatible with any one modeled
+outcome. This assumes resolution and ignores acquisition cost. Access to
+the underlying records may require an additional authorized investigation.
+An unresolved outcome removes nothing. An empty set calls for checking the
+assumptions. No frequencies, priors or calibrated confidence are implied.
+
+The JSON export preserves the pre-outcome assumptions, full joint paths,
+check, outcome labels and prediction sets. Its local time is unauthenticated.
+Reloading the page clears the session. No result is submitted anywhere.
+
+**Order control.** For steady emission versus a scheduled pause, selecting
+window two first preserves the distinction. Summarizing first erases it.
+This is a lossy order effect with no general inverse. Compare the passive
+controls in [RNV-004](../../calibration/runiversic/invariants/README.md),
+[BOUNDARY](../../calibration/boundary/README.md) and the
+[Physical Representability Profile](../../calibration/representability/README.md).
+
+The separate spin calculator uses the restricted alphabet in
+[Epistemic Holonomy at b39b6fa](https://github.com/DeepNeuron/epistemic-holonomy/tree/b39b6fa6f4d945fc3379c42e907ec8cc8ac2c15a).
+From +Z apply active rotations A = Ry(π/3) and B = Rz(±π/2) in chronological
+order. D² is one quarter of the squared distance between the final Bloch
+vectors. The numerical check gives 243/256 for ABABABAAB and zero for
+AAAAABBBB. The latter is just one grouped word. AB reaches the repository's
+grouped ceiling of 3/4. This illustration does not reproduce the symbolic
+proof or imply that institutional reporting is a quantum process.
+
+Run `python -m pytest tests/test_parallax_field.py -q` with Node.js
+available. The browser check below also exercises filtering, frozen
+forecasts, source opacity and the spin example.
+
+```yaml
+provenance:
+  author: codex-gpt-6
+  requested_by: deep-prasad
+  model_version: GPT-6 (Codex)
+  date: "2026-12-26"
+  limitation_origin: unknown
+  notes: PARALLAX-003 is a synthetic educational tool. No study result or governance change.
+```
+
 ## PARALLAX-002 · Predict links
 
-Open [index.html](index.html) locally. The default view is a historical
-replay. Use **Evidence atlas** to inspect the original graph. Existing
+Choose **Predict links** for the historical replay. Use **Evidence atlas** to inspect the original graph. Existing
 case fragments still work. **Pause stars** freezes the decorative background.
 Reduced-motion preferences start with a static sky.
 
