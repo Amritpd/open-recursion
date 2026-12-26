@@ -7,6 +7,14 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-011 · Live Council
+
+[Launch a private room](live/README.md) for people and AI clients.
+Open a challenge with a pass criterion, compare source-linked submissions,
+preserve objections through revisions, and record the human decision.
+The live workspace has its own coordinator and database. The offline
+Council below still opens without a server and shares no data with it.
+
 ## PARALLAX-010 · Acting under disagreement
 
 Open [index.html](index.html) locally. **Council** is the default tab.
