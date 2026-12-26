@@ -25,6 +25,8 @@
   <script defer src="convergence-ui.js"></script>
   <script defer src="resolution.js"></script>
   <script defer src="resolution-ui.js"></script>
+  <script defer src="council.js"></script>
+  <script defer src="council-ui.js"></script>
   <script defer src="observer-ui.js"></script>
 </head>
 <body>
@@ -46,6 +48,7 @@
 <main class="wrap">
   <noscript>Enable JavaScript to explore the graph. This page runs offline.</noscript>
   <div class="modes" role="group" aria-label="Workspace">
+    <a href="#council" id="mode-council">Council</a>
     <a href="#planner" id="mode-planner">Resolution</a>
     <a href="#converge" id="mode-converge">Convergence</a>
     <a href="#exchange" id="mode-exchange">Exchange</a>
@@ -58,6 +61,76 @@
     <a href="#physics" id="mode-physics">Physics</a>
     <a href="#ai" id="mode-ai">Future AI</a>
   </div>
+  <section id="council" class="pane" hidden>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">PARALLAX 10 &nbsp; / &nbsp; Acting under disagreement</div>
+        <h1>Can we act before we agree?</h1>
+        <p>Keep three explanations in play. Decide whether one more observation is worth the delay, then match each task to a team member.</p>
+      </div>
+      <button class="light" id="coExport">Export council ↓</button>
+    </div>
+    <div class="samples">
+      <button id="coFriend">Wigner’s friend</button>
+      <button id="coClock">Open clock dispute</button>
+      <button id="coReset">New run</button>
+    </div>
+    <p class="fine" id="coContext"></p>
+    <div class="cv-layout">
+      <section class="lab">
+        <div class="eyebrow">01 &nbsp; / &nbsp; Evidence</div>
+        <h2>Where do the models differ?</h2>
+        <div id="coModels"></div>
+        <p id="coShared" class="cv-result"></p>
+        <p class="fine">Equal starting weights. Each fresh trial has a 2% symmetric readout error. Bars show relative support under these assumptions. Each button adds a simulated outcome.</p>
+        <div id="coTests"></div>
+      </section>
+      <section class="lab">
+        <div class="eyebrow">02 &nbsp; / &nbsp; Shared objective</div>
+        <h2 id="coAction" aria-live="polite"></h2>
+        <p id="coPlan"></p>
+        <div id="coScores"></div>
+        <label for="coDelay">Cost of one more trial <output id="coCost"></output></label>
+        <input type="range" id="coDelay" min="0" max="10" step=".1" value="1">
+        <label for="coProtect">Weight on worst model payoff <output id="coFloor"></output></label>
+        <input type="range" id="coProtect" min="0" max="100" value="0">
+        <p class="fine">The remaining weight goes to average utility across models. The team can act now or precommit to one test and an action for each possible result.</p>
+        <details><summary>Inspect the payoffs and assumptions</summary>
+          <div id="coTerms"></div>
+        </details>
+      </section>
+      <section class="lab">
+        <div class="eyebrow">03 &nbsp; / &nbsp; Capability discovery</div>
+        <h2>Who does what?</h2>
+        <p class="fine">Synthetic matched trials. Each row shows successes and attempts, then estimated success ± one posterior standard deviation. Roles are assigned separately for each campaign.</p>
+        <div id="coTeams"></div>
+        <h2>Run a matched probe</h2>
+        <p id="coExplore" class="fine"></p>
+        <div class="px-fields"><label>Role<select id="coRole"></select></label></div>
+        <div id="coPass"></div>
+        <button class="light" id="coProbe">Log pass / fail for all three</button>
+      </section>
+      <section class="lab">
+        <div class="eyebrow">04 &nbsp; / &nbsp; Minority report</div>
+        <h2>What would each model choose?</h2>
+        <p class="fine">Regret measures how much utility the group plan gives up under each model relative to its preferred immediate action. All three stay on record.</p>
+        <div id="coRegret"></div>
+        <h2>Keep a dissenting view</h2>
+        <p class="fine">Record a synthetic objection and its update condition. A statement alone carries no likelihood or skill credit. Notes are included in the export.</p>
+        <form class="px-fields" id="coDissent">
+          <label>Observer<select id="coVoice"></select></label>
+          <label>Contested assumption<input id="coIssue" maxlength="180" required pattern=".*\S.*"></label>
+          <label>What would change my mind?<input id="coUpdate" maxlength="180" required pattern=".*\S.*"></label>
+          <button class="light">Record dissent</button>
+        </form>
+        <div id="coNotes" aria-live="polite"></div>
+        <h2>Shared event log</h2>
+        <p class="fine">Withdraw an entry to recompute every model and assignment. Export before starting a new run, replacing a clock snapshot or reloading. Everything stays on this device.</p>
+        <div id="coLog"></div>
+      </section>
+    </div>
+  </section>
+
   <section id="planner" class="pane" hidden>
     <div class="intro">
       <div>
@@ -97,6 +170,7 @@
           </div>
         </div>
         <p class="cv-result" id="rsResult" aria-live="polite"></p>
+        <button class="light" id="rsCouncil" hidden>Carry open conflict to Council →</button>
       </section>
     </div>
   </section>

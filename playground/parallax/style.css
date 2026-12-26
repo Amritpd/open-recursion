@@ -567,3 +567,24 @@ button:disabled,select:disabled {opacity:.56;cursor:default}
 .px-row small {color:var(--muted);grid-column:1/-1;font:13px/1.45 var(--mono)}
 .px-row strong {color:var(--gold)}
 .px-row[aria-pressed=true] {border-color:#458e7e;background:#0a2923;color:var(--mint)}
+
+/* Council */
+#coContext {margin:16px 0 22px;color:#cbd9e8;max-width:98ch;line-height:1.6}
+#council .fine {margin:10px 0 16px}
+#council .cv-layout {row-gap:16px}
+#council .px-row {background:#08131cde}
+#council label {justify-content:space-between;margin-top:14px}
+#council details {margin-top:16px}
+#coPass {display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+#coPass input {width:17px;height:17px;accent-color:var(--mint)}
+#coLog {max-height:390px;overflow:auto}
+#coLog button {color:var(--mint);text-decoration:underline}
+#coTests .samples {margin-top:10px;gap:8px}
+#coTests button {font-size:14px;flex:1;min-width:100px}
+.co-meter {grid-column:1/-1;background:#1d3042;border-radius:6px;height:5px}
+.co-meter i {display:block;border-radius:6px;height:100%;background:var(--mint)}
+#coModels .px-row:nth-child(2) i {background:var(--sky)}
+#coModels .px-row:nth-child(3) i {background:var(--gold)}
+#coNotes {overflow-wrap:anywhere}
+#coDissent {grid-template-columns:minmax(0,1fr);gap:2px}
+#coDissent button {margin:12px 0}
