@@ -367,6 +367,54 @@ def check_exchange(browser, width, uri):
     page.close()
 
 
+def check_council(browser, width, uri):
+    page = browser.new_page(viewport={"width": width, "height": 860}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error))
+    page.set_default_timeout(4000)
+    page.goto(uri)
+    get = page.locator
+    assert "Test once" in get("#coAction").inner_text()
+    assert "1.72" in get("#coScores").inner_text()
+    get("#coDelay").fill("2")
+    assert "Act now" in get("#coAction").inner_text()
+    get("#coDelay").fill("1")
+    get("#coProtect").fill("100")
+    assert "Act now" in get("#coAction").inner_text()
+    get("#coProtect").fill("0")
+    get("#coTests button").last.click()
+    assert "64.1%" in get("#coModels").inner_text()
+    get("#coPass input").last.check()
+    get("#coProbe").click()
+    get("#coIssue").fill("<p>visibility</p>")
+    get("#coUpdate").fill("repeat on a fresh batch")
+    get("#coDissent button").click()
+    get("#coLog button").first.click()
+    assert "33.3%" in get("#coModels").inner_text()
+    assert "<p>visibility</p>" in get("#coNotes").inner_text()
+    get("#council summary").click()
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    get("#mode-planner").click()
+    get("#rsNo").click()
+    get("#rsCouncil").click()
+    get("#coClock").wait_for()
+    assert "Fixed 5 ms" in get("#coModels").inner_text()
+    with page.expect_download() as download:
+        get("#coExport").click()
+    packet = json.loads(download.value.path().read_text(encoding="utf-8"))
+    assert packet["snapshot"]["outcome"]["after"]["status"] == "obstructed"
+    assert packet["events"] == []
+    get("#coFriend").click()
+    with page.expect_download() as download:
+        get("#coExport").click()
+    packet = json.loads(download.value.path().read_text(encoding="utf-8"))
+    assert packet["result"]["withdrawn"] == [0]
+    assert packet["notes"][0]["after"] == 2
+    assert packet["result"]["skills"][0][2]["n"] == 9
+    assert not errors, errors
+    page.close()
+
+
 def check_resolution(browser, width, uri):
     page = browser.new_page(viewport={"width": width, "height": 860}, reduced_motion="reduce")
     errors = []
@@ -455,6 +503,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium)
         for width in (375, 1360):
+            check_council(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_resolution(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_convergence(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_exchange(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())

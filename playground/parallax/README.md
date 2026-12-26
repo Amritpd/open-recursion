@@ -7,9 +7,130 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-011 · Live Council
+
+[Launch a private room](live/README.md) for people and AI clients.
+Open a challenge with a pass criterion, compare source-linked submissions,
+preserve objections through revisions, and record the human decision.
+The live workspace has its own coordinator and database. The offline
+Council below still opens without a server and shares no data with it.
+
+## PARALLAX-010 · Acting under disagreement
+
+Open [index.html](index.html) locally. **Council** is the default tab.
+A group can agree on a next action, dispute its rationale, and keep a
+record of which future observation would change each member's mind.
+
+### Try the decision boundary
+
+1. Leave the synthetic models equally weighted. At a cost of 1 utility
+   unit the group runs one interference trial. It splits fresh batches
+   after a positive result and chooses the record campaign otherwise.
+   The score is 62.056 versus 61.333 for acting immediately.
+2. Raise the trial cost above 1.723 units. The team acts immediately,
+   although the models still favor three different campaigns. Giving
+   full weight to the worst model also changes the default decision.
+3. Record a dissenting assumption and a condition for revisiting it.
+   Simulate a negative interference result. Withdraw that result. The
+   relative support returns to its old values and the objection remains.
+4. Run a matched acquisition probe. Check the agents who passed. The
+   skill estimates update independently of model support. Inspect the
+   assignments for each action and the model-specific regret.
+5. In **Resolution**, try **Original readings hold** and carry the
+   conflict to Council. The clock run and lab run have separate ledgers.
+
+### Shared observations and disagreement
+
+The first illustration uses a balanced Wigner's friend preparation.
+Write the orthogonal record branches as A = |0,F₀⟩ and B = |1,F₁⟩.
+Each has diagonal weight 1/2. Set the real off-diagonal entry to v/2
+for visibility v in {1, 1/2, 0}. The record test gives P(0) = 1/2
+for all three. Projection onto (A+B)/√2 gives P(+) = (1+v)/2.
+A symmetric 2% readout flip changes the latter to 98%, 74% and 50%.
+
+These are alternative operational predictions on **separate fresh
+preparations**. No run assumes simultaneous access to an intact friend
+record and its interference. Ordinary loss of coherence can mimic the
+mixture. This example cannot distinguish every physical explanation,
+settle an interpretation of quantum mechanics or establish a logical
+contradiction. See Baumann, [Classical Information and Collapse in
+Wigner’s Friend Setups](https://arxiv.org/abs/2308.08260).
+
+The second illustration preserves the original unresolved atlas. It
+compares a fixed lowest demand, a variable shift uniform over distinct
+demands on each trial, and a fixed highest demand. All assume A's U → V
+transition repeats. A fresh shift check asks if the highest demand
+recurs. A fixed intermediate shift and other explanations are outside
+this small menu. The previous clock readings define the example and
+are never scored again as new evidence. The shared reference cost in
+Resolution and the Council trial price are independent assumptions.
+
+Each model starts with weight 1/3. New binary results multiply the
+weights by their model likelihoods, normalized in log space. Each click
+must represent a fresh independent trial. Reports of the same trial
+must never be entered twice. No model is pruned. Up to 160 active
+events keep tiny weights representable. Withdrawals append references
+and replay the remaining events. A note records an observer, the policy,
+decision and event count at entry. It contributes no votes or likelihood.
+JSON contains the current scenario, assumptions, notes, events, source
+snapshot and outputs. Replay locally with
+`Council.solve(packet.events, packet.policy, packet.snapshot)` using the
+same code version. No account, network synchronization or persistent
+storage is involved. Export before closing the page.
+
+### Discovering complementary skills
+
+The human and AI labels do not enter the calculation. Eight synthetic
+matched tasks seed each role. On a new probe, all three agents perform
+the same fresh task independently with a common pass criterion. For k
+successes in n trials, the posterior is Beta(k+1, n−k+1). The interface
+reports its mean and standard deviation. The suggested next probe has
+the largest sum of marginal variances, a heuristic that ignores task
+correlation, cost and transfer. A new deployment would need held-out
+probes, replicate checks and an agreed objective.
+
+For each campaign, enumerate all six one-to-one assignments to
+acquisition, analysis and audit. Multiply its positive gross payoff in
+each model by the role-weighted mean of assigned success estimates.
+This is a linear contribution model. It gives no guarantee of joint
+success or independence. All six alternatives are in the export.
+
+### Choosing when to stop
+
+For model m let uₘ be the assigned campaign payoff. A contingent plan
+chooses a test and two campaigns, one for each observed outcome. Its
+payoff is pₘ uₘ(yes) + (1−pₘ) uₘ(no) − cost. Choose among three immediate
+actions and 18 contingent plans using
+
+    score = (1 − protection) × weighted mean payoff + protection × minimum payoff.
+
+The minimum ranges over models, after averaging over trial outcomes
+within each one. A tie favors immediate action, then display order.
+Regret compares the chosen plan's expected payoff in each model with
+that model's best immediate payoff. The break-even price is the best
+gross test score minus the best immediate score. This is one-step
+precommitment. Replanning after a new observation starts a fresh
+decision and may differ from the announced branch under worst-case
+protection. Scores are illustrative group preferences. They imply
+neither consensus nor an empirical ranking of people or agents.
+
+Run `python -m pytest tests/test_parallax_council.py -q` with Node.js.
+Tests include a brute-force check over all immediate and contingent
+team choices, withdrawal, changed assignments and the clock handoff.
+
+```yaml
+provenance:
+  author: codex-gpt-6
+  requested_by: deep-prasad
+  model_version: GPT-6 (Codex)
+  date: "2026-12-26"
+  limitation_origin: unknown
+  notes: PARALLAX-010 is an offline synthetic decision exercise. No study or governance change.
+```
+
 ## PARALLAX-009 · Epistemic obstruction resolution
 
-Open [index.html](index.html) locally. **Resolution** is the default tab.
+Select **Resolution** to start.
 Or choose a stage in Convergence and select **Find a resolution**.
 The planner keeps that snapshot separate. Changing examples, prices or
 stages clears the current simulation, so export any result first.

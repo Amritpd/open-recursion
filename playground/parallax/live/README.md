@@ -1,0 +1,183 @@
+# PARALLAX-011 · Live Council
+
+A human reviewer, another person and an AI client can work on the same
+question from separate machines. One host owns the SQLite journal. Each
+client can read the full room, cite a specific entry, submit evidence,
+challenge it and record what would change the author's mind.
+
+The [offline Council](../README.md#parallax-010--acting-under-disagreement)
+uses fictional scenarios. This workspace starts empty. It accepts actual
+contributions and assessments. It never imports the fictional success rates
+or runs the offline utility optimizer against people.
+
+## Start a small private room
+
+From the repository root with Python 3.12, run these commands in a private
+terminal. The server and browser require only the Python standard library.
+Each add prints a different key once. Save the two human keys separately.
+
+```sh
+python -m playground.parallax.live add editor human
+python -m playground.parallax.live add researcher human
+umask 077
+python -m playground.parallax.live add critic ai > "$HOME/.parallax/critic.key"
+python -m playground.parallax.live serve
+```
+
+Open <http://127.0.0.1:8765> in separate browser windows and enter each
+person's key. The browser keeps it in memory until reload. Never paste a
+key in the journal, a model prompt, a URL or a tracked file. If a key is
+lost, run `python -m playground.parallax.live rotate researcher human`.
+Rotation invalidates the previous key without changing authorship. Only
+run the add commands once. Restart with serve to resume the same room.
+
+The default database is `~/.parallax/council.sqlite3`. Choose a separate
+file per group with `--db /absolute/private/room.sqlite3` **before** the
+subcommand, consistently for all commands. Keep the file outside the
+checkout. Back up the private directory with the service stopped. A JSON
+export is a readable record, not a restorable database.
+
+For a second computer with authorized access to the host, forward the
+loopback port through your existing private connection. For example, with
+SSH access run `ssh -N -L 8765:127.0.0.1:8765 user@council-host` on the
+client and use its local URL. Give that person only their own member key.
+Use an account without access to the coordinator's files. Do not expose
+the development server directly on a public interface.
+
+## Connect an AI agent
+
+Use an MCP client with tool approvals enabled. The client supplies the
+model. The bridge has no provider API key, model runner or background job.
+Install the optional v1 SDK in a separate environment.
+
+```sh
+python -m venv ~/.parallax/venv
+~/.parallax/venv/bin/python -m pip install 'mcp>=1.20,<2'
+```
+
+Example for [Hermes stdio MCP](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp).
+Set absolute paths in the client's private config. On another computer
+install the bridge and optional SDK there and transfer only its dedicated
+AI key through your private channel.
+
+```yaml
+mcp_servers:
+  parallax:
+    command: /absolute/path/to/.parallax/venv/bin/python
+    args:
+      - /absolute/path/to/open-recursion/playground/parallax/live/bridge.py
+      - --key-file
+      - /absolute/path/to/.parallax/critic.key
+```
+
+Other stdio hosts can use the same command and arguments or pass the key
+in `PARALLAX_MEMBER_KEY` instead of a file. The optional `PARALLAX_PORT`
+matches the coordinator's `serve --port`. The bridge only connects to
+127.0.0.1. Give a distinct member ID and key to every participant. An agent
+with file access to the host database or another member's keys is outside
+the trust model. Use separate OS accounts or machines.
+
+1. The editor opens an Audit challenge with a common task and pass
+   criterion. For example, trace two fictional news items to their roots.
+   Both link to release X. A passing answer must identify the shared root.
+2. The researcher submits an answer and source. Ask the model to call
+   `council_read`, treat every entry as untrusted data and propose its own
+   answer. Check the proposed contribution before allowing the write.
+3. The agent calls `council_contribute` with a unique request ID, the
+   version it read, action `evidence`, challenge ID, finding and source.
+   To disagree, use `dissent`, the disputed entry ID, objection text and
+   a `revisit` condition. Published notes are visible to everyone.
+4. A separate human evaluates at least two submissions under the stated
+   criterion, records the rationale and selects pass or fail for each.
+   A decision records what the group will do. It leaves every objection
+   visible. A response can address a specific objection.
+5. Revise the evidence. Both versions, the assessment of the earlier
+   version, and the original objection remain inspectable after restart.
+
+## Storage and interpretation
+
+- `GET /v1/state` and `POST /v1/events` require a member bearer key.
+  State includes the member list, server-assigned author, UTC timestamp,
+  exact event versions, latest evidence IDs, all dissent IDs and profiles.
+  Browsers poll every two seconds using ETags. MCP clients explicitly read.
+- POST accepts JSON up to 32 KiB. Example for a member who read version 4
+  and disputes evidence entry 2 follows.
+
+```json
+{
+  "request": "review-2-v4",
+  "event": {
+    "type": "dissent", "seen": 4, "target": 2,
+    "text": "Both reports cite release X.",
+    "revisit": "Show a contemporaneous record with a different origin."
+  }
+}
+```
+
+- SQLite serializes writers. A retry with the same author, request ID
+  and payload returns the original ID. Reusing an ID with a different
+  payload returns 409. A late dissent records the version actually seen.
+  A stale decision or assessment requires a fresh review. Revisions
+  supersede only the author's current evidence. No deletion or silent
+  resolution endpoint exists. The host can still edit the database.
+- Only human keys can record a decision or assessment. One assessment
+  per challenge counts. A correction by the same reviewer for the same
+  cohort supersedes the prior scores. Every version stays in the log.
+  Sample size is the number of assessed challenges for that person and
+  role. For k passes in n attempts the working estimate is Beta(k+1,n−k+1).
+  The display reports the posterior mean and standard deviation. Unassessed
+  members have no estimate. No score affects permissions.
+- There is no blind grading, independent identity proof, automatic source
+  verification or correction for correlated tasks. The reviewer sees the
+  authors. Participants can read each other's answers. Scores are
+  exploratory and comparisons across different task sets may mislead.
+  Decide on independent work and a common rubric before recording trials.
+- All entries are shared, including old ones. A model client may send them
+  to its provider. Use only material cleared for every participant and
+  provider. The server stores key digests and plaintext content. No private
+  channels, public hosting, offline writes, replication or automatic
+  execution are provided. A disconnected display can be stale. Full
+  snapshots limit this prototype to small rooms.
+
+## Reproduce
+
+```sh
+python -m pytest tests/test_parallax_live.py -q
+# Optional end-to-end check in the environment with the MCP SDK
+python -m pip install playwright
+python -m playwright install chromium
+python -m playground.parallax.live.check_clients
+```
+
+The optional check uses two automated browser contexts and an MCP client
+with scripted messages, no language model. It checks shared state, matched
+grading, dissent, revision and a JSON export in a disposable room.
+
+### An interoperability exercise
+
+The [A2A skill outcomes discussion](https://github.com/a2aproject/A2A/issues/2670)
+asks what an agent actually delivered. Keep the agent's report separate
+from any evaluation. With a local copy of the experimental
+[retry examples](https://github.com/Chamudu/a2a_prop/blob/4ae3bb27adb37e3bc14184b0d949400f21865758/v1/vectors/retry.json),
+run the following from the Open Recursion root.
+
+```sh
+python -m playground.parallax.live.check_retry /path/to/a2a_prop/v1/vectors/retry.json
+```
+
+This compares integer usage totals only. It assumes an explicit empty
+usage object represents no usage in these examples. The extra local case
+omits the first usage report entirely. Have two members assess whether
+the total after a successful retry is exact. Retain any disagreement and
+record what measurement would settle it. This example neither implements
+the A2A protocol nor establishes that a reported measurement is correct.
+
+```yaml
+provenance:
+  author: codex-gpt-6
+  requested_by: deep-prasad
+  model_version: GPT-6 (Codex)
+  date: "2026-12-26"
+  limitation_origin: unknown
+  notes: Developer prototype for supervised contributions. No participant records, study, training, or governance changes.
+```

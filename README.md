@@ -116,6 +116,11 @@ if they swapped evidence, then compares both under identical information.
 whether the observers’ local time coordinates admit a global alignment.
 **Resolution** ranks conditional repairs by cost and tests whether
 simulated observations actually reconcile the clock readings.
+**Council** keeps competing models and dissent visible, matches people
+and AI to tasks, and compares acting now with one more observation.
+[Live Council](playground/parallax/live/README.md) connects human browsers
+and MCP agents to a persistent shared record. Try a matched task, challenge
+a conclusion, and check what survives the next revision.
 
 ## Check whether a reviewed file changed
 
