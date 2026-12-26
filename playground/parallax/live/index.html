@@ -10,7 +10,7 @@
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<header><strong>◎ &nbsp; PARALLAX</strong><span>12 / LIVE COUNCIL</span><button id="motion">Pause stars</button></header>
+<header><strong>◎ &nbsp; PARALLAX</strong><span>13 / LIVE COUNCIL</span><button id="motion">Pause stars</button></header>
 <main>
   <form id="join" class="card">
     <small>OPEN NHI &nbsp; / &nbsp; SHARED WORKSPACE</small>
@@ -34,6 +34,11 @@
           <div id="stream"></div>
         </section>
         <section class="card">
+          <small>DECLARED LINEAGE</small><h2>Who shares a source?</h2>
+          <p>The estimate assumes equal weight and independent original records. Two different records can still share a blind spot.</p>
+          <div id="overlap"></div>
+        </section>
+        <section class="card">
           <small>MATCHED TRIALS</small><h2>Capability by role</h2>
           <p>Compare submissions to one task under a common rubric. Figures show passes, attempts and estimated success ± one standard deviation. No assessment means unknown.</p>
           <div id="profiles"></div>
@@ -47,6 +52,15 @@
           <label id="pickTarget">In reply to<select id="target"></select></label>
           <label><span id="prompt"></span><textarea required id="message" maxlength="2000" rows="3"></textarea></label>
           <label id="pickSource">Source or artifact reference<input id="source" maxlength="2000"></label>
+          <details id="lineage" hidden>
+            <summary>Trace sources (optional)</summary>
+            <p>Separate public IDs with commas. Use lowercase labels. Leave unknowns blank. Include all dependencies again on revision.</p>
+            <label>Original records<input id="roots" placeholder="north-07, south-12"></label>
+            <label>Earlier report numbers<input id="via" placeholder="2, 5"></label>
+            <label>Model families<input id="models"></label>
+            <label>Retrieval systems<input id="retrievers"></label>
+            <label>Public method steps<input id="edges" placeholder="read/compare"></label>
+          </details>
           <label id="pickRevisit">What would change your mind?<input id="revisit" maxlength="2000"></label>
           <div id="details" hidden>
             <label>Severity<select id="severity"><option>unspecified</option><option>low</option><option>medium</option><option>high</option><option>critical</option></select></label>

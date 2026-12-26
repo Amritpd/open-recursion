@@ -49,12 +49,25 @@ def council_review() -> dict:
 
 
 @mcp.tool()
+def council_independence(challenge: int) -> dict:
+    """Trace source overlap for one challenge. Counts depend on declarations, not proof of independence."""
+    room = council_read()
+    for report in room["independence"]:
+        if report["challenge"] == challenge:
+            return dict(version=room["version"], **report)
+    raise ValueError("No evidence for this challenge.")
+
+
+@mcp.tool()
 def council_contribute(request_id: str, seen: int, action: str, target: int,
                        text: str, source: str = "", revisit: str = "", severity: str = "unspecified",
-                       evidence: int | None = None, correction: str = "") -> dict:
+                       evidence: int | None = None, correction: str = "",
+                       lineage: dict | None = None) -> dict:
     """Publish a reviewed contribution. Use a unique request_id, reusing it only for identical retries.
     seen is the version read. For evidence target a challenge, for revision your own evidence.
-    Both require source. Dissent needs a revisit condition, optional severity, evidence ID and correction.
+    Both require source. Optional lineage has lists of roots, models, retrievers, edges (lowercase
+    public IDs) and via (prior report IDs). Omit unknown dimensions. Never send private reasoning.
+    Dissent needs a revisit condition, optional severity, evidence ID and correction.
     Response needs a target. To reopen, target the original dissent and explain why in text.
     """
     if action not in ("evidence", "revision", "dissent", "response", "reopen"):
@@ -63,6 +76,10 @@ def council_contribute(request_id: str, seen: int, action: str, target: int,
     event = dict(type=action, seen=seen, target=target, text=text)
     if action in ("evidence", "revision"):
         event["source"] = source
+        if lineage is not None:
+            event["lineage"] = lineage
+    elif lineage is not None:
+        raise ValueError("Only evidence and revisions carry lineage.")
     if action == "dissent":
         event["revisit"] = revisit
         if severity != "unspecified":

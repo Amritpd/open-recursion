@@ -16,6 +16,7 @@ const labels={
 let key='', state, tag='', pinned, mode='all', busy=false, retry;
 const action=()=>el('action').value;
 const target=()=>Number(el('target').value);
+const dimensions=['roots','via','models','retrievers','edges'];
 const transitions=['resolve','accept_risk','reopen'];
 const assessed=()=>['probe','decision',...transitions].includes(action());
 const text=(tag,value)=>{
@@ -29,6 +30,8 @@ function card(e) {
     ' / '+state.members[e.author]+(e.target?' → #'+e.target:'')+(e.role?' / '+e.role:'')),
     text('p',e.text));
   if (e.source) box.append(text('div','Source · '+e.source));
+  if (e.lineage) for (const [name,values] of Object.entries(e.lineage))
+    box.append(text('div',name+' · '+values.join(', ')));
   if (e.revisit) box.append(text('div','Revisit if · '+e.revisit));
   if (e.type==='dissent') {
     box.append(text('div',e.evidence?'Evidence · #'+e.evidence:'No evidence cited'));
@@ -158,6 +161,7 @@ function fields() {
   el('pickRole').hidden=type!=='challenge';
   el('pickTarget').hidden=type==='challenge';
   el('pickSource').hidden=!['revision','evidence'].includes(type);
+  el('lineage').hidden=el('pickSource').hidden;
   el('pickRevisit').hidden=type!=='dissent';
   el('details').hidden=type!=='dissent';
   el('pickScope').hidden=type!=='accept_risk';
@@ -184,6 +188,43 @@ function fields() {
   el('notice').textContent=type!=='challenge' && !options.length?'No eligible entry yet.':'';
   assessments();
 }
+function showOverlap() {
+  const display=x=>x===null?'unknown':x.toFixed(2);
+  const panel=el('overlap');
+  const open=new Set([...panel.querySelectorAll('details[open]')].map(d=>d.id));
+  panel.replaceChildren();
+  if (!state.independence.length) panel.append(text('p','Add evidence to trace its sources.'));
+  for (const a of [...state.independence].reverse()) {
+    const card=text('article','');
+    card.append(text('small','#'+a.challenge+' · '+a.role+' · '+a.observers+' members'),
+      text('p',a.complete?'Effective observers · '+display(a.effective_observers):
+        'Estimate withheld · missing or outdated source history'));
+    for (const [root,count] of Object.entries(a.root_counts))
+      card.append(text('div',root+' × '+count+(a.complete && count===1?' · exclusive':'')));
+    const detail=text('details','');
+    detail.id='trace-'+a.challenge;
+    detail.open=open.has(detail.id);
+    detail.append(text('summary','Inspect reports and shared dependencies'));
+    for (const r of a.reports) {
+      const refs=r.via.map(id=>'#'+id).join(', ');
+      detail.append(text('div','#'+r.id+' '+r.member+(refs?' via '+refs:'')+' · '+r.status+
+        ' · '+(r.roots.join(', ') || 'unknown')+
+        (r.stale.length?' · superseded '+r.stale.join(', '):'')+
+        (r.missing.length?' · missing '+r.missing.join(', '):'')));
+    }
+    for (const p of a.pairs) {
+      const e=p.matched_errors;
+      detail.append(text('small',p.members.join(' + ')));
+      for (const [key,ids] of Object.entries(p.shared))
+        if (ids.length) detail.append(text('div','Shared '+key+' · '+ids.join(', ')));
+      detail.append(text('div','Root cosine '+display(p.root_cosine)+' · Method overlap '+
+        display(p.method_jaccard)+' · Error correlation '+display(e.phi)+' ('+e.n+' matched)'));
+    }
+    card.append(detail);
+    panel.append(card);
+  }
+}
+
 function render(first) {
   el('identity').textContent=state.me+' / '+state.kind;
   el('version').textContent='v'+state.version;
@@ -193,6 +234,7 @@ function render(first) {
     p.role+' · '+p.member+' · '+p.passed+'/'+p.n+' · '+pct(p.mean)+' ± '+pct(p.sd)+
     '\nAssessments '+p.probes.map(i=>'#'+i).join(', '))));
   showHistory();
+  showOverlap();
   if (first) {
     el('action').replaceChildren(...Object.keys(labels).filter(t=>state.kind==='human' ||
       !['decision','probe','resolve','accept_risk'].includes(t)).map(t=>new Option(labels[t][0],t)));
@@ -200,7 +242,8 @@ function render(first) {
   } else if (pinned!==state.version) {
     el('refresh').hidden=false;
     el('notice').textContent='New event. Review the record before refreshing choices. Your draft still references v'+pinned+'.';
-    if (!el('message').value && !el('source').value && !el('revisit').value && !assessed()) fields();
+    if (!el('message').value && !el('source').value && !el('revisit').value &&
+        !dimensions.some(id=>el(id).value) && !assessed()) fields();
   }
   el('room').hidden=false;
 }
@@ -238,7 +281,7 @@ el('leave').onclick=()=>location.reload();
 el('download').onclick=()=>{
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
-  link.download='PARALLAX-012-v'+state.version+'.json';
+  link.download='PARALLAX-013-v'+state.version+'.json';
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 };
@@ -260,7 +303,15 @@ el('compose').onsubmit=async e=>{
   const event={type,seen:pinned,text:el('message').value.trim()};
   if (type==='challenge') event.role=el('role').value;
   else event.target=target();
-  if (['revision','evidence'].includes(type)) event.source=el('source').value.trim();
+  if (['revision','evidence'].includes(type)) {
+    event.source=el('source').value.trim();
+    const lineage={};
+    for (const id of dimensions) {
+      const values=el(id).value.split(',').map(v=>v.trim()).filter(Boolean);
+      if (values.length) lineage[id]=id==='via'?values.map(Number):values;
+    }
+    if (Object.keys(lineage).length) event.lineage=lineage;
+  }
   if (type==='dissent') {
     event.revisit=el('revisit').value.trim();
     event.severity=el('severity').value;
@@ -282,7 +333,7 @@ el('compose').onsubmit=async e=>{
     retry=null;
     archive=type==='resolve';
     el('severity').value='unspecified';
-    for (const id of ['message','source','revisit','scope','correction']) el(id).value='';
+    for (const id of ['message','source','revisit','scope','correction',...dimensions]) el(id).value='';
     try {
       await sync();
       fields();
