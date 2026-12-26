@@ -38,6 +38,7 @@ const ResolutionView=(()=>{
     report=null;
     el('rsPlans').replaceChildren();
     el('rsTry').hidden=true;
+    el('rsCouncil').hidden=true;
     el('rsExport').disabled=!el('rsPrices').checkValidity();
     if (el('rsExport').disabled) {
       el('rsMinimum').textContent='Check the highlighted inputs';
@@ -63,6 +64,7 @@ const ResolutionView=(()=>{
       el('rsPlans').append(b);
     });
     el('rsResult').textContent=explain[status] || 'Select an outcome to rerun the gluing test. The source atlas stays unchanged.';
+    el('rsCouncil').hidden=before.status!=='obstructed' || before.offsets.length!==3;
     if (status!=='conditional') return;
     const p=candidates[index];
     el('rsTry').hidden=false;
@@ -72,6 +74,7 @@ const ResolutionView=(()=>{
   function simulate(values) {
     outcome=R.replay(config,policy,index,values);
     const a=outcome.after;
+    el('rsCouncil').hidden=!!a?.origins;
     el('rsResult').textContent='Simulation · '+outcome.status+'. '+(a?.origins?
       'Common origins in ms → A ('+a.origins[0].join(', ')+'), B ('+a.origins[1].join(', ')+').':
       'Keep the original obstruction open.');
