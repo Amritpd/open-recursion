@@ -57,7 +57,8 @@ async def exercise(browser, port, keys):
         await call("council_contribute", request_id="trace", seen=2, action="evidence", target=1,
                    text="Both trace to the same release.", source="Fixture A → X, B → X")
         await call("council_contribute", request_id="challenge", seen=3, action="dissent", target=2,
-                   text="Two outlets may share one root.", revisit="Show a second original report.")
+                   text="Two outlets may share one root.", revisit="Show a second original report.",
+                   severity="high", evidence=3, correction="Count the underlying reports.")
         await expect(reviewer.locator("#minority")).to_contain_text("one root")
         await reviewer.select_option("#action", "probe")
         await reviewer.locator("#outcomes select").nth(0).select_option("fail")
@@ -72,6 +73,34 @@ async def exercise(browser, port, keys):
         assert room["evidence"] == [3, 7] and room["dissent"] == [4]
         assert room["profiles"][0]["member"] == "critic"
         await expect(reviewer.locator("#version")).to_have_text("v7")
+        await expect(author.locator("#minority")).to_contain_text("Count the underlying reports")
+        await expect(author.get_by_role("button", name="Resolve with evidence")).to_have_count(0)
+        await reviewer.get_by_role("button", name="Resolve with evidence").click()
+        await reviewer.select_option("#citation", "7")
+        await reviewer.fill("#message", "Checked the corrected provenance.")
+        await reviewer.click("#submit")
+        await expect(reviewer.locator("#version")).to_have_text("v8")
+        assert (await call("council_review"))["outstanding"] == []
+        await expect(author.locator("#version")).to_have_text("v8")
+        await author.click("#archive")
+        await author.locator("#minority summary").click()
+        await expect(author.locator("#minority")).to_contain_text("Checked the corrected provenance.")
+        await submit(author, "revision", "The source is uncertain.", 9, source="Fixture Y")
+        await reviewer.click("#active")
+        await expect(reviewer.locator("#minority")).to_contain_text("superseded #7")
+        await reviewer.get_by_role("button", name="Accept risk").click()
+        await reviewer.fill("#message", "A limited replay is reversible.")
+        await reviewer.fill("#scope", "Sandbox replay only")
+        await reviewer.click("#submit")
+        await expect(reviewer.locator("#version")).to_have_text("v10")
+        queue = await call("council_review")
+        assert queue["outstanding"][0]["status"] == "risk_accepted"
+        await call("council_contribute", request_id="return", seen=10, action="reopen", target=4,
+                   text="The proposed scope now includes production.")
+        await expect(reviewer.locator("#version")).to_have_text("v11")
+        await expect(reviewer.locator("#minority")).to_contain_text("Reopened by critic")
+        room = await call("council_read")
+        assert room["objections"][0]["timeline"] == [4, 8, 9, 10, 11]
         async with reviewer.expect_download() as download:
             await reviewer.click("#download")
         packet = (await (await download.value).path()).read_text()
@@ -79,7 +108,7 @@ async def exercise(browser, port, keys):
         assert all(key not in packet for key in keys)
         for page in (reviewer, author):
             assert await page.evaluate("document.body.scrollWidth <= innerWidth")
-        print("Two browser contexts, MCP, seven events, matched assessment and retained dissent passed.")
+        print("Two browser contexts, MCP, eleven events, matched assessment and retained dissent passed.")
 
 
 async def run(chromium):

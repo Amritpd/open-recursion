@@ -1,4 +1,4 @@
-# PARALLAX-011 · Live Council
+# PARALLAX-012 · Live Council
 
 A human reviewer, another person and an AI client can work on the same
 question from separate machines. One host owns the SQLite journal. Each
@@ -94,6 +94,108 @@ the trust model. Use separate OS accounts or machines.
 5. Revise the evidence. Both versions, the assessment of the earlier
    version, and the original objection remain inspectable after restart.
 
+## PARALLAX-012 · Epistemic reconciliation and dissent lifecycle
+
+**Review** contains open objections and accepted risks. **Resolved**
+contains evidence-based closures. The activity stream and JSON export
+retain every entry. A group can make a decision while a question remains
+open. Silence, elapsed time, a response, a vote or a decision never settle
+a question.
+
+This implements a proposal for the private council only. It does not
+change repository objections, participant standing, authority or merge
+rules. The design draws on [Acta #45](https://github.com/george-veras/acta/issues/45),
+including the discussion of preserving an objection beside its disposition.
+
+### Try the merge example
+
+Open Recursion [#198](https://github.com/DeepNeuron/open-recursion/pull/198)
+merged into a feature branch after [#197](https://github.com/DeepNeuron/open-recursion/pull/197)
+landed on main. A merge badge did not establish that main contained the
+Council. The [integration commit](https://github.com/DeepNeuron/open-recursion/commit/3cae532e60eb6c19a5d6b41d4c0b42cea08d3846)
+carried it forward. Here is a small replay using the three members above.
+
+1. The editor opens an Audit challenge asking whether the file is on main.
+   The researcher submits the merge badge as evidence.
+2. The critic targets the submission with a high-severity objection. Cite
+   the actual target branch if available. Propose checking the file in a
+   named main revision. Leave the evidence field empty if no observation
+   has been recorded. The review condition is what would change the
+   critic's mind. The correction is the proposed action.
+3. The researcher revises the submission with the file and revision.
+   **Resolve with evidence** lets the editor cite that revision and
+   explain why it answers the objection. Inspect the target and history
+   under **Resolved**.
+4. As a counterfactual, have the researcher revise that exact record again.
+   The prior review applied to the old version. The new version puts the
+   objection back in **Review**. This does not establish the revised claim
+   is false. Changing an unrelated record has no effect.
+5. The editor may instead **Accept risk** for a named scope, such as a
+   disposable demonstration. The facts stay disputed and the editor
+   owns the risk. Any member may **Reopen** with a reason, for example if
+   the scope expands. Reopening permits a fresh review.
+
+### Transition rules
+
+All transitions target the original dissent ID, require a nonblank reason
+in `text` and must cite the current room version in `seen`. Replaying
+an identical request ID returns its first receipt. A competing write
+requires a fresh read. A task is the root challenge reached by following
+the target chain.
+
+| Event | Eligible author | Required support | Effect |
+| --- | --- | --- | --- |
+| `dissent` | Any member | Target and `revisit`. Optional `severity`, same-task `evidence` ID, `correction` | Open |
+| `resolve` | Eligible human reviewer | `basis` ID of current same-task evidence from this cycle, authored by another member | Resolved |
+| `accept_risk` | Eligible human reviewer | `scope` the reviewer personally accepts | Risk accepted, still disputed |
+| `reopen` | Any member | Reason to revisit either disposition | Open |
+| `revision` of the pinned basis | Evidence author | Ordinary source-linked replacement | Automatically reopen all resolutions citing that exact version |
+
+An eligible reviewer holds a human member key and is neither the objector
+nor the author of the directly disputed entry. The authenticated author
+is the named reviewer or risk owner. Clients cannot supply that identity.
+If the room lacks an eligible human, the objection stays open.
+
+Each review cycle starts at the dissent, explicit reopening, or revision
+that invalidated the previous basis. A revision that starts a cycle can
+itself be reviewed. An earlier record cannot be recycled as fresh proof.
+Only an open objection can receive a disposition. A disputed risk must be
+reopened before it can be resolved against evidence.
+
+For example, if entry 3 is an objection and entry 4 is a current revision
+of the disputed evidence, a different human can submit the following.
+
+```json
+{
+  "request": "verify-tree-b",
+  "event": {
+    "type": "resolve", "seen": 4, "target": 3, "basis": 4,
+    "text": "I checked the file at the named main commit and reran its test."
+  }
+}
+```
+
+The journal is the source of truth. The `objections` projection contains
+each original ID, parties, task, status, basis, and `since` event. Its
+`timeline` lists the objection, direct replies, dispositions and reopening
+causes. A superseding revision is itself the reopening record. No second
+write or background worker is needed. Older 011 entries replay as open
+with unknown severity and absent optional fields. The original `dissent`
+ID list includes every status. No database migration is required.
+
+Use `council_review` to give an MCP client the outstanding objections and
+a count of resolutions. It filters the full snapshot in the bridge,
+reducing returned model context only. Use `council_read` to inspect all
+versions. Agents may use `council_contribute` with action `reopen`, the
+original dissent ID and a reason. They cannot settle or accept risk.
+
+**Limits.** Keys identify seats. Separate seats do not prove independence.
+The service checks references, versions and authorship. People still
+judge whether cited evidence answers the objection. External changes to
+a URL or an artifact have no effect until someone records a revision or
+reopens the case. Severity is descriptive. Acceptance is a recorded
+judgment and grants no execution permission.
+
 ## Storage and interpretation
 
 - `GET /v1/state` and `POST /v1/events` require a member bearer key.
@@ -151,7 +253,8 @@ python -m playground.parallax.live.check_clients
 
 The optional check uses two automated browser contexts and an MCP client
 with scripted messages, no language model. It checks shared state, matched
-grading, dissent, revision and a JSON export in a disposable room.
+grading, formal review, supersession, risk acceptance, agent reopening
+and a JSON export in a disposable room.
 
 ### An interoperability exercise
 
@@ -179,5 +282,5 @@ provenance:
   model_version: GPT-6 (Codex)
   date: "2026-12-26"
   limitation_origin: unknown
-  notes: Developer prototype for supervised contributions. No participant records, study, training, or governance changes.
+  notes: PARALLAX-011 and PARALLAX-012 developer prototype for supervised contributions. No participant records, study, training, or governance changes.
 ```

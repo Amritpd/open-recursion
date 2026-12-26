@@ -8,12 +8,16 @@ const labels={
   dissent:['Record dissent','Contested assumption or conclusion'],
   response:['Respond','Reply or clarification'],
   decision:['Record a decision','Chosen action and rationale'],
+  resolve:['Resolve with evidence','How does this record answer the objection?'],
+  accept_risk:['Accept risk','Why proceed despite the unresolved facts?'],
+  reopen:['Reopen','What changed or remains unanswered?'],
   probe:['Assess a matched trial','Rubric, evidence and assessment rationale']
 };
 let key='', state, tag='', pinned, mode='all', busy=false, retry;
 const action=()=>el('action').value;
 const target=()=>Number(el('target').value);
-const assessed=()=>['probe','decision'].includes(action());
+const transitions=['resolve','accept_risk','reopen'];
+const assessed=()=>['probe','decision',...transitions].includes(action());
 const text=(tag,value)=>{
   const element=document.createElement(tag);
   element.textContent=value;
@@ -26,19 +30,111 @@ function card(e) {
     text('p',e.text));
   if (e.source) box.append(text('div','Source · '+e.source));
   if (e.revisit) box.append(text('div','Revisit if · '+e.revisit));
+  if (e.type==='dissent') {
+    box.append(text('div',e.evidence?'Evidence · #'+e.evidence:'No evidence cited'));
+    if (e.correction) box.append(text('div','Proposed correction · '+e.correction));
+  }
+  if (e.basis) box.append(text('div','Reviewed evidence · #'+e.basis));
+  if (e.scope) box.append(text('div','Risk scope · '+e.scope));
   if (e.outcomes) box.append(text('div',e.outcomes.map(o=>'#'+o.ref+(o.pass?' pass':' fail')).join(' · ')));
   box.append(text('div',e.created+' UTC · saw v'+e.seen));
   return box;
 }
 function showHistory() {
   const events=[...state.events].reverse();
-  for (const [id,entries,empty] of [
-    ['stream',events.filter(e=>mode==='all' || (mode==='evidence'?state.evidence.includes(e.id):e.type===mode)),
-      'No matching entries yet. Start with a challenge.'],
-    ['minority',events.filter(e=>e.type==='dissent'),'No objections recorded.']
-  ]) el(id).replaceChildren(...(entries.length?entries.map(card):[text('p',empty)]));
+  const entries=events.filter(e=>mode==='all' || (mode==='evidence'?state.evidence.includes(e.id):e.type===mode));
+  el('stream').replaceChildren(...(entries.length?entries.map(card):[text('p','No matching entries yet.')]));
+  showCases();
 }
+function canReview(c) {
+  return state.kind==='human' && c.objector!==state.me && c.producer!==state.me;
+}
+
+function challenge(e) {
+  while (e.type!=='challenge') e=state.events[e.target-1];
+  return e.id;
+}
+
+function showCases() {
+  const cases=[...state.objections].reverse();
+  const counts={open:0,risk_accepted:0,resolved:0};
+  const expanded=new Set([...document.querySelectorAll('#minority details[open]')].map(d=>d.dataset.case));
+  const cards=[];
+  for (const c of cases) {
+    counts[c.status]++;
+    if ((c.status==='resolved')!==archive) continue;
+    const original=state.events[c.id-1], current=state.events[c.since-1];
+    const item=card(original);
+    item.className='case '+c.status;
+    const titles={open:c.since===c.id?'Open':'Reopened',resolved:'Evidence reviewed',risk_accepted:'Risk accepted · facts disputed'};
+    item.prepend(text('b',titles[c.status]+' / '+c.severity));
+    if (c.status==='resolved') item.append(text('div','Reviewed by '+current.author+' against #'+c.basis+' · '+current.text));
+    if (c.status==='risk_accepted') item.append(text('div','Owner · '+current.author+' / '+current.scope+' · '+current.text));
+    if (current.type==='revision') item.append(text('div','Review again · #'+current.id+' superseded #'+current.target));
+    if (current.type==='reopen') item.append(text('div','Reopened by '+current.author+' · '+current.text));
+    const history=document.createElement('details');
+    history.dataset.case=c.id;
+    history.open=expanded.has(String(c.id));
+    history.append(text('summary','Inspect target and history'));
+    const ids=new Set([c.target,...c.timeline]);
+    if (c.evidence) ids.add(c.evidence);
+    for (const id of c.timeline) {
+      const e=state.events[id-1];
+      if (e.basis) ids.add(e.basis);
+    }
+    for (const id of [...ids].sort((a,b)=>a-b)) history.append(card(state.events[id-1]));
+    item.append(history);
+    const actions=text('div','');
+    actions.className='bar';
+    const options=c.status==='open'?(canReview(c)?['resolve','accept_risk']:[]):['reopen'];
+    for (const type of [...options,'response']) {
+      const b=text('button',labels[type][0]);
+      b.onclick=()=>{
+        if (el('message').value && !confirm('Start a new entry and clear the current draft?')) return;
+        el('compose').reset();
+        el('action').value=type;
+        fields();
+        el('target').value=String(c.id);
+        assessments();
+        el('message').focus();
+      };
+      actions.append(b);
+    }
+    item.append(actions);
+    cards.push(item);
+  }
+  el('active').textContent='Review · '+counts.open+' open / '+counts.risk_accepted+' risk';
+  el('archive').textContent='Resolved · '+counts.resolved;
+  el('active').setAttribute('aria-pressed',String(!archive));
+  el('archive').setAttribute('aria-pressed',String(archive));
+  el('minority').replaceChildren(...(cards.length?cards:[text('p',archive?'No evidence-based closures yet.':'No outstanding objections.')]));
+}
+
+let archive=false;
+el('active').onclick=()=>{archive=false;showCases();};
+el('archive').onclick=()=>{archive=true;showCases();};
+
+function citations() {
+  const type=action(), resolving=type==='resolve';
+  const parent=state.events[target()-1];
+  const select=el('citation');
+  el('pickCitation').hidden=!resolving && type!=='dissent';
+  select.required=resolving;
+  select.replaceChildren(new Option(resolving?'Select current evidence':'No evidence cited',''));
+  if (!parent || el('pickCitation').hidden) return;
+  const task=challenge(parent);
+  const c=state.objections.find(x=>x.id===parent.id);
+  for (const e of state.events) {
+    if (!['evidence','revision'].includes(e.type) || challenge(e)!==task) continue;
+    if (resolving && (!state.evidence.includes(e.id) || e.author===state.me || e.id<c.since)) continue;
+    select.append(new Option('#'+e.id+' · '+e.author+' · '+e.text.slice(0,60),e.id));
+  }
+  if (resolving && select.options.length===1)
+    select.options[0].text='Need fresh evidence from another member';
+}
+
 function assessments() {
+  citations();
   const panel=el('outcomes');
   panel.replaceChildren();
   if (action()!=='probe') return;
@@ -63,13 +159,26 @@ function fields() {
   el('pickTarget').hidden=type==='challenge';
   el('pickSource').hidden=!['revision','evidence'].includes(type);
   el('pickRevisit').hidden=type!=='dissent';
+  el('details').hidden=type!=='dissent';
+  el('pickScope').hidden=type!=='accept_risk';
+  el('scope').required=type==='accept_risk';
   const options=state.events.filter(e=>{
+    if (transitions.includes(type)) {
+      if (e.type!=='dissent') return false;
+      const c=state.objections.find(x=>x.id===e.id);
+      return type==='reopen'?c.status!=='open':c.status==='open' && canReview(c);
+    }
     if (type==='revision') return e.author===state.me && state.evidence.includes(e.id);
     if (['probe','decision','evidence'].includes(type)) return e.type==='challenge';
     return type!=='challenge';
   });
   el('target').replaceChildren(...options.reverse().map(e=>new Option('#'+e.id+' · '+e.author+' · '+e.text.slice(0,50),e.id)));
   if (options.some(e=>e.id===old)) el('target').value=String(old);
+  else if (transitions.includes(type)) {
+    el('target').prepend(new Option('Select an objection',''));
+    el('target').value='';
+  }
+  el('target').required=type!=='challenge';
   pinned=state.version;
   el('refresh').hidden=true;
   el('notice').textContent=type!=='challenge' && !options.length?'No eligible entry yet.':'';
@@ -86,7 +195,7 @@ function render(first) {
   showHistory();
   if (first) {
     el('action').replaceChildren(...Object.keys(labels).filter(t=>state.kind==='human' ||
-      !['decision','probe'].includes(t)).map(t=>new Option(labels[t][0],t)));
+      !['decision','probe','resolve','accept_risk'].includes(t)).map(t=>new Option(labels[t][0],t)));
     fields();
   } else if (pinned!==state.version) {
     el('refresh').hidden=false;
@@ -129,7 +238,7 @@ el('leave').onclick=()=>location.reload();
 el('download').onclick=()=>{
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
-  link.download='PARALLAX-011-v'+state.version+'.json';
+  link.download='PARALLAX-012-v'+state.version+'.json';
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 };
@@ -152,7 +261,14 @@ el('compose').onsubmit=async e=>{
   if (type==='challenge') event.role=el('role').value;
   else event.target=target();
   if (['revision','evidence'].includes(type)) event.source=el('source').value.trim();
-  if (type==='dissent') event.revisit=el('revisit').value.trim();
+  if (type==='dissent') {
+    event.revisit=el('revisit').value.trim();
+    event.severity=el('severity').value;
+    if (el('citation').value) event.evidence=Number(el('citation').value);
+    if (el('correction').value.trim()) event.correction=el('correction').value.trim();
+  }
+  if (type==='resolve') event.basis=Number(el('citation').value);
+  if (type==='accept_risk') event.scope=el('scope').value.trim();
   if (type==='probe') event.outcomes=[...el('outcomes').querySelectorAll('select')].filter(s=>s.value)
     .map(s=>({ref:Number(s.dataset.ref),pass:s.value==='pass'}));
   if (!retry || JSON.stringify(event)!==JSON.stringify(retry.event)) retry={request:crypto.randomUUID(),event};
@@ -164,7 +280,9 @@ el('compose').onsubmit=async e=>{
     const result=await res.json();
     if (!res.ok) throw Error(result.error);
     retry=null;
-    for (const id of ['message','source','revisit']) el(id).value='';
+    archive=type==='resolve';
+    el('severity').value='unspecified';
+    for (const id of ['message','source','revisit','scope','correction']) el(id).value='';
     try {
       await sync();
       fields();

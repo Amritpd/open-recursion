@@ -7,6 +7,13 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-012 · Epistemic reconciliation and dissent lifecycle
+
+[Review objections](live/README.md#parallax-012--epistemic-reconciliation-and-dissent-lifecycle)
+in the live room. A human reviewer can cite a specific evidence version
+or accept a bounded risk while disagreement persists. When the cited
+evidence changes, the objection returns to review with its history.
+
 ## PARALLAX-011 · Live Council
 
 [Launch a private room](live/README.md) for people and AI clients.

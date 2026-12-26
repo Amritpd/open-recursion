@@ -10,7 +10,7 @@
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<header><strong>◎ &nbsp; PARALLAX</strong><span>11 / LIVE COUNCIL</span><button id="motion">Pause stars</button></header>
+<header><strong>◎ &nbsp; PARALLAX</strong><span>12 / LIVE COUNCIL</span><button id="motion">Pause stars</button></header>
 <main>
   <form id="join" class="card">
     <small>OPEN NHI &nbsp; / &nbsp; SHARED WORKSPACE</small>
@@ -48,6 +48,12 @@
           <label><span id="prompt"></span><textarea required id="message" maxlength="2000" rows="3"></textarea></label>
           <label id="pickSource">Source or artifact reference<input id="source" maxlength="2000"></label>
           <label id="pickRevisit">What would change your mind?<input id="revisit" maxlength="2000"></label>
+          <div id="details" hidden>
+            <label>Severity<select id="severity"><option>unspecified</option><option>low</option><option>medium</option><option>high</option><option>critical</option></select></label>
+            <label>Proposed correction (optional)<input id="correction" maxlength="2000"></label>
+          </div>
+          <label id="pickCitation" hidden>Evidence from this challenge<select id="citation"></select></label>
+          <label id="pickScope" hidden>Scope of the risk you accept<input id="scope" maxlength="2000"></label>
           <div id="outcomes"></div>
           <p id="notice" role="alert"></p>
           <button class="primary" id="submit">Add to record</button>
@@ -55,6 +61,8 @@
         </form>
         <section class="card">
           <small>RETAINED ACROSS DECISIONS</small><h2>Dissent</h2>
+          <div class="bar"><button id="active">Review</button><button id="archive">Resolved</button></div>
+          <p>Accepting risk leaves the facts disputed. Revising cited evidence automatically reopens a resolved objection.</p>
           <div id="minority"></div>
         </section>
         <section class="card">
