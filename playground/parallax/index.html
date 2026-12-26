@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>PARALLAX · Open NHI</title>
+  <meta name="description" content="Follow four UAP retrieval claims through public testimony, coverage, archives and laboratory analysis.">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="records.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
+        <circle cx="24" cy="24" r="14"/>
+        <ellipse cx="24" cy="24" rx="24" ry="8" transform="rotate(-34 24 24)"/>
+        <circle cx="24" cy="24" r="3" fill="currentColor"/>
+        <path d="M24 2v5m0 34v5M2 24h5m34 0h5"/>
+      </svg>
+      PARALLAX <span>Open NHI</span>
+    </div>
+    <button id="about">How to read this</button>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Enable JavaScript to explore the graph. This page runs offline.</noscript>
+  <div class="intro">
+    <div>
+      <div class="eyebrow">Open Recursion &nbsp; / &nbsp; Public record atlas &nbsp; 01</div>
+      <h1>UAP retrieval claims</h1>
+      <p>Trace an account to its sources. See where the public record ends.</p>
+    </div>
+    <button id="save">Export case JSON ↓</button>
+  </div>
+  <nav id="cases" aria-label="Claim trails"></nav>
+  <div id="lead">
+    <h2 id="question"></h2>
+    <p id="claim"></p>
+  </div>
+  <div class="workspace">
+    <section class="map" aria-label="Evidence graph">
+      <div class="tools">
+        <div class="switch" role="group" aria-label="View">
+          <button id="graph">Graph</button><button id="list">List</button>
+        </div>
+        <label><input type="checkbox" id="trace"> Upstream only</label>
+      </div>
+      <div id="surface" tabindex="0" aria-label="Select a record to inspect its connections">
+        <div id="layout">
+          <svg id="wires" aria-hidden="true"></svg>
+          <div id="nodes"></div>
+        </div>
+      </div>
+      <div class="legend"><span>→ &nbsp;Record link</span><span>┄ &nbsp;Unresolved link</span><span id="count"></span></div>
+    </section>
+    <aside aria-label="Selected record" tabindex="-1" id="detail">
+      <div id="meta" class="eyebrow"></div>
+      <h2 id="title" aria-live="polite"></h2>
+      <p id="detailText"></p>
+      <div class="limit"><b>Evidence limit</b><p id="limit"></p></div>
+      <a id="source" target="_blank" rel="noopener noreferrer"></a>
+      <p id="locator"></p>
+      <div id="links"></div>
+      <button id="back">↑ Back to trail</button>
+    </aside>
+  </div>
+  <section class="context" id="context">
+    <h3>Related assessment</h3>
+    <p>The All-domain Anomaly Resolution Office (AARO) attributed much of the broader reverse-engineering narrative to circular reporting. That assessment does not establish links between specific witnesses here. <a id="assessment" target="_blank" rel="noopener noreferrer">Read the executive summary</a></p>
+  </section>
+  <div class="notes">
+    <section><h3>What the trail shows</h3><p id="reading"></p></section>
+    <section><h3>What would help next</h3><p id="next"></p></section>
+  </div>
+  <footer><span>Selected records through November 2024 · Independence unresolved</span>
+    <a href="https://github.com/DeepNeuron/open-recursion" rel="noreferrer">Open Recursion on GitHub</a>
+  </footer>
+</main>
+<dialog aria-labelledby="guide">
+  <form method="dialog"><button>Close ×</button></form>
+  <h2 id="guide">Reading PARALLAX</h2>
+  <p>These four curated U.S. cases illustrate how claims travel. A document can verify that someone made a statement while leaving the underlying event unresolved.</p>
+  <p>Choose a node to see the source, passage and limits. Arrows lead from a referenced item, question or input toward the discussion or check. Read each relationship in the inspector. A parallel statement need not have caused the other one.</p>
+  <p>Dashed arrows mark a gap in the account. Each gap describes missing information. It represents no particular number of people. Separate gaps could overlap.</p>
+  <p>“Upstream only” isolates inputs to the selection, including open gaps. The list gives the same links in text. A source count is a count of documents, never a count of independent observations.</p>
+  <h3>Why trace sources?</h3>
+  <p>An agency review is also a source to inspect. AARO’s historical review gives context for the first trail. Its wider conclusion is shown separately from links the witnesses or questioners disclosed.</p>
+  <a id="history" target="_blank" rel="noopener noreferrer">AARO historical review · Executive summary, circular reporting</a>
+  <p>No identities are inferred, no credibility scores are assigned and no origin is presumed. No analytics or live data requests. Source links open external documents.</p>
+</dialog>
+</body>
+</html>

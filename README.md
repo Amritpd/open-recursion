@@ -95,6 +95,13 @@ the checks, find shared sources and preserve dissent. Try the
 [three-review challenge](skills/independent-review/README.md) offline
 or use the optional script with an [evidence trail](docs/evidence-trail.md).
 
+## Trace a public claim
+
+When two reports agree, did they draw on the same statement?
+[Project PARALLAX](playground/parallax/README.md) is an interactive
+Open NHI graph of four UAP retrieval claims. Follow the sources, inspect
+contrary evidence and see which dependencies remain unknown.
+
 ## Check whether a reviewed file changed
 
 A benchmark header can stay the same while the result changes underneath it.
