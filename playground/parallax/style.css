@@ -438,3 +438,50 @@ button:disabled,select:disabled {opacity:.56;cursor:default}
   #tlCells>div,#tlTransfer>div {grid-template-columns:repeat(3,minmax(0,1fr));font-size:12px;gap:7px}
   #tlCells span:first-child,#tlTransfer span:first-child {grid-column:1/-1;color:var(--mint)}
 }
+
+/* PARALLAX 07 */
+#exchange .intro h1 {font-size:clamp(32px,3.5vw,48px)}
+#exchange .intro button {flex-shrink:0}
+#exchange .lab {margin-bottom:18px;background:#070d14f2;overflow-wrap:anywhere}
+#exchange .ex-settings {padding:18px 24px}
+#exchange .field-heading {margin-top:10px}
+#exchange .field-heading a {margin:0}
+.ex-selects,#exPackets,#exPlot,#exMatrix,.ex-reports {display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ex-selects {grid-template-columns:1.6fr 2.5fr 1fr 1fr}
+#exchange label {display:grid;grid-template-columns:minmax(0,1fr);font-size:14px;color:var(--muted);gap:6px;min-width:0}
+#exchange input,#exchange select {background:#0e1925;color:var(--text);font:14px system-ui;height:42px;width:100%;min-width:0;border-radius:7px;padding:0 10px;border:1px solid #3c4e62}
+#exchange select:disabled {opacity:1;color:#c7d7e8}
+#exPackets {margin:17px 0 10px}
+#exPackets>div,#exMatrix>div {padding:17px;background:#101a27;border:1px solid var(--line);border-radius:10px}
+#exPackets strong,#exMatrix strong {display:block;font:600 22px var(--mono);margin:8px 0}
+#exPackets small,#exMatrix small {display:block;color:var(--muted);margin-top:8px}
+#exPackets>div+div h3 {color:var(--sky)}
+#exModes {margin:22px 0}
+#exPlot {gap:24px;padding:18px 0;border-top:1px solid var(--line)}
+.ex-line {display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center;margin-top:12px;font-size:15px}
+.ex-line strong {font:600 19px var(--mono)}
+.ex-track {grid-column:1/-1;background:#1b2937;border-radius:4px;height:11px;overflow:hidden}
+.ex-track span {display:block;height:100%;background:var(--sky)}
+.ex-line + .ex-line .ex-track span {background:var(--mint)}
+#exFinding,#exSplit {background:#0b201f;border-left:2px solid var(--mint);color:#b1efdb;padding:13px 16px;margin:8px 0 14px}
+#exMatrix,.ex-reports {margin:16px 0}
+#exMatrix .exchanged {border-color:#33756c;background:#0a2021}
+#exMatrix .original h3 {color:var(--sky)}
+#exchange details {margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+#exchange summary {cursor:pointer}
+#exSources ol {max-height:220px;overflow:auto;font-size:14px;color:var(--muted)}
+#exCheck p {margin:10px 0}
+#exErrors {color:var(--mint)}
+@media(max-width:960px) {
+  .ex-selects {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #exchange .intro {flex-direction:column;align-items:start}
+}
+@media(max-width:640px) {
+  .ex-selects,#exPackets,#exPlot,.ex-reports {grid-template-columns:minmax(0,1fr)}
+  #exchange .ex-settings {padding:15px}
+  #exMatrix {gap:8px}
+  #exMatrix>div {padding:10px}
+  #exMatrix strong {font-size:17px}
+  #exMatrix h3 {font-size:11px}
+  #exModes button {width:100%}
+}

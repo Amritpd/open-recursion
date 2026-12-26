@@ -110,6 +110,8 @@ apart. Track forecast accuracy by domain and date in a separate offline ledger.
 outcomes and flags source overlap before updating a reader's estimate.
 **Over time** tracks changes in access and calibration, then tests whether
 an earlier adjustment improves later forecasts in another domain.
+**Exchange** predicts how two observers would answer the same question
+if they swapped evidence, then compares both under identical information.
 
 ## Check whether a reviewed file changed
 

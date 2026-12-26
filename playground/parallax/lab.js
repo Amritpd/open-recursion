@@ -95,7 +95,7 @@ function drawRound() {
 function route() {
   const [key, id] = location.hash.slice(1).split('/');
   const mode = cases.some(c => c.id === key) ? 'atlas' :
-    ['physics','ai','predict','field','observers','standing'].includes(key) ? key : 'timeline';
+    ['physics','ai','predict','field','observers','standing','timeline'].includes(key) ? key : 'exchange';
   const changed = byId(mode).hidden;
   for (const pane of document.querySelectorAll('.pane')) {
     pane.hidden = pane.id !== mode;

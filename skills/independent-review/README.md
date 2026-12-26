@@ -105,39 +105,3 @@ union, giving distance 0.5. This measures a change in the declared checks.
 It gives no estimate of error correlation or independence.
 
 See the [input format, metric and limits](TOPOLOGY.md) before using real reviews.
-
-## Two fresh runs, one faulty fixture
-
-[Reece Harding asked](https://github.com/agentskills/agentskills/discussions/740#discussioncomment-20776812)
-how two executions could agree on the same wrong answer. Try this synthetic
-case. The baseline passes 8 of 10 assigned cases. The plan scores timeouts
-as failures. Each candidate run reports 8/8. Would you accept a gain of
-20 percentage points?
-
-From the repository root, run these checks offline with Python 3.10+.
-The last check uses the sibling claim-audit skill. The first two also work
-with independent-review alone when run from the corresponding directory.
-
-```sh
-review=skills/independent-review
-python3 -I "$review/examples/shared_fixture.py" coverage
-python3 -I "$review/examples/shared_fixture.py" pair | python3 -I "$review/scripts/topology.py"
-python3 -I "$review/examples/shared_fixture.py" rates | python3 -I skills/claim-audit/scripts/check_rates.py
-```
-
-Compare the assigned IDs with each scoring export before reading the rates.
-Run A omits cases 09 and 10. Run B omits 03 and 07. Both exports were built
-by `completed-only/v1`, which drops timeouts. The graph shows the shared
-builder. Only the case records and plan tell you why that matters.
-
-| Evidence per run | Candidate | Gain over 80% | Arithmetic for +20 points |
-| --- | --- | --- | --- |
-| Export alone | 8/8 | +20 points | match on the wrong denominator |
-| Plan and original outcomes | 8/10 | 0 points | mismatch |
-| If the two omitted outcomes were unknown | 8–10/10 | 0–20 points | unresolved |
-
-The defensible conclusion under the plan is **no measured gain on these
-ten cases**. The last row is a counterfactual. It shows why missing data
-alone cannot establish failure. The example generates fictional records
-and declares their dependencies. Neither helper observes real executions
-or determines independence.
