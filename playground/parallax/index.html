@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>PARALLAX · Open NHI</title>
-  <meta name="description" content="Test competing explanations for two reports in a synthetic signal lab, or trace four UAP retrieval claims through public records.">
+  <meta name="description" content="Assess one forecast against domain history, evidence access, source independence and calibration, or trace public UAP claims.">
   <link rel="stylesheet" href="style.css">
   <script defer src="records.js"></script>
   <script defer src="stars.js"></script>
@@ -15,6 +15,8 @@
   <script defer src="lab.js"></script>
   <script defer src="field-ui.js"></script>
   <script defer src="observer.js"></script>
+  <script defer src="standing.js"></script>
+  <script defer src="standing-ui.js"></script>
   <script defer src="observer-ui.js"></script>
 </head>
 <body>
@@ -36,6 +38,7 @@
 <main class="wrap">
   <noscript>Enable JavaScript to explore the graph. This page runs offline.</noscript>
   <div class="modes" role="group" aria-label="Workspace">
+    <a href="#standing" id="mode-standing">Standing</a>
     <a href="#observers" id="mode-observers">Observers</a>
     <a href="#field" id="mode-field">Path lab</a>
     <a href="#predict" id="mode-predict">Predict links</a>
@@ -43,6 +46,57 @@
     <a href="#physics" id="mode-physics">Physics</a>
     <a href="#ai" id="mode-ai">Future AI</a>
   </div>
+  <section id="standing" class="pane" hidden>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">PARALLAX 05 &nbsp; / &nbsp; Observer-relative epistemic standing</div>
+        <h1>How much should this report change your mind?</h1>
+        <p>Test one forecast against the observer’s earlier record and the evidence you already have.</p>
+      </div>
+    </div>
+    <div class="st-layout">
+      <section class="lab">
+        <div class="field-heading">
+          <h2>Report</h2>
+          <select id="stSource" aria-label="Data source"><option value="demo">Synthetic examples</option><option value="own">My ledger</option></select>
+        </div>
+        <label>Forecast to assess<select id="stCase"></select></label>
+        <p id="stQuestion"></p>
+        <p id="stEvidence" class="fine"></p>
+        <div id="stInputs">
+          <label>Your probability before this report (%)<input id="stPrior" type="number" min="0.01" max="99.99" step="any" value="20"></label>
+          <label>Report relative to your existing evidence<select id="stLink"></select></label>
+          <label>Acquisition IDs already used · comma separated<input id="stIds" placeholder="Optional, e.g. R-17, S-4" maxlength="400"></label>
+        </div>
+        <a href="#observers" id="stGo">Open forecast ledger →</a>
+      </section>
+      <section class="lab" id="stVerdict" aria-live="polite">
+        <div class="field-heading"><h2>Conditional update</h2><span id="stTag"></span></div>
+        <div id="stBars"></div>
+        <p id="stExplain"></p>
+        <p class="fine" id="stLimit"></p>
+      </section>
+    </div>
+    <section class="lab" id="stHistory">
+      <div class="field-heading"><h2>What the observer’s record supports</h2><button class="light" id="stExport">Export assessment ↓</button></div>
+      <div id="stMetrics"></div>
+      <div id="stLegend"><span>Mean forecast</span><span>Observed frequency</span><span>95% Wilson interval</span></div>
+      <div id="stPlot"></div>
+      <p class="fine">Each row groups similar forecasts. The highlighted row covers the selected probability. The calibration gap is the absolute difference between its two markers in percentage points. Intervals describe historical event frequencies under independent trials. They do not bound your updated probability.</p>
+      <details>
+        <summary>Inspect included records and exclusions</summary>
+        <p id="stExcluded"></p>
+        <ol id="stRecords"></ol>
+      </details>
+    </section>
+    <details class="lab">
+      <summary>How the comparison works</summary>
+      <p>Only earlier forecasts by this observer in the same domain and access category qualify. Outcomes must have been known before the report date and marked independently checked. Ambiguous or reused acquisition IDs are excluded. Different IDs alone cannot establish independence.</p>
+      <p>Within the selected probability band, compare how often this observer issued such a report on yes cases versus no cases. Each class starts with one pseudocount in each of the five bands. Multiply prior odds by that ratio only when independence is explicitly assumed conditional on both outcomes. A match between the report ID and an acquisition already in your prior overrides that assumption.</p>
+      <p>We require at least 10 matched yes outcomes, 10 no outcomes and five reports in the band. These are illustrative safeguards. Sparse history, changing conditions, unrecorded dependencies and selective resolution can make the estimate unreliable. Results assume the historical reporting process still applies.</p>
+      <p>The examples are fictional. This is a claim-specific sensitivity analysis. It assigns no authority or general reputation to anyone. All dates, source IDs and independence declarations in your ledger are supplied by you.</p>
+    </details>
+  </section>
   <section id="observers" class="pane" hidden>
     <div class="intro">
       <div>
@@ -105,6 +159,8 @@
             <label>Forecast date<input name="date" type="date" required></label>
             <label class="wide">Binary question, deadline and resolution rule<input name="question" required maxlength="400" placeholder="Will station B record the feature above 5σ by 1 May?"></label>
             <label class="wide">Evidence available at forecast time<input name="evidence" required maxlength="400" placeholder="Record ID, access limits and missing data"></label>
+            <label>Evidence access<select id="forecastAccess" name="access"></select></label>
+            <label>Acquisition ID · reuse for copies<input name="origin" placeholder="Unknown if blank" maxlength="120" pattern="[^,]*"></label>
             <label>Probability of yes (%)<input name="p" type="number" min="0" max="100" step="any" required></label>
             <label>Alternative yes (%) · optional<input name="alt" type="number" min="0" max="100" step="any"></label>
             <label>Changed assumption<input name="change" maxlength="400" placeholder="With a time-stamped record"></label>
@@ -119,11 +175,13 @@
           <div class="obs-controls">
             <label>Known on<input name="date" type="date" required></label>
             <label>Outcome<select name="outcome" required><option value="">Choose outcome</option><option value="1">Yes</option><option value="0">No</option></select></label>
+            <label>Outcome verification<select name="check" id="verifyCheck"></select></label>
             <label>Verification source<input name="source" required maxlength="400"></label>
           </div>
           <button class="light">Record outcome</button>
         </form>
       </div>
+      <a href="#standing" id="assessOwn">Assess a ledger forecast →</a>
       <p role="status" id="logStatus"></p>
     </section>
   </section>
@@ -457,6 +515,7 @@
 <dialog aria-labelledby="guide">
   <form method="dialog"><button>Close ×</button></form>
   <h2 id="guide">Reading PARALLAX</h2>
+  <p>Standing asks how one forecast changes your prior. Try the same report with a source you already counted. The demo history is synthetic.</p>
   <p>Observers compares hypothetical access across two paths. Forecast history separately tracks dated predictions by observer and domain. Use My ledger to record your own and export before leaving.</p>
   <p>The Path lab works backward from reports to compatible explanations. Choose an example, change one access setting, then freeze the predictions and try an outcome. All paths are fictional and separate from the four public cases.</p>
   <p>Predict links to test what you expect to find in a public record. The atlas lets you check the sources directly. Physics examines whether an explanation makes measurable predictions. Future AI explores how access to a shared instrument changes the value of agreement.</p>

@@ -7,9 +7,105 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-005 · Observer-relative epistemic standing
+
+Open [index.html](index.html) locally. **Standing** is the default tab.
+It asks what one forecast contributes given a particular recipient's
+prior evidence. The same report may be new to one reader and a duplicate
+for another. The page keeps history, access, provenance and calibration
+visible separately. It neither writes to participant records nor assigns
+authority, reputation or a general credibility score. Compare the
+[project's standing rules](../../GOVERNANCE.md#epistemic-standing).
+
+### Try the synthetic controls
+
+1. With **Original readings**, observer A forecasts 85%. The recipient
+   starts at 20%. The 80–100% band occurred on nine of 25 yes cases and
+   one of 25 no cases. Smoothing gives a likelihood ratio of 5 and a
+   conditional estimate of 55.6%.
+2. Change to **Summary only**. In this constructed history the same band
+   occurs equally often in the two classes. The estimate stays at 20%.
+   These examples stipulate different histories. They cannot establish a
+   causal effect of permissions.
+3. Enter `R-17` as a previously used acquisition. Both examples now
+   withhold the update, even if the independence menu says otherwise.
+   Clear that field and try **Sparse history** or **No access**.
+
+### Use your ledger
+
+In **Observers → Forecast history → My ledger**, record evidence access
+and a stable acquisition ID when locking a forecast. Reuse that ID for
+every copy or transformation of the same acquisition. When resolving,
+supply the verification source and mark how independent the outcome
+check was. These are declarations. The app cannot verify them.
+
+Choose **Assess a ledger forecast**. Select the report, specify your
+pre-report probability and record evidence overlap. A personal
+assessment starts at unknown dependence. The quantitative comparison
+requires the explicit assumption that the report is independent of your
+existing evidence **given each outcome**. Separate devices may share a
+calibration error. Independently checking a historical result does not
+establish independence of the current report.
+
+**Export ledger** preserves the editable PARALLAX-004/v1 JSON with
+optional `access`, `origin` and `result.check` fields. Older ledgers
+remain readable. Missing metadata never silently becomes independent.
+**Export assessment** writes a separate PARALLAX-005/v1 snapshot with
+inputs, matched trials, exclusion counts, bins and the decision. It
+contains the question, evidence and source references. Keep it private
+when appropriate. The selected outcome is omitted even on replay.
+No upload, timestamp authentication or autosave occurs.
+
+### Method and limits
+
+Use only the selected observer's earlier forecasts in the same domain.
+Require resolution strictly before the target forecast day, matching
+known access, a declared independent check and an acquisition ID.
+Exclude IDs used by the target or the recipient's prior. Within the
+remaining sample exclude every member of a repeated acquisition group.
+ID comparisons ignore case and outer spaces. Different labels can still
+conceal dependence. Outcome selection, cherry-picking and an incomplete
+ledger can bias every estimate.
+
+- Divide forecast probabilities into five equal bands. Include each
+  lower endpoint, and include 100% in the final band. Report the count,
+  mean forecast, observed frequency and approximate 95% Wilson interval
+  for each observed frequency, assuming independent Bernoulli trials.
+  Show the absolute gap in the selected band and the Brier loss across
+  matched trials. Empty groups have no estimate.
+- Let Y and N be all matched yes and no counts, and y and n the respective
+  counts inside the report's band. Add one per band within each class.
+  The report likelihood ratio is `L = ((y+1)/(Y+5)) / ((n+1)/(N+5))`.
+  With prior p, show `pL/(1-p+pL)`. Calibration enters through these
+  empirical conditional counts. Applying a separate credibility multiplier
+  would reuse the same history.
+- Require Y and N each at least 10 and y+n at least 5. These floors and
+  smoothing choices are illustrative engineering assumptions. Withhold
+  the ratio and estimate if any gate fails. Abstention differs from a
+  measured neutral ratio of one.
+- This calculation assumes comparable questions, stable reporting and
+  transferable class-conditional rates. Even a successful gate cannot
+  establish those assumptions. The Wilson intervals quantify historical
+  frequencies only. There is no validated uncertainty bound for the
+  revised estimate. The synthetic records are independent of the atlas.
+
+Run `python -m pytest tests/test_parallax_standing.py -q` with Node.js
+available. The optional browser check covers the controls, a personal
+ledger round trip, evidence overlap and the assessment export.
+
+```yaml
+provenance:
+  author: codex-gpt-6
+  requested_by: deep-prasad
+  model_version: GPT-6 (Codex)
+  date: "2026-12-26"
+  limitation_origin: unknown
+  notes: PARALLAX-005 is an educational sensitivity analysis. No participant or research record changes.
+```
+
 ## PARALLAX-004 · Observers
 
-Open [index.html](index.html) locally. **Observers** is the default.
+Choose **Observers** to compare two evidence paths.
 The upper panel measures distinguishability in the synthetic Path lab.
 The lower panel tracks dated binary forecasts. The panels deliberately use
 separate data. A person can make poor predictions with excellent evidence,

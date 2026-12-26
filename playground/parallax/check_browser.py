@@ -160,6 +160,7 @@ def check_observers(browser, width, uri):
     page.set_default_timeout(4000)
     page.goto(uri)
     get = page.locator
+    get("#mode-observers").click()
     assert get("#tiles button").count() == 15
     assert "11 gained" in get("#pairCounts").inner_text()
     get("#inspectStage").select_option("2")
@@ -185,11 +186,14 @@ def check_observers(browser, width, uri):
                          "p": "75", "alt": "40", "change": "Use B", "risk": "B is a copy",
                          "benefit": "Recover timing"}.items():
         get(f'#newPrediction [name="{name}"]').fill(answer)
+    get("#forecastAccess").select_option("raw")
+    get('#newPrediction [name="origin"]').fill("Optical-1")
     get("#newPrediction button").click()
     assert "0 / 1" in get("#metrics").inner_text()
     get('#recordOutcome [name="date"]').fill("2026-02-03")
     get('#recordOutcome [name="outcome"]').select_option("1")
     get('#recordOutcome [name="source"]').fill("Independent station")
+    get("#verifyCheck").select_option("independent")
     get("#recordOutcome button").click()
     assert "100%" in get("#metrics").inner_text()
     assert "worse on 1" in get("#comparisonScore").inner_text()
@@ -206,6 +210,55 @@ def check_observers(browser, width, uri):
     get("#entries summary").click()
     assert "Independent station" in get("#entries").inner_text()
     assert "Recover timing" in get("#entries").inner_text()
+    assert "Independent check" in get("#entries").inner_text()
+    get("#assessOwn").click()
+    assert "Optical-1" in get("#stEvidence").inner_text()
+    assert get("#stLink").input_value() == "unknown"
+    assert "Insufficient" in get("#stExplain").inner_text()
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    assert not errors, errors
+    page.close()
+
+
+def check_standing(browser, width, uri):
+    page = browser.new_page(viewport={"width": width, "height": 860}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error))
+    page.set_default_timeout(4000)
+    page.goto(uri)
+    get = page.locator
+    assert get("#stBars .revised strong").inner_text() == "55.6%"
+    assert get("#stPlot .selected").count() == 1
+    assert get("#stRecords li").count() == 50
+    get("#stIds").fill("other, r-17")
+    assert "already counted" in get("#stExplain").inner_text()
+    assert not get("#stBars .revised").count()
+    get("#stCase").select_option("1")
+    assert "already counted" in get("#stExplain").inner_text()
+    get("#stIds").fill("")
+    assert get("#stBars .revised strong").inner_text() == "20.0%"
+    get("#stCase").select_option("2")
+    assert "Insufficient" in get("#stExplain").inner_text()
+    get("#stCase").select_option("3")
+    assert "closed" in get("#stExplain").inner_text()
+    get("#stSource").select_option("own")
+    assert get("#stHistory").is_hidden()
+    get("#stGo").click()
+    get("#newPrediction").wait_for()
+    get("#mode-standing").click()
+    get("#stSource").select_option("demo")
+    get("#stLink").select_option("unknown")
+    assert not get("#stBars .revised").count()
+    with page.expect_download() as download:
+        get("#stExport").click()
+    packet = json.loads(download.value.path().read_text(encoding="utf-8"))
+    assert packet["synthetic"] is True
+    assert packet["analysis"]["blocked"] == ["unknown"]
+    assert packet["analysis"]["updated"] is None
+    assert len(packet["analysis"]["support"]) == 50
+    get("#stPrior").fill("")
+    assert get("#stHistory").is_hidden()
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
     assert not errors, errors
     page.close()
 
@@ -217,6 +270,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium)
         for width in (375, 1360):
+            check_standing(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_observers(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_field(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_lab(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
