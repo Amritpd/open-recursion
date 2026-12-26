@@ -85,6 +85,6 @@ const StandingLab = (O => {
     return {conditions,total:history.length,excluded,support,n,yes,no,brier,calibration,selected,
       blocked,ratio,updated};
   }
-  return {access,verification,links,reasons,assess};
+  return {access,verification,links,reasons,assess,band,interval};
 })(typeof module !== 'undefined' ? require('./observer.js') : ObserverLab);
 if (typeof module !== 'undefined') module.exports = StandingLab;

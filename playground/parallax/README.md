@@ -7,9 +7,107 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-006 · Longitudinal epistemic standing
+
+Open [index.html](index.html) locally. **Over time** is the default tab.
+It follows one observer across a date split. The source domain supplies
+an earlier calibration record and a later control. A separate domain tests
+whether that earlier calibration travels. No participant rating or authority
+changes. The tool uses the same local forecast ledger as **Observers** and
+**Standing**.
+
+### Try the three fictional examples
+
+1. **Drift and transfer loss**. The matched calibration gap grows by
+   15 percentage points. Applying the earlier radio adjustment helps on
+   later radio forecasts but hurts on infrared. These examples were
+   constructed to exercise the calculations.
+2. **Access mix only**. The observer receives proportionally more
+   summaries. The pooled gap grows by 13.3 percentage points. Within
+   each access group the forecast and outcome rates are unchanged.
+   The matched change is zero.
+3. **Transfer holds**. Lower adjusted Brier loss on the target shows
+   the comparison can also favor transferring the earlier estimate.
+
+Change **First test day** to move the boundary. A split chosen after
+seeing results is exploratory. For personal data, open **Forecast ledger**
+and add or import entries. Use **Compare my ledger over time**. Select
+a stable observer, source domain and, if available, a different target
+domain. Choose dates that cover both periods. A single domain still
+supports access and calibration comparisons.
+
+### What was knowable and when?
+
+- Earlier cases were forecast on or after the start and before the first
+  test day. Require their outcomes to be known before that day too.
+  Later cases were forecast from the first test day through the end,
+  inclusive, with outcomes known by the end. An earlier case resolved
+  after the split never enters the frozen adjustment or becomes a later
+  forecast. Each monthly gap is a retrospective view at its period's
+  cutoff, not necessarily what was known at month end.
+- Access shares count every source forecast, even pending cases and
+  records with unknown access. Split months have separate rows.
+  Months with no forecasts are omitted. A summary-heavy month could
+  reflect a change of assignments, recording practices or permissions.
+  A ledger alone cannot establish institutional policy.
+- Scoring requires an independently checked resolution, an accessible
+  evidence category and a nonblank acquisition ID. Within the earlier
+  period discard repeated acquisition groups. For later tests discard
+  IDs seen in the earlier sample and repeats across either test domain.
+  This conservative check includes pending records when detecting reuse.
+  Test records cannot alter the earlier fit. Source identities, dates,
+  evaluator independence and access are self-declared.
+- **Export analysis** saves a PARALLAX-006/v1 JSON snapshot with
+  settings, monthly counts, eligible trials and sources, exclusions,
+  calibration groups, frozen probabilities and paired scores. The file
+  may contain private questions and source references. Use the separate
+  **Export ledger** action to preserve the original ledger before closing.
+
+### Drift and transfer metrics
+
+The pooled gap is the absolute difference between mean forecast and
+event frequency. Opposing errors can cancel. For a second view, group
+trials by evidence access and the same five probability bands as
+PARALLAX-005. Retain groups with at least five eligible trials in each
+period. Give each group the smaller of its two counts as its weight in
+**both** periods, then average the absolute group gaps. Report later
+minus earlier in percentage points. No common support means no matched
+estimate. The 95% Wilson intervals describe each group's event frequency
+under independent Bernoulli trials. They do not quantify uncertainty in
+the change. Task difficulty and residual dependence can still differ.
+
+For each earlier source group with at least five eligible forecasts,
+freeze the smoothed event frequency `(yes + 1) / (n + 2)`. For each later
+forecast with a supported group, score this estimate and the original
+probability on the same outcome. Report the difference in mean squared
+error (adjusted Brier loss minus original Brier loss). A positive penalty
+means the adjustment did worse on those cases. Report the source-domain
+control separately from target performance. The direction label requires
+ten matched target cases. Smaller samples display descriptive numbers
+only. This tests one adjustment rule. It does not establish a permanent
+loss of ability, a causal effect of access, or transfer to other tasks.
+
+Sample floors, grouping and smoothing are illustrative choices. Do not
+use these controls to rank people. Check coverage, unresolved outcomes,
+distribution changes and the cost of a wrong decision before generalizing.
+
+Run `python -m pytest tests/test_parallax_longitudinal.py -q` with
+Node.js available. The browser check covers the three controls, dates,
+ledger navigation and analysis export.
+
+```yaml
+provenance:
+  author: codex-gpt-6
+  requested_by: deep-prasad
+  model_version: GPT-6 (Codex)
+  date: "2026-12-26"
+  limitation_origin: unknown
+  notes: PARALLAX-006 is an offline educational replay. No study or governance change.
+```
+
 ## PARALLAX-005 · Observer-relative epistemic standing
 
-Open [index.html](index.html) locally. **Standing** is the default tab.
+Choose **Standing** to inspect a single report.
 It asks what one forecast contributes given a particular recipient's
 prior evidence. The same report may be new to one reader and a duplicate
 for another. The page keeps history, access, provenance and calibration

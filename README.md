@@ -108,6 +108,8 @@ who can inspect the original readings and see which explanations survive.
 apart. Track forecast accuracy by domain and date in a separate offline ledger.
 **Standing** compares one forecast with earlier independently checked
 outcomes and flags source overlap before updating a reader's estimate.
+**Over time** tracks changes in access and calibration, then tests whether
+an earlier adjustment improves later forecasts in another domain.
 
 ## Check whether a reviewed file changed
 

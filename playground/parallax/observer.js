@@ -98,6 +98,6 @@ const ObserverLab = (F => {
       brier:n ? loss/n : null,bias:n ? bias/n : null,
       paired,gain:paired ? gain/paired : null,wins,losses};
   }
-  return {compare,stages,axes,validate,resolve,stats,format};
+  return {validDate,compare,stages,axes,validate,resolve,stats,format};
 })(typeof module !== 'undefined' ? require('./field.js') : Field);
 if (typeof module !== 'undefined') module.exports = ObserverLab;

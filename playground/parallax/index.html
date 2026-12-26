@@ -17,6 +17,8 @@
   <script defer src="observer.js"></script>
   <script defer src="standing.js"></script>
   <script defer src="standing-ui.js"></script>
+  <script defer src="longitudinal.js"></script>
+  <script defer src="longitudinal-ui.js"></script>
   <script defer src="observer-ui.js"></script>
 </head>
 <body>
@@ -38,6 +40,7 @@
 <main class="wrap">
   <noscript>Enable JavaScript to explore the graph. This page runs offline.</noscript>
   <div class="modes" role="group" aria-label="Workspace">
+    <a href="#timeline" id="mode-timeline">Over time</a>
     <a href="#standing" id="mode-standing">Standing</a>
     <a href="#observers" id="mode-observers">Observers</a>
     <a href="#field" id="mode-field">Path lab</a>
@@ -46,6 +49,69 @@
     <a href="#physics" id="mode-physics">Physics</a>
     <a href="#ai" id="mode-ai">Future AI</a>
   </div>
+  <section id="timeline" class="pane" hidden>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">PARALLAX 06 &nbsp; / &nbsp; Longitudinal epistemic standing</div>
+        <h1>When does the track record stop carrying over?</h1>
+        <p>Compare one observer across time, access conditions and domains.</p>
+      </div>
+      <button class="light" id="tlExport">Export analysis ↓</button>
+    </div>
+    <section class="lab tl-settings">
+      <div class="tl-controls">
+        <label>Records<select id="tlData">
+          <option value="drift">Demo · Drift and transfer loss</option>
+          <option value="mix">Demo · Access mix only</option>
+          <option value="stable">Demo · Transfer holds</option>
+          <option value="own">My ledger</option>
+        </select></label>
+        <label>Observer<select id="tlWho"></select></label>
+        <label>Source domain<select id="tlDomain"></select></label>
+        <label>Transfer to<select id="tlTarget"></select></label>
+      </div>
+      <div class="tl-controls">
+        <label>Start<input id="tlStart" type="date"></label>
+        <label>First test day<input id="tlSplit" type="date"></label>
+        <label>Through<input id="tlEnd" type="date"></label>
+        <a href="#observers" id="tlGo">Open forecast ledger →</a>
+      </div>
+      <p id="tlStatus" role="status"></p>
+    </section>
+    <div id="tlResults">
+      <div id="tlCards"></div>
+      <section class="lab">
+        <div class="field-heading"><h2>Institutional access over time</h2><span class="eyebrow" id="tlTag"></span></div>
+        <p class="fine">Access shares include unresolved cases. The blue bar shows the monthly calibration gap among eligible forecasts, with the count scored. Months without records are omitted. A change in access alone cannot establish a policy change.</p>
+        <div id="tlLegend"></div>
+        <div id="tlMonths"></div>
+        <p id="tlShift"></p>
+      </section>
+      <section class="lab">
+        <h2>Did calibration change under comparable conditions?</h2>
+        <p class="fine">Compare the absolute difference between mean probability and observed frequency. Each matched row uses the same access and forecast band in both periods. Smaller gaps are better.</p>
+        <div id="tlCells"></div>
+        <p id="tlDrift"></p>
+        <details><summary>How the comparison handles uncertainty</summary>
+          <p>The pooled gap uses all eligible cases per period. Opposite errors can cancel. The matched calculation averages absolute gaps within groups with at least five cases on each side, weighting each group by the smaller count in both periods. It can still reflect changes in difficulty or selection.</p>
+          <p>Intervals below cover historical event frequencies under an independent Bernoulli model. They are approximate 95% Wilson intervals, not bounds on drift. A difference is descriptive and may be noise.</p>
+          <div id="tlIntervals"></div>
+        </details>
+      </section>
+      <section class="lab">
+        <h2>Does the earlier calibration transfer?</h2>
+        <p class="fine">Freeze the earlier source-domain frequencies, then score the adjustment against the observer’s original probabilities on the same later events. Lower Brier loss is better.</p>
+        <div id="tlTransfer"></div>
+        <p id="tlVerdict"></p>
+        <details><summary>Inspect the test and exclusions</summary>
+          <p>Within each earlier access and probability band, use (yes + 1) / (cases + 2) as the frozen probability. Require five source cases per band and at least ten matched target forecasts to describe transfer direction. These sample floors are illustrative.</p>
+          <p>Only independent resolutions with known accessible evidence and unique acquisition IDs count. Earlier outcomes must be known before the first test day. Later outcomes must be known by the end date. Later trials sharing an earlier acquisition or duplicated across test domains are excluded. Ledger labels are self-declared.</p>
+          <p>Differences in case mix, outcome prevalence or resolution coverage can explain a loss. Changing the split after inspecting outcomes makes this an exploratory replay. No participant rating or causal conclusion follows.</p>
+          <div id="tlAudit"></div>
+        </details>
+      </section>
+    </div>
+  </section>
   <section id="standing" class="pane" hidden>
     <div class="intro">
       <div>
@@ -181,6 +247,7 @@
           <button class="light">Record outcome</button>
         </form>
       </div>
+      <a href="#timeline" id="compareOwn">Compare my ledger over time →</a>
       <a href="#standing" id="assessOwn">Assess a ledger forecast →</a>
       <p role="status" id="logStatus"></p>
     </section>
@@ -515,6 +582,7 @@
 <dialog aria-labelledby="guide">
   <form method="dialog"><button>Close ×</button></form>
   <h2 id="guide">Reading PARALLAX</h2>
+  <p>Over time compares earlier and later forecasts. Try Access mix only to see how a changing mix of records can affect the aggregate. All demonstrations use fictional records.</p>
   <p>Standing asks how one forecast changes your prior. Try the same report with a source you already counted. The demo history is synthetic.</p>
   <p>Observers compares hypothetical access across two paths. Forecast history separately tracks dated predictions by observer and domain. Use My ledger to record your own and export before leaving.</p>
   <p>The Path lab works backward from reports to compatible explanations. Choose an example, change one access setting, then freeze the predictions and try an outcome. All paths are fictional and separate from the four public cases.</p>
