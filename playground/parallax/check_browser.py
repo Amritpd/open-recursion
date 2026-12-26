@@ -104,6 +104,7 @@ def check_field(browser, width, uri):
     page.set_default_timeout(4000)
     page.goto(uri)
     get = page.locator
+    get("#mode-field").click()
     assert get("#survive").inner_text().startswith("4 / 6")
     assert get(".lane .stage").count() == 10
     get('[data-sample="silence"]').click()
@@ -152,6 +153,63 @@ def check_field(browser, width, uri):
     page.close()
 
 
+def check_observers(browser, width, uri):
+    page = browser.new_page(viewport={"width": width, "height": 860}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error))
+    page.set_default_timeout(4000)
+    page.goto(uri)
+    get = page.locator
+    assert get("#tiles button").count() == 15
+    assert "11 gained" in get("#pairCounts").inner_text()
+    get("#inspectStage").select_option("2")
+    assert "6 gained" in get("#pairCounts").inner_text()
+    get("#tiles button").first.click()
+    assert "Steady emission" in get("#pairReadout").inner_text()
+    get("#mode-field").click()
+    get('[data-sample="audit"]').click()
+    get("#mode-observers").click()
+    get("#perspective").select_option("A")
+    get("#axis").select_option("sourceLog")
+    get("#inspectStage").select_option("1")
+    assert get("#tiles .loss").count() > 0
+    get("#goHistory").click()
+    assert "5 / 6" in get("#metrics").inner_text()
+    get("#cutoff").fill("2026-01-10")
+    get("#cutoff").press("Tab")
+    assert "0 / 1" in get("#metrics").inner_text()
+    assert "Synthetic answer key" not in get("#entries").text_content()
+    get("#dataset").select_option("own")
+    for name, answer in {"observer": "Test", "domain": "Optics", "date": "2026-02-02",
+                         "question": "Trial 1 above limit?", "evidence": "Record A",
+                         "p": "75", "alt": "40", "change": "Use B", "risk": "B is a copy",
+                         "benefit": "Recover timing"}.items():
+        get(f'#newPrediction [name="{name}"]').fill(answer)
+    get("#newPrediction button").click()
+    assert "0 / 1" in get("#metrics").inner_text()
+    get('#recordOutcome [name="date"]').fill("2026-02-03")
+    get('#recordOutcome [name="outcome"]').select_option("1")
+    get('#recordOutcome [name="source"]').fill("Independent station")
+    get("#recordOutcome button").click()
+    assert "100%" in get("#metrics").inner_text()
+    assert "worse on 1" in get("#comparisonScore").inner_text()
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    with page.expect_download() as download:
+        get("#saveLedger").click()
+    path = download.value.path()
+    ledger = json.loads(path.read_text(encoding="utf-8"))
+    assert len(ledger["rows"]) == 1
+    assert ledger["rows"][0]["alternative"]["risk"] == "B is a copy"
+    page.reload()
+    get("#dataset").select_option("own")
+    get("#ledgerFile").set_input_files(path)
+    get("#entries summary").click()
+    assert "Independent station" in get("#entries").inner_text()
+    assert "Recover timing" in get("#entries").inner_text()
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", help="optional path to an existing Chromium executable")
@@ -159,6 +217,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium)
         for width in (375, 1360):
+            check_observers(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_field(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_lab(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check(browser, width)

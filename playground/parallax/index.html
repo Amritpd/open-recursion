@@ -14,6 +14,8 @@
   <script defer src="field.js"></script>
   <script defer src="lab.js"></script>
   <script defer src="field-ui.js"></script>
+  <script defer src="observer.js"></script>
+  <script defer src="observer-ui.js"></script>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -34,12 +36,97 @@
 <main class="wrap">
   <noscript>Enable JavaScript to explore the graph. This page runs offline.</noscript>
   <div class="modes" role="group" aria-label="Workspace">
+    <a href="#observers" id="mode-observers">Observers</a>
     <a href="#field" id="mode-field">Path lab</a>
     <a href="#predict" id="mode-predict">Predict links</a>
     <a href="#program/grusch" id="mode-atlas">Evidence atlas</a>
     <a href="#physics" id="mode-physics">Physics</a>
     <a href="#ai" id="mode-ai">Future AI</a>
   </div>
+  <section id="observers" class="pane" hidden>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">PARALLAX 04 &nbsp; / &nbsp; Observer dependence</div>
+        <h1>What could they tell apart?</h1>
+        <p>Compare the evidence an observer could see with the predictions they made over time.</p>
+      </div>
+      <a href="#logbook" class="light" id="goHistory">Forecast history ↓</a>
+    </div>
+    <section class="lab" id="separation">
+      <div class="field-heading"><h2>Distinguishable pairs</h2><span class="eyebrow">Synthetic · 6 mechanisms</span></div>
+      <p class="fine" id="scenario"></p>
+      <div class="obs-controls">
+        <label>Whose path?<select id="perspective"><option value="B">Institution B</option><option value="A">Institution A</option></select></label>
+        <label>Change one condition<select id="axis"></select></label>
+        <label>What if it were…<select id="intervention"></select></label>
+      </div>
+      <div class="obs-key"><span>Current path</span><span>Counterfactual</span></div>
+      <div id="levels"></div>
+      <p class="fine">Each bar counts pairs with no possible output in common, out of 15. Capture is the underlying record. The observer sees only the access stage. The public sees the release.</p>
+      <div id="trade" aria-live="polite"></div>
+      <div class="field-heading"><h2>Which distinctions change?</h2><label>Inspect stage<select id="inspectStage"><option value="0">Capture</option><option value="1" selected>Observer access</option><option value="2">Public release</option></select></label></div>
+      <div id="tiles" role="group" aria-label="Select a pair of hypotheses"></div>
+      <p id="pairCounts" class="fine"></p>
+      <div id="pairReadout" aria-live="polite"></div>
+      <details>
+        <summary>Assumptions and limits</summary>
+        <p>Change the starting settings in <a href="#field">Path lab</a>. Both paths use all six mechanisms before filtering by any reports or follow-up. Under unknown settings, each mechanism can produce a set of outputs. One shared value is enough to prevent guaranteed separation. A higher count does not imply higher accuracy. No probability weights are assigned.</p>
+        <p>Access combines the available reading or summary with the source log. A trusted log can introduce information absent from the instrument. The public release conveys only a window-two report. A copied acquisition may change what B sees without adding independent evidence.</p>
+      </details>
+    </section>
+    <section class="lab" id="logbook" tabindex="-1">
+      <div class="field-heading"><h2>Forecast history</h2><label>Records<select id="dataset"><option value="demo">Synthetic example</option><option value="own">My ledger</option></select></label></div>
+      <p id="ledgerNote"></p>
+      <div class="samples" id="fileControls" hidden>
+        <button class="light" id="saveLedger">Export ledger ↓</button>
+        <button class="light" id="openLedger">Import ledger</button>
+        <input type="file" accept=".json,application/json" id="ledgerFile" hidden>
+      </div>
+      <div class="obs-controls">
+        <label>Observer<select id="who"></select></label>
+        <label>Domain<select id="discipline"></select></label>
+        <label>As of (inclusive)<input id="cutoff" type="date" required></label>
+      </div>
+      <div id="metrics"></div>
+      <div id="trend"></div>
+      <p id="comparisonScore"></p>
+      <details>
+        <summary>How to interpret these scores</summary>
+        <p>Accuracy counts correct calls above or below 50%. Exactly 50% makes no directional call but still contributes to Brier loss, the mean squared probability error. Lower loss is better. Bias is mean probability minus event frequency. Positive values mean too many yes predictions on average. Small samples and selective resolution can mislead.</p>
+        <p>The timeline groups resolutions by date. Pending cases do not score. A paired forecast changes one stated assumption about the evidence available to predict the same event. A positive Brier improvement favors that alternative. Compare only matched cases. This cannot validate a different world where the intervention changes the outcome itself. An imagined signal or privileged log may be unavailable, biased or costly.</p>
+      </details>
+      <div id="entries"></div>
+      <div id="myForms" hidden>
+        <form id="newPrediction">
+          <h2>Record a forecast</h2>
+          <div class="obs-controls">
+            <label>Observer<input name="observer" required maxlength="100" placeholder="Observer or team"></label>
+            <label>Domain<input name="domain" required maxlength="100" placeholder="Radio astronomy"></label>
+            <label>Forecast date<input name="date" type="date" required></label>
+            <label class="wide">Binary question, deadline and resolution rule<input name="question" required maxlength="400" placeholder="Will station B record the feature above 5σ by 1 May?"></label>
+            <label class="wide">Evidence available at forecast time<input name="evidence" required maxlength="400" placeholder="Record ID, access limits and missing data"></label>
+            <label>Probability of yes (%)<input name="p" type="number" min="0" max="100" step="any" required></label>
+            <label>Alternative yes (%) · optional<input name="alt" type="number" min="0" max="100" step="any"></label>
+            <label>Changed assumption<input name="change" maxlength="400" placeholder="With a time-stamped record"></label>
+            <label class="wide">Potential advantage · optional<input name="benefit" maxlength="400" placeholder="Which distinction could this recover?"></label>
+            <label class="wide">Potential shortcoming · optional<input name="risk" maxlength="400" placeholder="Which assumption, cost or confound could invalidate the comparison?"></label>
+          </div>
+          <button class="light">Lock forecast</button>
+        </form>
+        <form id="recordOutcome" hidden>
+          <h2>Resolve a pending forecast</h2>
+          <label>Question<select id="pending" name="pending"></select></label>
+          <div class="obs-controls">
+            <label>Known on<input name="date" type="date" required></label>
+            <label>Outcome<select name="outcome" required><option value="">Choose outcome</option><option value="1">Yes</option><option value="0">No</option></select></label>
+            <label>Verification source<input name="source" required maxlength="400"></label>
+          </div>
+          <button class="light">Record outcome</button>
+        </form>
+      </div>
+      <p role="status" id="logStatus"></p>
+    </section>
+  </section>
   <section id="field" class="pane" hidden>
     <div class="intro">
       <div>
@@ -83,6 +170,7 @@
       <p class="fine">Amber cells have multiple possible values. Read each pair in time order. + detected, − covered with no detection, ? no coverage.</p>
       <div id="transport"></div>
       <div id="inference"></div>
+      <a href="#observers">Compare observer access before report filtering →</a>
       <details>
         <summary>How the paths work</summary>
         <p>Two windows describe a hypothetical radio feature. The emitter, transmission path and receiver can each change what gets recorded. Path B either collects separately or reuses A’s acquisition. Its access to a source log is a separate permission.</p>
@@ -369,6 +457,7 @@
 <dialog aria-labelledby="guide">
   <form method="dialog"><button>Close ×</button></form>
   <h2 id="guide">Reading PARALLAX</h2>
+  <p>Observers compares hypothetical access across two paths. Forecast history separately tracks dated predictions by observer and domain. Use My ledger to record your own and export before leaving.</p>
   <p>The Path lab works backward from reports to compatible explanations. Choose an example, change one access setting, then freeze the predictions and try an outcome. All paths are fictional and separate from the four public cases.</p>
   <p>Predict links to test what you expect to find in a public record. The atlas lets you check the sources directly. Physics examines whether an explanation makes measurable predictions. Future AI explores how access to a shared instrument changes the value of agreement.</p>
   <p>These four curated U.S. cases illustrate how claims travel. A document can verify that someone made a statement while leaving the underlying event unresolved.</p>

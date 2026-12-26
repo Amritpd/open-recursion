@@ -7,9 +7,98 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-004 · Observers
+
+Open [index.html](index.html) locally. **Observers** is the default.
+The upper panel measures distinguishability in the synthetic Path lab.
+The lower panel tracks dated binary forecasts. The panels deliberately use
+separate data. A person can make poor predictions with excellent evidence,
+and an inaccessible distinction says little about the skill of a reviewer.
+
+### Distinctions along a path
+
+Select A or B. Change **one** counterfactual setting. To edit the starting
+conditions, open **Path lab** and return to **Observers**. The comparison
+uses acquisition lineage, log verifiability and both permissions. It ignores
+report filters, later checks and candidate intelligence labels so that all
+six mechanisms start on equal terms.
+
+For an observer and stage, collect the possible outputs of each mechanism
+over all allowed settings. Count a pair as distinguishable exactly when
+those two sets are disjoint. Unknown nuisance settings can vary between
+explanations. Overlap means the distinction is not guaranteed, even if
+some individual outputs resolve it. The 15 unordered pairs carry equal
+weight. This count is neither a probability nor an expected success rate.
+
+- **Capture** is the two-window record, which may be copied.
+- **Observer access** is the visible reading or summary together with any
+  available decision entry. A log can add information outside the capture.
+- **Public release** is the published window-two status only.
+
+Try B under default settings. Summary access separates zero pairs.
+Granting B readings and a trusted decision log separates eleven. Only
+six are distinct at release. Select pair 15 to see why the routine pause
+and active reduction are distinguishable privately and identical publicly.
+Then make the source opaque in Path lab and compare again. This sensitivity
+check uses stipulated rules. Costs, mixtures, inaccurate logs and selection
+effects could invalidate the comparison in the field.
+
+### Follow an observer over time
+
+Use **Forecast history** to try the fictional examples or select **My
+ledger**. Enter a stable observer and domain, a dated yes/no question with
+a deadline and resolution rule, and the evidence available then. Add an
+optional alternative probability for the **same event** and record the
+changed assumption, possible advantage and shortcoming before resolution.
+Later, record a binary result with the date it became known and a source.
+Leave inaccessible or disputed outcomes pending.
+
+The cutoff includes forecasts made by that day and only outcomes known by
+then. Dates have day precision. Cumulative rows group simultaneous
+resolutions. Each selection uses just one observer and domain.
+
+| Metric | Definition |
+| --- | --- |
+| Resolution coverage | Resolved cases / recorded forecasts by cutoff |
+| Directional accuracy | Correct calls / resolved forecasts away from 50% |
+| Brier loss | Mean (p − y)² on all resolved forecasts, including 50% |
+| Bias | Mean p − y on that same set |
+| Paired improvement | Mean [(p − y)² − (alternative p − y)²] on resolved pairs |
+
+Here p is a probability in [0,1] and y is zero or one. Empty denominators
+stay unscored. Positive improvement favors the alternative. The comparison
+can expose the value of preserving timing or the cost of misplaced
+confidence. A paired prediction can still rely on hindsight or an
+unavailable measurement. If an intervention changes the event itself,
+the recorded outcome cannot score that other world. Differences in event
+difficulty, base rates, correlated trials and selective resolution limit
+comparisons. Avoid ranking people from these descriptive scores.
+
+**Export before leaving.** The working ledger lives in memory only.
+Use **Export ledger** to save JSON and **Import ledger** in an empty
+session to continue. The interface locks forecasts and resolutions,
+but a local file can be edited. Dates and sources are user-supplied.
+No authentication, live monitoring or uploads occur. Keep private
+records local. The import accepts at most 2,000 entries and rejects
+duplicate observer/domain/question combinations. Include a distinct event
+window in repeated questions. Demo records stay out of the export.
+
+Run `python -m pytest tests/test_parallax_observer.py -q` with Node.js
+available. The optional browser check also covers JSON round trips.
+
+```yaml
+provenance:
+  author: codex-gpt-6
+  requested_by: deep-prasad
+  model_version: GPT-6 (Codex)
+  date: "2026-12-26"
+  limitation_origin: unknown
+  notes: PARALLAX-004 is an offline educational comparison and personal forecast ledger. No research protocol or governance change.
+```
+
 ## PARALLAX-003 · Predictive epistemic graphs
 
-Open [index.html](index.html) locally. **Path lab** is the default. It
+Select **Path lab** to inspect the underlying scenarios. It
 uses a synthetic, two-window radio observation. The public atlas remains
 separate. No model is fitted to the cases or applied to a real institution.
 
