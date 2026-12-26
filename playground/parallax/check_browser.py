@@ -315,6 +315,7 @@ def check_exchange(browser, width, uri):
     page.set_default_timeout(4000)
     page.goto(uri)
     get = page.locator
+    get("#mode-exchange").click()
     assert get("#exMatrix strong").all_inner_texts() == ["80.0%", "40.0%", "70.0%", "30.0%"]
     assert "reverses" in get("#exFinding").inner_text()
     assert "same acquisition" in get("#exLinked").inner_text()
@@ -366,6 +367,54 @@ def check_exchange(browser, width, uri):
     page.close()
 
 
+def check_convergence(browser, width, uri):
+    page = browser.new_page(viewport={"width": width, "height": 860}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error))
+    page.set_default_timeout(4000)
+    page.goto(uri)
+    get = page.locator
+    assert get("#cvStages button").count() == 7
+    assert "Nonzero" in get("#cvVerdict").inner_text()
+    assert "1 ms" in get("#cvWitness").inner_text()
+    assert get("#cvMap button").count() == 6
+    get("#cvStages button").first.click()
+    assert "No shared" in get("#cvVerdict").inner_text()
+    get("#cvMap button").first.click()
+    assert "R-17" in get("#cvPatch").inner_text()
+    get("#cvStages button").last.click()
+    assert "Nonzero" in get("#cvVerdict").inner_text()
+    assert "0.0 pp" in get("#cvStages button").last.inner_text()
+    get('[data-cv="repair"]').click()
+    assert "Origins align" in get("#cvVerdict").inner_text()
+    get('[data-cv="same"]').click()
+    assert "Nonzero" in get("#cvVerdict").inner_text()
+    assert get("#cvTotals strong").nth(1).inner_text() == "0.0 pp"
+    get('[data-cv="local"]').click()
+    assert "individual observer" in get("#cvWitness").inner_text()
+    get("#converge summary").first.click()
+    get("#cv0face").check()
+    get("#cvApply").click()
+    assert "Face fails" in get("#cvVerdict").inner_text()
+    get('[data-cv="loop"]').click()
+    get("#cvOrder").select_option("210")
+    get("#converge summary").last.click()
+    get("#cvReplay input").first.fill("80")
+    assert "Unknown" in get("#cvMeasured").inner_text()
+    get("#cvReplay input").nth(1).fill("25")
+    assert "55.0 pp" in get("#cvMeasured").inner_text()
+    with page.expect_download() as download:
+        get("#cvExport").click()
+    packet = json.loads(download.value.path().read_text(encoding="utf-8"))
+    assert packet["config"]["order"] == "210"
+    assert packet["manualReadings"][1]["gap"] is None
+    assert packet["analysis"]["stages"][3]["atlas"]["status"] == "obstructed"
+    assert packet["analysis"]["modelResidual"] == 0
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", help="optional path to an existing Chromium executable")
@@ -373,6 +422,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium)
         for width in (375, 1360):
+            check_convergence(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_exchange(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_timeline(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_standing(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())

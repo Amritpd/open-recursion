@@ -7,9 +7,145 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-008 · Epistemic convergence and irreducible disagreement
+
+Open [index.html](index.html) locally. **Convergence** is the default tab.
+Mira and Sol consider the same binary question about a second radio
+detection. As they exchange records, the page tracks both the gap between
+their probabilities and the existence of a common time coordinate.
+
+The word *irreducible* is relative to the controls specified below.
+No observer, institution or public atlas case has been measured.
+
+### Three descriptions of each neighborhood
+
+| Chart | Physical record | Mathematical coordinate | Epistemic role |
+| --- | --- | --- | --- |
+| U | R-17, two timed peaks | Receiver time in integer milliseconds | Evidence for a repeat detection |
+| V | S-08, nearby channel interference | Spectrometer time in integer milliseconds | A competing explanation |
+| W | C-22, reference pulse | Reference time in integer milliseconds | Evidence about timing reliability |
+
+Each observer has a local clock chart in each context. A chart can
+exist without the corresponding event record being visible. Selecting
+a chart shows the physical observation, its local coordinate origin
+when solvable, and the observer-specific log likelihood contribution.
+The observer's epistemic state also records visibility, prior and
+response scale. The physical descriptions are synthetic. The log
+likelihoods are inputs, not estimates derived from the clock offsets.
+
+### Equalizing evidence
+
+Mira initially sees U and W. Sol sees V. Sharing a record adds that
+record to the other observer's visible set and declares the corresponding
+cross-observer overlap. Each record counts once. For visible set E,
+prior p, response scale s and interpretation weights w, compute
+
+    logit P = logit p + s × sum(w[j] for j in E).
+
+This is an illustrative additive model. A likelihood interpretation
+would require appropriate conditional independence or separately
+justified conditional increments. No calibration fit is implied.
+The six disclosure orders can have different intermediate gaps.
+They must agree at full disclosure by commutativity of addition.
+The model makes no claim about human order effects.
+
+1. Compare the private and fully shared absolute probability gaps.
+   Inspect **Disagreement grows** for a nonmonotone path.
+2. With all records shared and both interpretation vectors fixed,
+   independently switch each of two controls on or off. One assigns
+   both priors 50%. The other assigns both response scales 1. The
+   smallest gap across all four combinations is the exact minimum
+   for this finite intervention set. Other choices could reduce it.
+3. For a final implementation check, also replace both interpretation
+   vectors with their componentwise mean. Agreement is forced. It
+   establishes neither truth nor compatible clocks.
+
+The optional paired replay accepts 0–100% per observer at each stage.
+Missing readings have no gap. The model never learns from these
+entries. Export before changing order, applying settings, resetting a
+scenario or leaving. The local PARALLAX-008/v1 JSON includes the
+applied parameters, orders, stage predictions, local and joint
+certificates, control minimum and separately labeled replay entries.
+It does not authenticate the observations or write to the forecast ledger.
+
+### A sheaf for each observer
+
+This is a six-vertex specialization of the repository's
+[integer representation gluing instrument](../../calibration/representation_gluing/README.md).
+For each observer i let Kᵢ be the triangle graph on Uᵢ, Vᵢ, Wᵢ,
+filled only if a triple overlap is declared. A concrete model of
+the neighborhoods is the open-star cover of the geometric realization
+of Kᵢ. The coefficient sheaf Fᵢ assigns to each open set the locally
+constant integer functions on it. Restrictions are ordinary restrictions.
+Each nonempty finite star intersection is contractible. The Čech
+complex for this cover has one integer per vertex, edge and declared
+face in degrees zero, one and two. Use the analogous sheaf on the
+joint nerve K, restricting to each observer's atlas.
+
+Relative clock origins form an affine problem with integer translations
+on overlaps. Orient local edges U→V, V→W and U→W. A local origin vector
+x must satisfy `t_uv = x_v − x_u`. Write `r = t_uv + t_vw − t_uw`.
+
+- With a declared face, r must vanish. Otherwise the transition data
+  are not a cocycle and there is no class to interpret. Here H¹(Kᵢ) = 0.
+- Without that face, H¹(Kᵢ) ≅ ℤ and r is the signed loop period.
+  A nonzero period obstructs trivialization even within one observer.
+- With r = 0 choose the witness `x = (0, t_uv, t_uw)` in U,V,W order.
+
+Compatible sections of a sheaf always glue. What can fail here is
+finding a simultaneous choice of origins that trivializes the transition
+data. The chart translations are a 1-cochain. Only a closed cochain
+defines a class in H¹. The class vanishes precisely for a coboundary.
+
+### Local success and joint failure
+
+The joint nerve adds m observed bridges Aⱼ→Bⱼ and no mixed faces.
+Unshared bridges are absent, never zero-valued measurements. The first
+bridge connects two components. Each additional bridge creates a free
+cycle. Thus H¹(K) is free abelian of rank
+
+    rank H¹(K_A) + rank H¹(K_B) + max(0,m − 1).
+
+After both local systems glue, write aⱼ and bⱼ for their chosen origins.
+Bridge j with translation tⱼ requires the relative shift
+dⱼ = tⱼ + aⱼ − bⱼ. These demands must agree. Differences dⱼ − d₀,
+using the first visible bridge as reference, are periods of a cycle
+basis for the remaining cross-observer constraints. They are unchanged
+by consistently shifting chart coordinates. With no bridge, the
+relative shift is unknown. A single bridge permits no cross-cycle test.
+
+In the default example a = (0,2,5), b = (0,−1,3) and t = (4,1,3).
+The three demands are 4, 4 and 5 ms. Both observers glue internally,
+but the joint class has periods (0,1) in this basis. **Aligned clocks**
+changes only the final bridge to 2 ms. The joint class vanishes while
+the group still has rank two and the forecasts stay unchanged.
+**Same forecasts, different clocks** demonstrates the converse.
+
+Holding local transitions fixed, the minimum total absolute edit to
+the observed bridges is the sum of |dⱼ − median(d)|. This follows from
+the median minimizing absolute deviations. It is reported only with
+two or more bridges and valid local origins. Units are milliseconds.
+This diagnostic does not identify a faulty instrument or define a
+distance between beliefs.
+
+Run `python -m pytest tests/test_parallax_convergence.py -q` with Node.js.
+Tests compare 384 atlas configurations with the Python instrument,
+including disconnected covers, nonzero periods and failed face closure.
+The browser checks exercise chart controls and separate manual entries.
+
+```yaml
+provenance:
+  author: codex-gpt-6
+  requested_by: deep-prasad
+  model_version: GPT-6 (Codex)
+  date: "2026-12-26"
+  limitation_origin: unknown
+  notes: PARALLAX-008 is a synthetic educational instrument. No study, governance or participant record changes.
+```
+
 ## PARALLAX-007 · Counterfactual observer reconstruction
 
-Open [index.html](index.html) locally. **Exchange** is the default tab.
+Choose **Exchange** to reconstruct responses to a shared question.
 It asks what two observers would report on one dated binary question
 if each received the other's evidence. The response is a probability
 they might **report**, distinct from the probability the event occurs.

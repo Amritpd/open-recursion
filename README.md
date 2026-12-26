@@ -112,6 +112,8 @@ outcomes and flags source overlap before updating a reader's estimate.
 an earlier adjustment improves later forecasts in another domain.
 **Exchange** predicts how two observers would answer the same question
 if they swapped evidence, then compares both under identical information.
+**Convergence** tracks disagreement as records become shared and tests
+whether the observers’ local time coordinates admit a global alignment.
 
 ## Check whether a reviewed file changed
 

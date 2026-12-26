@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>PARALLAX · Open NHI</title>
-  <meta name="description" content="Exchange two observers’ evidence, compare predicted responses and trace provenance through public UAP claims.">
+  <meta name="description" content="Compare forecasts as observers share evidence and test whether their local coordinate systems align globally.">
   <link rel="stylesheet" href="style.css">
   <script defer src="records.js"></script>
   <script defer src="stars.js"></script>
@@ -21,6 +21,8 @@
   <script defer src="longitudinal-ui.js"></script>
   <script defer src="exchange.js"></script>
   <script defer src="exchange-ui.js"></script>
+  <script defer src="convergence.js"></script>
+  <script defer src="convergence-ui.js"></script>
   <script defer src="observer-ui.js"></script>
 </head>
 <body>
@@ -42,6 +44,7 @@
 <main class="wrap">
   <noscript>Enable JavaScript to explore the graph. This page runs offline.</noscript>
   <div class="modes" role="group" aria-label="Workspace">
+    <a href="#converge" id="mode-converge">Convergence</a>
     <a href="#exchange" id="mode-exchange">Exchange</a>
     <a href="#timeline" id="mode-timeline">Over time</a>
     <a href="#standing" id="mode-standing">Standing</a>
@@ -52,6 +55,70 @@
     <a href="#physics" id="mode-physics">Physics</a>
     <a href="#ai" id="mode-ai">Future AI</a>
   </div>
+  <section id="converge" class="pane" hidden>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">PARALLAX 08 &nbsp; / &nbsp; Epistemic convergence</div>
+        <h1>What remains when the evidence is shared?</h1>
+        <p>Will a second station detect the same radio pulse within 24 hours? Follow two fictional observers as their evidence converges.</p>
+      </div>
+      <button class="light" id="cvExport">Export analysis ↓</button>
+    </div>
+    <div class="samples" id="cvModes" role="group" aria-label="Scenario">
+      <button data-cv="loop">Local agreement, global mismatch</button>
+      <button data-cv="repair">Aligned clocks</button>
+      <button data-cv="same">Same forecasts, different clocks</button>
+      <button data-cv="local">Local loop obstruction</button>
+      <button data-cv="widen">Disagreement grows</button>
+    </div>
+    <div id="cvTotals"></div>
+    <div class="cv-layout">
+      <section class="lab">
+        <h2>Equalize the evidence</h2>
+        <p class="fine">Select a stage to inspect the coordinate neighborhoods. The bars show the modeled absolute gap in percentage points.</p>
+        <div id="cvStages" role="group" aria-label="Equalization stage"></div>
+        <p id="cvStageNote" class="cv-result"></p>
+        <label>Evidence sharing order<select id="cvOrder"></select></label>
+        <p class="fine" id="cvPaths"></p>
+      </section>
+      <section class="lab">
+        <div class="field-heading"><h2>Observer charts</h2><span id="cvVerdict"></span></div>
+        <p class="fine">Each column is a local atlas. Select a chart for its coordinates. Bridges compare records across stations. Dashed bridges are untested.</p>
+        <div id="cvMap"></div>
+        <p id="cvWitness" class="cv-result" aria-live="polite"></p>
+        <div id="cvPatch"></div>
+      </section>
+    </div>
+    <section class="lab">
+      <h2>How much disagreement is irreducible?</h2>
+      <p>Keep each observer’s interpretation fixed and give both the same evidence. Try every combination of two controls, a common 50% prior and a common response scale of 1.</p>
+      <div id="cvFloor"></div>
+      <p id="cvFloorNote"></p>
+      <details>
+        <summary>Change the observers and their coordinate transitions</summary>
+        <p>Each distinct record enters once. The log odds of detection are the prior log odds plus the response scale times the sum of the visible log likelihood ratios. Interpretations and scales are assumptions. The scale is a calibration control, not a fitted accuracy measurement.</p>
+        <div class="cv-layout" id="cvParams"></div>
+        <h3>Cross-observer translations · A → B</h3>
+        <div id="cvBridges"></div>
+        <p>Offsets use integer milliseconds. Changing an offset tests coordinate consistency independently of the probability calculation. Neither a cohomology class nor a clock offset is a measure of belief.</p>
+        <button class="light" id="cvApply">Apply settings</button>
+        <p id="cvError" role="status"></p>
+      </details>
+      <details>
+        <summary>Inspect the sheaves, gluing test and scope</summary>
+        <p>Each observer has a cover of three coordinate neighborhoods U, V and W with the constant integer sheaf. A local section is a locally constant integer time offset. Restrictions preserve that offset. Changes of origin act by translation. A shared record adds one pairwise overlap between observers. There are no mixed triple overlaps in this example.</p>
+        <p>On a declared triple overlap, t(U,V) + t(V,W) − t(U,W) must vanish. Failure means the data are not a cocycle. Without that face, a nonzero period around the triangle is a genuine obstruction. Once local origins exist, each bridge demands a relative origin between A and B. Unequal demands witness a nonzero class in Čech H¹ of the specified cover.</p>
+        <p>Compatible sections of a sheaf glue by definition. Here the question is whether the transition data can be trivialized by one global choice of origins. H¹ rank counts independent cycle tests after the declared faces. A positive rank can carry a zero class. Nothing here identifies the topology of a physical observer.</p>
+        <div id="cvCertificate"></div>
+      </details>
+      <details>
+        <summary>Record a separate paired replay</summary>
+        <p>Enter each observer’s actual probability in percent for this radio question at each stage if available. Blank readings stay unknown. These temporary entries never set the modeled forecasts or the clock transitions. Applying settings or changing the scenario or order clears the readings. Export before changing them.</p>
+        <div id="cvReplay"></div>
+        <p id="cvMeasured" role="status"></p>
+      </details>
+    </section>
+  </section>
   <section id="exchange" class="pane" hidden>
     <div class="intro">
       <div>
@@ -654,6 +721,7 @@
 <dialog aria-labelledby="guide">
   <form method="dialog"><button>Close ×</button></form>
   <h2 id="guide">Reading PARALLAX</h2>
+  <p>Convergence separates disagreement about a prediction from the consistency of time coordinates. Select a stage to see which records have been shared, then select a chart to inspect its physical and epistemic meaning.</p>
   <p>Exchange predicts what two observers would report if they switched evidence. For your own comparison, record the exact same dated question and domain for both observers. Reuse evidence pattern labels across similar earlier trials, and acquisition IDs only for actual copies.</p>
   <p>Over time compares earlier and later forecasts. Try Access mix only to see how a changing mix of records can affect the aggregate. All demonstrations use fictional records.</p>
   <p>Standing asks how one forecast changes your prior. Try the same report with a source you already counted. The demo history is synthetic.</p>

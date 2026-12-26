@@ -485,3 +485,71 @@ button:disabled,select:disabled {opacity:.56;cursor:default}
   #exMatrix h3 {font-size:11px}
   #exModes button {width:100%}
 }
+
+/* PARALLAX 08 */
+#converge .intro h1 {font-size:clamp(32px,3.2vw,48px)}
+#converge .intro button {flex-shrink:0}
+#converge .lab {background:#070d14ed;margin-bottom:18px;overflow-wrap:anywhere}
+#converge h2 {margin-top:0}
+#converge .field-heading h2 {margin:0}
+#converge .field-heading {margin-bottom:12px}
+#cvVerdict {font:14px var(--mono);color:var(--gold)}
+.cv-layout,#cvTotals,#cvFloor,#cvBridges {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#cvTotals,#cvFloor {grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}
+#cvTotals>div,#cvFloor>div {background:#0c1824ed;border:1px solid var(--line);padding:16px;border-radius:12px}
+#cvTotals strong,#cvFloor strong {display:block;font:600 clamp(18px,2vw,28px) var(--mono);margin-top:7px}
+#cvTotals>div:last-child strong {font:600 19px system-ui;color:var(--gold)}
+#cvStages {margin:18px 0}
+#cvStages button {display:grid;grid-template-columns:1.55fr 1fr 77px;align-items:center;gap:12px;width:100%;padding:12px 10px;border:1px solid transparent;border-radius:8px;font-size:14px;text-align:left}
+#cvStages button:hover {background:#142434}
+#cvStages button[aria-pressed=true] {background:#112e2b;border-color:#357e72}
+#cvStages button:nth-child(5) {margin-top:14px}
+#cvStages b {font:14px var(--mono);text-align:right}
+#cvStages button div {height:9px;background:#1c2b39;border-radius:4px;overflow:hidden}
+#cvStages button div span {display:block;height:100%;background:var(--sky)}
+#cvStages button[aria-pressed=true] div span {background:var(--mint)}
+.cv-result {padding:12px 15px;border-left:2px solid var(--mint);background:#0b201f;color:#bcf5e7;margin:16px 0}
+#converge label {display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);margin:10px 0}
+#converge select,#converge input:not([type=checkbox]) {background:#0d1824;color:var(--text);border:1px solid #394c60;border-radius:8px;font:14px system-ui;padding:8px;min-width:0;max-width:100%;height:40px}
+#converge input:not([type=checkbox]) {width:92px}
+#cvMap {margin:16px 0}
+.cv-grid {display:grid;grid-template-columns:1fr 24% 1fr;text-align:center;align-items:center;position:relative}
+.cv-grid strong {font-size:15px;color:var(--mint)}
+.cv-grid strong:last-child {color:var(--sky)}
+.cv-grid small {font:12px/1.4 var(--mono);color:var(--muted)}
+.cv-grid button {position:relative;border:1px solid #395064;background:#101b27;border-radius:9px;padding:10px 3px;font-weight:560;font-size:15px;margin:9px 0}
+.cv-grid button[aria-pressed=true] {color:var(--mint);background:#0e2829;border-color:#3c9685}
+.cv-grid button small {display:block;margin-top:4px;font:12px system-ui}
+.cv-grid:nth-child(2) button:after,.cv-grid:nth-child(3) button:after {position:absolute;content:"";height:19px;left:50%;top:100%;border-left:1px solid #658aad}
+.cv-link {font:12px var(--mono);color:var(--muted);border-bottom:1px dashed #627182;padding-bottom:5px}
+.cv-link.active {color:var(--gold);border-bottom:2px solid var(--gold)}
+#cvPatch p,#cvCertificate p {font-size:14px;margin-top:6px}
+#converge details {border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+#converge summary {cursor:pointer}
+#cvParams {margin:18px 0;gap:38px}
+#cvBridges {grid-template-columns:repeat(3,minmax(0,1fr))}
+#cvApply {margin-top:15px}
+#cvReplay>div {display:grid;grid-template-columns:2fr 1fr 1fr 1fr;align-items:center;gap:10px;font-size:14px;margin:10px 0}
+@media(max-width:1050px){
+  .modes {gap:0 18px}
+  .cv-layout {grid-template-columns:minmax(0,1fr);gap:0}
+  #cvTotals,#cvFloor {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #cvBridges {grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  #converge .intro {flex-direction:column;align-items:start}
+  #cvTotals,#cvFloor {gap:8px}
+  #cvTotals>div,#cvFloor>div {padding:11px}
+  #cvStages button {grid-template-columns:1fr 72px;gap:6px;padding:8px}
+  #cvStages button div {grid-row:2;grid-column:1/-1}
+  #converge label:has(select) {flex-direction:column;align-items:stretch}
+  .cv-grid strong,.cv-grid button {font-size:13px}
+  .cv-grid small,.cv-link {font-size:11px}
+  #cvReplay>div {grid-template-columns:1fr 1fr 1fr}
+  #cvReplay>div span:first-child {grid-column:1/-1}
+  #cvReplay>div input {width:100%}
+}
+#cvMap {padding:0 10px}
+.cv-grid:nth-child(3) button:before {content:"";position:absolute;top:-89%;bottom:-89%;width:10px;pointer-events:none}
+.cv-grid:nth-child(3) button:first-child:before {left:-11px;border:1px solid #658aad;border-right:0;border-radius:8px 0 0 8px}
+.cv-grid:nth-child(3) button:last-child:before {right:-11px;border:1px solid #658aad;border-left:0;border-radius:0 8px 8px 0}
