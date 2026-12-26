@@ -120,6 +120,8 @@
     pick('discipline',current().filter(r=>r.observer===value('who')).map(r=>r.domain),domain);
     el('assessOwn').hidden = !own() || !ledger.length;
     StandingView.setLedger(ledger);
+    el('compareOwn').hidden = el('assessOwn').hidden;
+    TimelineView.setLedger(ledger);
     el('fileControls').hidden = el('myForms').hidden = !own();
     el('saveLedger').disabled = !ledger.length;
     el('ledgerNote').textContent = own() ?

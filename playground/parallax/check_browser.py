@@ -211,6 +211,10 @@ def check_observers(browser, width, uri):
     assert "Independent station" in get("#entries").inner_text()
     assert "Recover timing" in get("#entries").inner_text()
     assert "Independent check" in get("#entries").inner_text()
+    get("#compareOwn").click()
+    assert get("#tlWho").input_value() == "Test"
+    assert get("#tlExport").is_disabled()
+    get("#mode-observers").click()
     get("#assessOwn").click()
     assert "Optical-1" in get("#stEvidence").inner_text()
     assert get("#stLink").input_value() == "unknown"
@@ -227,6 +231,7 @@ def check_standing(browser, width, uri):
     page.set_default_timeout(4000)
     page.goto(uri)
     get = page.locator
+    get("#mode-standing").click()
     assert get("#stBars .revised strong").inner_text() == "55.6%"
     assert get("#stPlot .selected").count() == 1
     assert get("#stRecords li").count() == 50
@@ -263,6 +268,43 @@ def check_standing(browser, width, uri):
     page.close()
 
 
+def check_timeline(browser, width, uri):
+    page = browser.new_page(viewport={"width": width, "height": 860}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error))
+    page.set_default_timeout(4000)
+    page.goto(uri)
+    get = page.locator
+    assert get("#tlMonths .tl-bar").count() == 6
+    assert get("#tlMonths .tl-month-gap").count() == 6
+    assert "increased loss" in get("#tlVerdict").inner_text()
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    get("#tlData").select_option("mix")
+    assert "No net change" in get("#tlDrift").inner_text()
+    assert "+13.3 pp" in get("#tlCards").inner_text()
+    with page.expect_download() as download:
+        get("#tlExport").click()
+    packet = json.loads(download.value.path().read_text(encoding="utf-8"))
+    assert packet["synthetic"] is True
+    assert packet["analysis"]["base"]["deadline"] == "2026-03-31"
+    assert len(packet["analysis"]["months"]) == 6
+    get("#tlData").select_option("stable")
+    assert "reduced loss" in get("#tlVerdict").inner_text()
+    get("#tlDomain").select_option("Infrared")
+    assert get("#tlTarget").input_value() == "Radio"
+    assert "Too few" in get("#tlVerdict").inner_text()
+    get("#tlSplit").fill("2026-01-01")
+    get("#tlSplit").press("Tab")
+    assert get("#tlExport").is_disabled()
+    assert get("#tlResults").is_hidden()
+    get("#tlData").select_option("own")
+    assert "import" in get("#tlStatus").inner_text()
+    get("#tlGo").click()
+    get("#newPrediction").wait_for()
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", help="optional path to an existing Chromium executable")
@@ -270,6 +312,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium)
         for width in (375, 1360):
+            check_timeline(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_standing(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_observers(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_field(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
