@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>PARALLAX · Open NHI</title>
-  <meta name="description" content="Assess one forecast against domain history, evidence access, source independence and calibration, or trace public UAP claims.">
+  <meta name="description" content="Exchange two observers’ evidence, compare predicted responses and trace provenance through public UAP claims.">
   <link rel="stylesheet" href="style.css">
   <script defer src="records.js"></script>
   <script defer src="stars.js"></script>
@@ -19,6 +19,8 @@
   <script defer src="standing-ui.js"></script>
   <script defer src="longitudinal.js"></script>
   <script defer src="longitudinal-ui.js"></script>
+  <script defer src="exchange.js"></script>
+  <script defer src="exchange-ui.js"></script>
   <script defer src="observer-ui.js"></script>
 </head>
 <body>
@@ -40,6 +42,7 @@
 <main class="wrap">
   <noscript>Enable JavaScript to explore the graph. This page runs offline.</noscript>
   <div class="modes" role="group" aria-label="Workspace">
+    <a href="#exchange" id="mode-exchange">Exchange</a>
     <a href="#timeline" id="mode-timeline">Over time</a>
     <a href="#standing" id="mode-standing">Standing</a>
     <a href="#observers" id="mode-observers">Observers</a>
@@ -49,6 +52,73 @@
     <a href="#physics" id="mode-physics">Physics</a>
     <a href="#ai" id="mode-ai">Future AI</a>
   </div>
+  <section id="exchange" class="pane" hidden>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">PARALLAX 07 &nbsp; / &nbsp; Counterfactual observer reconstruction</div>
+        <h1>What if they saw each other’s evidence?</h1>
+        <p>Hold the question and observers fixed. Exchange the information available to each.</p>
+      </div>
+      <button class="light" id="exExport">Export reconstruction ↓</button>
+    </div>
+    <section class="lab ex-settings">
+      <div class="ex-selects">
+        <label>Records<select id="exData">
+          <option value="reverse">Demo · Positions reverse</option>
+          <option value="persist">Demo · Disagreement persists</option>
+          <option value="same">Demo · Identical evidence</option>
+          <option value="thin">Demo · Missing history</option>
+          <option value="own">My ledger</option>
+        </select></label>
+        <label>Shared question<select id="exQuestion"></select></label>
+        <label>Observer A<select id="exA"></select></label>
+        <label>Observer B<select id="exB"></select></label>
+      </div>
+      <div class="field-heading">
+        <p class="fine" id="exNote" role="status"></p>
+        <a href="#observers" id="exGo">Open forecast ledger →</a>
+      </div>
+    </section>
+    <div id="exResults">
+      <section class="lab">
+        <h2 id="exTitle"></h2>
+        <div id="exPackets"></div>
+        <p id="exLinked" class="fine"></p>
+        <div id="exModes" class="samples" role="group" aria-label="Evidence assignment">
+          <button data-ex="swap">Exchange evidence</button>
+          <button data-ex="a">Both see A’s evidence</button>
+          <button data-ex="b">Both see B’s evidence</button>
+        </div>
+        <div id="exPlot"></div>
+        <p id="exFinding" aria-live="polite"></p>
+        <p class="fine">The bars predict each observer’s reported probability using their earlier forecasts. A change compares two model estimates. Recorded answers above provide a separate check.</p>
+      </section>
+      <section class="lab">
+        <h2>Does the disagreement follow the observer or the evidence?</h2>
+        <p>Compare all four combinations. Each estimate uses only that observer’s earlier reports in the same domain, access category and evidence pattern.</p>
+        <div id="exMatrix"></div>
+        <p id="exSplit"></p>
+        <details>
+          <summary>Inspect the calculation and matched trials</summary>
+          <p>In each cell, average the earlier probabilities after excluding missing, repeated and current acquisition IDs. Five distinct acquisitions are required. The sensitivity range removes one record at a time from an eligible cell. It is not a confidence interval.</p>
+          <p>Let D be the original modeled difference A minus B, and S the difference after exchange. The average same-evidence observer difference is (D + S) / 2. The average difference between evidence environments is (D − S) / 2. The interaction compares the two observers’ responses to moving from B’s evidence to A’s.</p>
+          <p>These are descriptive contrasts. Earlier questions may differ in difficulty, timing, incentives or other information. Pattern labels are user-supplied. A reconstruction cannot establish causality, source independence or who is right.</p>
+          <div id="exSources"></div>
+        </details>
+      </section>
+      <section class="lab" id="exCheck">
+        <h2>Check the prediction</h2>
+        <p id="exReplay"></p>
+        <p>For a prospective check, export first. Ask each observer to assess the other packet independently without the other observer’s answer. Prior exposure can influence a second reading. Record that limitation or use fresh, matched trials.</p>
+        <div class="ex-reports">
+          <label>Observed A after exchange (%)<input type="number" min="0" max="100" step="any" id="exObservedA"></label>
+          <label>Observed B after exchange (%)<input type="number" min="0" max="100" step="any" id="exObservedB"></label>
+        </div>
+        <p id="exErrors" role="status"></p>
+        <p class="fine">These optional readings stay in this view. They never enter the prediction or its export.</p>
+      </section>
+    </div>
+  </section>
   <section id="timeline" class="pane" hidden>
     <div class="intro">
       <div>
@@ -225,6 +295,7 @@
             <label>Forecast date<input name="date" type="date" required></label>
             <label class="wide">Binary question, deadline and resolution rule<input name="question" required maxlength="400" placeholder="Will station B record the feature above 5σ by 1 May?"></label>
             <label class="wide">Evidence available at forecast time<input name="evidence" required maxlength="400" placeholder="Record ID, access limits and missing data"></label>
+            <label class="wide">Evidence pattern · optional for Exchange<input name="pattern" maxlength="200" placeholder="Reusable observation category, e.g. two timed hits"></label>
             <label>Evidence access<select id="forecastAccess" name="access"></select></label>
             <label>Acquisition ID · reuse for copies<input name="origin" placeholder="Unknown if blank" maxlength="120" pattern="[^,]*"></label>
             <label>Probability of yes (%)<input name="p" type="number" min="0" max="100" step="any" required></label>
@@ -247,6 +318,7 @@
           <button class="light">Record outcome</button>
         </form>
       </div>
+      <a href="#exchange" id="swapOwn">Exchange evidence →</a>
       <a href="#timeline" id="compareOwn">Compare my ledger over time →</a>
       <a href="#standing" id="assessOwn">Assess a ledger forecast →</a>
       <p role="status" id="logStatus"></p>
@@ -582,6 +654,7 @@
 <dialog aria-labelledby="guide">
   <form method="dialog"><button>Close ×</button></form>
   <h2 id="guide">Reading PARALLAX</h2>
+  <p>Exchange predicts what two observers would report if they switched evidence. For your own comparison, record the exact same dated question and domain for both observers. Reuse evidence pattern labels across similar earlier trials, and acquisition IDs only for actual copies.</p>
   <p>Over time compares earlier and later forecasts. Try Access mix only to see how a changing mix of records can affect the aggregate. All demonstrations use fictional records.</p>
   <p>Standing asks how one forecast changes your prior. Try the same report with a source you already counted. The demo history is synthetic.</p>
   <p>Observers compares hypothetical access across two paths. Forecast history separately tracks dated predictions by observer and domain. Use My ledger to record your own and export before leaving.</p>

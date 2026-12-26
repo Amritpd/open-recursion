@@ -7,9 +7,117 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-007 · Counterfactual observer reconstruction
+
+Open [index.html](index.html) locally. **Exchange** is the default tab.
+It asks what two observers would report on one dated binary question
+if each received the other's evidence. The response is a probability
+they might **report**, distinct from the probability the event occurs.
+No evaluation of actual people, public cases or participant standing
+is included.
+
+### Try the controls
+
+- **Positions reverse**. Mira sees two timed detections. Sol receives
+  only a pooled summary from the same acquisition. Their fictional
+  recorded forecasts are 83% and 28%. The model reconstructs 80% and
+  30% in the original assignment. Exchanging packets gives 40% and 70%.
+  The signed modeled difference changes from +50 to −30 percentage points.
+- Choose **Both see A’s evidence**, then **Both see B’s evidence**.
+  The modeled gap is +10 points in each. Different reports can share
+  one underlying acquisition.
+- **Disagreement persists**. Differences between observers remain even
+  after exchange. **Identical evidence** gives a zero-change control.
+  **Missing history** withholds one estimate. A missing value never
+  becomes zero or the other observer's answer.
+
+### Use your ledger
+
+Open **Observers → Forecast history → My ledger**. For each forecast
+record a stable observer name, domain, date, binary question and
+resolution rule. Enter what was visible, select the access category and
+supply the underlying acquisition ID. The optional `pattern` field
+describes the visible observation, for example "Two timed hits" or
+"Pooled hit". Define categories before seeing the answer. Reuse a
+pattern across similar trials, and an acquisition ID only when the
+actual underlying record is reused. Text in the evidence field is
+shown for inspection. The model matches categorical labels, so it
+cannot detect a misleading description or a difference hidden by
+coarse labels.
+
+Use the exact same question, domain and date for the target observers.
+Choose **Exchange evidence** in the ledger. If more than two observers
+answered, select the pair. Older PARALLAX-004/v1 files still load.
+Missing pattern labels cannot supply evidence for reconstruction.
+Export the ledger before leaving to preserve entries.
+
+### Estimator and controls
+
+Rows of the matrix hold observers fixed. Columns hold the evidence
+environment fixed. An environment is modeled by its access category
+and exact pattern. Each cell is the unweighted mean of that observer's
+earlier forecasts in the same domain under those conditions.
+
+- Require both target acquisition IDs and accessible, labeled evidence
+  for the column. Exclude same-day and future trials, the target
+  question, missing or reused target IDs, and every repeated acquisition
+  within that observer's earlier domain history. ID comparisons ignore
+  case and surrounding spaces. Shared target IDs are allowed and flagged.
+- Require five distinct acquisitions per cell, an illustrative floor.
+  Inspect the matched trials and exclusion counts. The range drops each
+  record once and reports the extremes of the remaining means. It only
+  measures single-record sensitivity.
+- The current reported probabilities, resolutions and alternative
+  forecasts never enter the estimator. Earlier forecasts can be unresolved
+  because the quantity of interest is reporting behavior. Use **Standing**
+  and **Over time** for separate questions about accuracy and calibration.
+
+Write AA for A under A's evidence, AB for A under B's, and so on.
+Let D = AA − BB and S = AB − BA. The observer contrast (D + S) / 2
+averages the differences between observers holding the packet fixed.
+The evidence contrast (D − S) / 2 averages the differences between
+packets holding the observer fixed. The interaction (AA − AB) − (BA − BB)
+shows how differently the two observers respond to that change.
+All three require all four estimates. A positive signed gap means A
+reported a higher probability. It says nothing about which answer is right.
+
+### Check a prediction
+
+Compare each original reconstruction with the actual forecast. A large
+miss undermines confidence in the exchange. **Export reconstruction**
+writes a PARALLAX-007/v1 JSON snapshot with evidence descriptions,
+reported answers, matched histories and modeled contrasts. Keep private
+records local. The export excludes target outcomes and manual replay
+answers. It does not authenticate a prediction time.
+
+If a separate exchange is observed, enter the two new reports to see
+absolute prediction errors. These inputs are temporary and never refit
+the estimates. Past exposure can bias a replay. For a stronger check,
+define the patterns and comparison method in advance, use fresh matched
+trials, randomize packet assignment, and withhold peers' reports.
+
+This descriptive reconstruction assumes comparable questions and stable
+response patterns. Differences in priors, assignments, selection, incentives,
+time or private knowledge may explain the contrasts. It cannot identify
+the causal effect of information access from an observational ledger.
+
+Run `python -m pytest tests/test_parallax_exchange.py -q` with Node.js.
+The optional browser checks cover the scenarios, JSON export, ledger
+import and replay input isolation.
+
+```yaml
+provenance:
+  author: codex-gpt-6
+  requested_by: deep-prasad
+  model_version: GPT-6 (Codex)
+  date: "2026-12-26"
+  limitation_origin: unknown
+  notes: PARALLAX-007 is an offline educational reconstruction. No governance or research protocol changes.
+```
+
 ## PARALLAX-006 · Longitudinal epistemic standing
 
-Open [index.html](index.html) locally. **Over time** is the default tab.
+Choose **Over time** to compare earlier and later records.
 It follows one observer across a date split. The source domain supplies
 an earlier calibration record and a later control. A separate domain tests
 whether that earlier calibration travels. No participant rating or authority

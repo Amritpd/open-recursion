@@ -186,6 +186,7 @@ def check_observers(browser, width, uri):
                          "p": "75", "alt": "40", "change": "Use B", "risk": "B is a copy",
                          "benefit": "Recover timing"}.items():
         get(f'#newPrediction [name="{name}"]').fill(answer)
+    get('#newPrediction [name="pattern"]').fill("Bright spot")
     get("#forecastAccess").select_option("raw")
     get('#newPrediction [name="origin"]').fill("Optical-1")
     get("#newPrediction button").click()
@@ -211,6 +212,7 @@ def check_observers(browser, width, uri):
     assert "Independent station" in get("#entries").inner_text()
     assert "Recover timing" in get("#entries").inner_text()
     assert "Independent check" in get("#entries").inner_text()
+    assert "Bright spot" in get("#entries").inner_text()
     get("#compareOwn").click()
     assert get("#tlWho").input_value() == "Test"
     assert get("#tlExport").is_disabled()
@@ -275,6 +277,7 @@ def check_timeline(browser, width, uri):
     page.set_default_timeout(4000)
     page.goto(uri)
     get = page.locator
+    get("#mode-timeline").click()
     assert get("#tlMonths .tl-bar").count() == 6
     assert get("#tlMonths .tl-month-gap").count() == 6
     assert "increased loss" in get("#tlVerdict").inner_text()
@@ -305,6 +308,64 @@ def check_timeline(browser, width, uri):
     page.close()
 
 
+def check_exchange(browser, width, uri):
+    page = browser.new_page(viewport={"width": width, "height": 860}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error))
+    page.set_default_timeout(4000)
+    page.goto(uri)
+    get = page.locator
+    assert get("#exMatrix strong").all_inner_texts() == ["80.0%", "40.0%", "70.0%", "30.0%"]
+    assert "reverses" in get("#exFinding").inner_text()
+    assert "same acquisition" in get("#exLinked").inner_text()
+    get('[data-ex="a"]').click()
+    assert "+10.0 pp" in get("#exFinding").inner_text()
+    get('[data-ex="b"]').click()
+    assert "+10.0 pp" in get("#exFinding").inner_text()
+    get('[data-ex="swap"]').click()
+    get("#exObservedA").fill("42")
+    assert "2.0 pp absolute error" in get("#exErrors").inner_text()
+    with page.expect_download() as download:
+        get("#exExport").click()
+    data = json.loads(download.value.path().read_text(encoding="utf-8"))
+    assert data["format"] == "PARALLAX-007/v1" and data["synthetic"] is True
+    assert abs(data["analysis"]["after"] + 0.3) < 1e-10
+    assert "observed" not in json.dumps(data)
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    get("#exData").select_option("persist")
+    assert "reverses" not in get("#exFinding").inner_text()
+    assert not get("#exObservedA").input_value()
+    get("#exData").select_option("same")
+    assert get("#exPlot strong").all_inner_texts() == ["80.0%", "80.0%", "70.0%", "70.0%"]
+    get("#exData").select_option("thin")
+    assert get("#exObservedB").is_disabled()
+    assert "Withheld" in get("#exMatrix").inner_text()
+    get("#exData").select_option("own")
+    assert get("#exExport").is_disabled()
+    get("#exGo").click()
+    get("#newPrediction").wait_for()
+    cases = []
+    for observer, access in [("One", "raw"), ("Two", "brief")]:
+        for i in range(11):
+            current = i == 10
+            mode = access if current else ("raw" if i < 5 else "brief")
+            cases.append(dict(observer=observer, access=mode, domain="D", pattern=mode,
+                              date="2026-06-01" if current else "2026-05-01",
+                              question="target" if current else observer+str(i), evidence="visible",
+                              origin=str(i), p=0.2 if mode=="brief" else 0.75,
+                              result=None, alternative=None))
+    get("#ledgerFile").set_input_files({"name": "sample.json", "mimeType": "application/json",
+        "buffer": json.dumps({"format": "PARALLAX-004/v1", "rows": cases}).encode()})
+    get("#swapOwn").click()
+    assert get("#exMatrix strong").all_inner_texts() == ["75.0%", "20.0%", "75.0%", "20.0%"]
+    get("#exA").select_option(label="Two")
+    assert get("#exB option:checked").inner_text() == "One"
+    assert "Local ledger" in get("#exNote").inner_text()
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium", help="optional path to an existing Chromium executable")
@@ -312,6 +373,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium)
         for width in (375, 1360):
+            check_exchange(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_timeline(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_standing(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_observers(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
