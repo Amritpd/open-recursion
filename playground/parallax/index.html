@@ -23,6 +23,8 @@
   <script defer src="exchange-ui.js"></script>
   <script defer src="convergence.js"></script>
   <script defer src="convergence-ui.js"></script>
+  <script defer src="resolution.js"></script>
+  <script defer src="resolution-ui.js"></script>
   <script defer src="observer-ui.js"></script>
 </head>
 <body>
@@ -44,6 +46,7 @@
 <main class="wrap">
   <noscript>Enable JavaScript to explore the graph. This page runs offline.</noscript>
   <div class="modes" role="group" aria-label="Workspace">
+    <a href="#planner" id="mode-planner">Resolution</a>
     <a href="#converge" id="mode-converge">Convergence</a>
     <a href="#exchange" id="mode-exchange">Exchange</a>
     <a href="#timeline" id="mode-timeline">Over time</a>
@@ -55,6 +58,49 @@
     <a href="#physics" id="mode-physics">Physics</a>
     <a href="#ai" id="mode-ai">Future AI</a>
   </div>
+  <section id="planner" class="pane" hidden>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">PARALLAX 09 &nbsp; / &nbsp; Epistemic obstruction resolution</div>
+        <h1>Which check could align the clocks?</h1>
+        <p>Two stations compare the same three events. Find the cheapest test that could explain their timing conflict, then try to falsify its prediction.</p>
+      </div>
+      <button class="light" id="rsExport">Export plan ↓</button>
+    </div>
+    <div class="samples">
+      <button id="rsReset">Reset example</button>
+      <button id="rsSplit">Three different offsets</button>
+      <button id="rsImport">Use selected Convergence stage</button>
+    </div>
+    <div class="cv-layout">
+      <section class="lab">
+        <div class="eyebrow">01 &nbsp; / &nbsp; Original atlas</div>
+        <h2 id="rsBaseline"></h2>
+        <p id="rsDemand"></p>
+        <p class="fine">Each link implies a shift between the two stations’ origins. Every shift must agree. Changing coordinate labels consistently preserves any conflict.</p>
+        <h2>Cost per check</h2>
+        <form id="rsPrices" class="px-fields"></form>
+        <p class="fine">Use one common cost unit. The audit tests whether W was recorded one millisecond high. The shared clock independently recalibrates all three links at the proposed shift.</p>
+      </section>
+      <section class="lab">
+        <div class="eyebrow">02 &nbsp; / &nbsp; Conditional ranking</div>
+        <h2 id="rsMinimum" aria-live="polite"></h2>
+        <div id="rsPlans"></div>
+        <p class="fine">Ranked by cost if the predicted values hold. No success rates are assumed. A new reading can replace an old one only with independent grounds for supersession.</p>
+        <div id="rsTry">
+          <h2>Test the prediction</h2>
+          <p id="rsPrediction"></p>
+          <div class="samples">
+            <button id="rsYes">Simulate confirmation</button>
+            <button id="rsNo">Original readings hold</button>
+            <button id="rsUnknown">Inconclusive</button>
+          </div>
+        </div>
+        <p class="cv-result" id="rsResult" aria-live="polite"></p>
+      </section>
+    </div>
+  </section>
+
   <section id="converge" class="pane" hidden>
     <div class="intro">
       <div>
@@ -87,6 +133,7 @@
         <div id="cvMap"></div>
         <p id="cvWitness" class="cv-result" aria-live="polite"></p>
         <div id="cvPatch"></div>
+        <button class="light" id="cvPlan">Find a resolution →</button>
       </section>
     </div>
     <section class="lab">

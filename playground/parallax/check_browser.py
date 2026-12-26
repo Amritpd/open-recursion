@@ -367,6 +367,38 @@ def check_exchange(browser, width, uri):
     page.close()
 
 
+def check_resolution(browser, width, uri):
+    page = browser.new_page(viewport={"width": width, "height": 860}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(error))
+    page.set_default_timeout(4000)
+    page.goto(uri)
+    get = page.locator
+    get("#mode-planner").click()
+    assert "cost · 1" in get("#rsMinimum").inner_text()
+    get("#rsNo").click()
+    assert "missed" in get("#rsResult").inner_text()
+    get("#rsYes").click()
+    assert "4, 3, 7" in get("#rsResult").inner_text()
+    with page.expect_download() as download:
+        get("#rsExport").click()
+    packet = json.loads(download.value.path().read_text(encoding="utf-8"))
+    assert packet["report"]["before"]["status"] == "obstructed"
+    assert packet["outcome"]["after"]["status"] == "glues"
+    get("#rsPrices input").nth(3).fill("9")
+    assert "cost · 3" in get("#rsMinimum").inner_text()
+    get("#rsPrices input").nth(5).fill("2")
+    assert get("#rsYes").is_hidden()
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    get("#mode-converge").click()
+    get("#cvStages button").first.click()
+    get("#cvPlan").click()
+    get("#rsDemand").wait_for()
+    assert "missing" in get("#rsDemand").inner_text()
+    assert not errors, errors
+    page.close()
+
+
 def check_convergence(browser, width, uri):
     page = browser.new_page(viewport={"width": width, "height": 860}, reduced_motion="reduce")
     errors = []
@@ -374,6 +406,7 @@ def check_convergence(browser, width, uri):
     page.set_default_timeout(4000)
     page.goto(uri)
     get = page.locator
+    get("#mode-converge").click()
     assert get("#cvStages button").count() == 7
     assert "Nonzero" in get("#cvVerdict").inner_text()
     assert "1 ms" in get("#cvWitness").inner_text()
@@ -422,6 +455,7 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium)
         for width in (375, 1360):
+            check_resolution(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_convergence(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_exchange(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())
             check_timeline(browser, width, Path(__file__).with_name("index.html").resolve().as_uri())

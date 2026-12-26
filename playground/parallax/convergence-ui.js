@@ -213,6 +213,10 @@
   }
   document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>preset(b.dataset.cv));
   el('cvOrder').onchange=()=>{config.order=el('cvOrder').value;render();};
+  el('rsImport').onclick=el('cvPlan').onclick=()=>{
+    ResolutionView.load({observers:config.observers,bridges:analysis.stages[selected].atlas.bridges});
+    location.hash='planner';
+  };
   el('cvExport').onclick=()=>{
     const packet={format:'PARALLAX-008/v1',syntheticModel:true,scenario,config,selected,context,
       question:el('converge').querySelector('.intro p').textContent,names,
