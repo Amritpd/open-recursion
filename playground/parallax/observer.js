@@ -42,6 +42,11 @@ const ObserverLab = (F => {
     for (const r of rows) {
       if (!r || ![r.observer,r.domain,r.question,r.evidence].every(text) ||
           !validDate(r.date) || !prob(r.p)) throw Error('Invalid forecast or missing context.');
+      // Older ledgers lack access, origin and resolution independence. Keep these unknown.
+      if ((r.access !== undefined && !['unknown','closed','raw','direct','brief'].includes(r.access)) ||
+          (r.origin !== undefined && r.origin !== '' && (!text(r.origin) || r.origin.includes(','))) ||
+          (r.result?.check !== undefined && !['unknown','independent','self','shared'].includes(r.result.check)))
+        throw Error('Invalid source or verification details.');
       if (r.alternative !== null && (!prob(r.alternative?.p) || !text(r.alternative.change) ||
           [r.alternative.benefit,r.alternative.risk].some(v=>v != null && !text(v))))
         throw Error('Provide both the alternative and its changed assumption.');

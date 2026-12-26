@@ -106,6 +106,8 @@ shared AI sensors can change what an observation means. The separate
 who can inspect the original readings and see which explanations survive.
 **Observers** shows which pairs of explanations each institution can tell
 apart. Track forecast accuracy by domain and date in a separate offline ledger.
+**Standing** compares one forecast with earlier independently checked
+outcomes and flags source overlap before updating a reader's estimate.
 
 ## Check whether a reviewed file changed
 

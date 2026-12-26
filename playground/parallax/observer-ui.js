@@ -118,6 +118,8 @@
   function refresh(observer,domain) {
     pick('who',current().map(r=>r.observer),observer);
     pick('discipline',current().filter(r=>r.observer===value('who')).map(r=>r.domain),domain);
+    el('assessOwn').hidden = !own() || !ledger.length;
+    StandingView.setLedger(ledger);
     el('fileControls').hidden = el('myForms').hidden = !own();
     el('saveLedger').disabled = !ledger.length;
     el('ledgerNote').textContent = own() ?
@@ -165,6 +167,8 @@
       const line = make('details');
       line.append(make('summary',r.date+' · '+pct(r.p)+' · '+r.question+' · '+
         (r.result ? r.result.y ? 'Yes' : 'No' : 'Pending')),make('p','Evidence · '+r.evidence));
+      if (r.access) line.append(make('p',StandingLab.access[r.access]+' · Acquisition '+(r.origin || 'unknown')));
+      if (r.result?.check) line.append(make('p','Verification · '+StandingLab.verification[r.result.check]));
       if (r.alternative) {
         line.append(make('p','Alternative · '+pct(r.alternative.p)+' · '+r.alternative.change));
         if (r.alternative.benefit) line.append(make('p','Potential advantage · '+r.alternative.benefit));
@@ -205,9 +209,9 @@
   }
   forecast.onsubmit = e => {
     e.preventDefault();
-    const {observer,domain,question,evidence,date,p,alt,change,benefit,risk} = Object.fromEntries(new FormData(forecast));
+    const {observer,domain,question,evidence,date,p,alt,change,benefit,risk,access,origin} = Object.fromEntries(new FormData(forecast));
     const r = {observer:observer.trim(),domain:domain.trim(),question:question.trim(),evidence:evidence.trim(),
-      date,p:Number(p)/100,result:null,alternative:alt || change.trim() || benefit.trim() || risk.trim() ?
+      date,access,origin:origin.trim(),p:Number(p)/100,result:null,alternative:alt || change.trim() || benefit.trim() || risk.trim() ?
         {p:alt ? Number(alt)/100 : null,change:change.trim(),
           benefit:benefit.trim() || null,risk:risk.trim() || null} : null};
     try {
@@ -223,7 +227,7 @@
     const f = Object.fromEntries(new FormData(outcome));
     const index = Number(f.pending);
     try {
-      const next = O.resolve(ledger,index,{date:f.date,y:Number(f.outcome),source:f.source.trim()});
+      const next = O.resolve(ledger,index,{date:f.date,y:Number(f.outcome),source:f.source.trim(),check:f.check});
       outcome.reset();
       outcome.elements.date.value = today();
       commit(next,next[index]);
