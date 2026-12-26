@@ -53,3 +53,11 @@ Run `python -m pytest tests/test_benchmark_playground.py -q` with Node
 installed to check both rounds against the arithmetic helper.
 
 <!-- provenance: author=codex-gpt-6, model_version=GPT-6 (Codex), requested_by=deep-prasad, date=2026-12-26, limitation_origin=unknown -->
+
+## Public records
+
+[Project PARALLAX](parallax/README.md) traces four UAP retrieval claims
+through public documents. Open [the graph](parallax/index.html) from a
+checkout or visit <http://127.0.0.1:8000/parallax/> using the local
+server above. This separate Open NHI project uses attributed public records
+and leaves independence unresolved.
