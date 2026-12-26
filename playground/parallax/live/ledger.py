@@ -7,7 +7,8 @@ import secrets
 import sqlite3
 from contextlib import closing, contextmanager
 
-from .reconciliation import (DETAILS, TRANSITIONS, Conflict, review,
+from .independence import REPORTS, analyze, validate_lineage
+from .reconciliation import (DETAILS, TRANSITIONS, Conflict, review, task,
                              validate_dissent, validate_transition)
 
 ROLES = ("Acquire", "Analyze", "Audit")
@@ -96,7 +97,7 @@ def snapshot(path, token, known=None):
         history = events(db)
         superseded = {e["target"] for e in history if e["type"] == "revision"}
         cases = list(review(history).values())
-        return tag, dict(format="PARALLAX-012/v1", me=name, kind=kind, version=version,
+        return tag, dict(format="PARALLAX-013/v1", independence=analyze(history), me=name, kind=kind, version=version,
                          objections=cases,
                          members=members, events=history, profiles=profiles(history),
                          evidence=[e["id"] for e in history if e["type"] in ("evidence", "revision")
@@ -116,6 +117,8 @@ def validate(payload, name, kind, history):
     if action in TRANSITIONS:
         required = required | {"target"}
     optional = DETAILS if action == "dissent" else set()
+    if action in REPORTS:
+        optional = {"lineage"}
     require(required <= set(payload) <= required | optional, "Invalid event fields.")
     seen = payload["seen"]
     require(type(seen) is int and 0 <= seen <= len(history), "Invalid snapshot version.")
@@ -152,6 +155,8 @@ def validate(payload, name, kind, history):
                 "Revise only your own evidence.")
         if any(e["type"] == "revision" and e["target"] == target for e in history):
             raise Conflict("Already revised. Select the latest version.")
+    if "lineage" in payload:
+        validate_lineage(payload["lineage"], task(history, parent), history, lookup)
     if action != "probe":
         return
     outcomes = payload["outcomes"]

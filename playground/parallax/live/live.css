@@ -46,3 +46,7 @@ article div {font:13px/1.6 ui-monospace,monospace;color:#b5c8da}
 .case .bar {gap:6px}
 .case button {font:13px system-ui;padding:9px 10px}
 #active,#archive {font-size:13px;padding:8px 10px}
+#lineage,#overlap details {margin:12px 0}
+#lineage summary,#overlap summary {color:var(--sky);font:14px system-ui;cursor:pointer;margin-bottom:10px}
+#overlap small {display:block;margin-top:8px}
+#overlap {max-height:52vh;overflow:auto}

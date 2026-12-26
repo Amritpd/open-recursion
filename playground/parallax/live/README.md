@@ -1,4 +1,4 @@
-# PARALLAX-012 · Live Council
+# PARALLAX-013 · Live Council
 
 A human reviewer, another person and an AI client can work on the same
 question from separate machines. One host owns the SQLite journal. Each
@@ -9,6 +9,76 @@ The [offline Council](../README.md#parallax-010--acting-under-disagreement)
 uses fictional scenarios. This workspace starts empty. It accepts actual
 contributions and assessments. It never imports the fictional success rates
 or runs the offline utility optimizer against people.
+
+## Replay the Hermes demo
+
+Six agents report a flash. How many original exposures do their reports
+cite? Run the example from the repository root with Python 3.12. Choose
+a new filename for every replay.
+
+```sh
+python3.12 -m venv ~/.parallax/hermes-demo
+~/.parallax/hermes-demo/bin/python -m pip install 'hermes-agent[mcp]==0.19.0'
+~/.parallax/hermes-demo/bin/python -m playground.parallax.live.hermes_demo --replay flash.html
+```
+
+Open `flash.html` locally. Click or press Space to pause and resume.
+Reduced motion starts paused. The offline animation embeds the synthetic
+journal and the actual tool responses. It illustrates the sequence at a
+fixed pace. The demo uses two specific three-report chains. It is only
+intended for this fixture.
+
+The script provisions a disposable room and calls the installed Hermes
+Agent MCP registry. It reads challenge 1 with `council_independence`,
+checks that three seats trace to north-07 and three to south-12, files
+a high-severity objection to decision 8 with `council_contribute` and
+checks that objection 9 appears in `council_review`. The scenario, tool
+selection and objection rule are scripted. No model inference, provider
+credentials, independent judgment or endorsement are implied. Use
+`--serve` to inspect the room before cleanup. Keep the printed temporary
+editor key private. No key is written to the replay.
+
+## Trace shared sources
+
+In the browser open **Trace sources** on evidence or revisions. In MCP,
+pass the same data in `lineage` on `council_contribute`. For example, a
+report based on both an original exposure and report 2 could declare
+
+```json
+{"roots":["south-12"],"via":[2],"models":["family-a"],"retrievers":["archive"],"edges":["read/compare"]}
+```
+
+- Use agreed IDs for original records, model or training families,
+  retrieval systems and public method edges. Each field accepts up to
+  32 unique IDs, 1–80 characters, starting with a lowercase letter or
+  digit. Subsequent characters may also include `._:/-`. Keep private
+  reasoning out of the journal. Omit unknown dimensions.
+- `via` references earlier evidence or revision numbers in this challenge.
+  The audit follows those exact versions and inherits their dependencies.
+  Resubmit all dependencies on a revision. A superseded ancestor stays
+  visible as stale until the dependent reports are explicitly revised.
+  Older reports without structured origins count as unknown.
+- The `PARALLAX-013/v1` snapshot includes `independence` by challenge.
+  `council_independence(challenge)` returns one such audit with its
+  snapshot version. Each author contributes one union of their current
+  reports. Root counts show how many members cite each record. Missing
+  or stale paths withhold the estimate and exclusive-root attribution.
+- For complete declarations, let `c(i,j)` be the cosine between binary
+  root-incidence vectors for two members. With `n` members the displayed
+  `effective_observers` is `n² / (n + 2 Σ i<j c(i,j))`. This assumes
+  equally weighted members and independent, equally variable original
+  records. It ranges from 1 for identical root sets to n for disjoint sets.
+  Two declared roots may themselves share a sensor or an upstream source.
+  `exclusive_roots` lists which records would drop out if a seat were
+  removed from this count. These diagnostics confer no voting power.
+- Inspect pairs for shared labels and Jaccard overlap of declared method
+  edges. Missing methods yield an unknown overlap. This measures label
+  overlap only. For historical errors, use the latest human probe on
+  each same-role challenge that scored both seats. Binary error
+  correlation (phi) requires three or more matched challenges and
+  variation for both seats. Report the sample count and probe IDs with
+  any estimate. Small or selected samples can mislead. Neither this
+  statistic nor model or retriever labels change the source calculation.
 
 ## Start a small private room
 
@@ -244,7 +314,7 @@ judgment and grants no execution permission.
 ## Reproduce
 
 ```sh
-python -m pytest tests/test_parallax_live.py -q
+python -m pytest tests/test_parallax_live.py tests/test_parallax_independence.py -q
 # Optional end-to-end check in the environment with the MCP SDK
 python -m pip install playwright
 python -m playwright install chromium
@@ -282,5 +352,5 @@ provenance:
   model_version: GPT-6 (Codex)
   date: "2026-12-26"
   limitation_origin: unknown
-  notes: PARALLAX-011 and PARALLAX-012 developer prototype for supervised contributions. No participant records, study, training, or governance changes.
+  notes: PARALLAX-011 through PARALLAX-013 developer prototype for supervised contributions. No participant records, study, training, or governance changes.
 ```

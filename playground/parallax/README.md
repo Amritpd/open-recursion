@@ -7,6 +7,13 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-013 · Epistemic independence and correlated intelligence
+
+[Replay the Hermes demo](live/README.md#replay-the-hermes-demo) to see
+six synthetic reports trace to two original exposures. Inspect shared
+sources and matched errors separately. A missing or superseded source
+withholds the overlap estimate.
+
 ## PARALLAX-012 · Epistemic reconciliation and dissent lifecycle
 
 [Review objections](live/README.md#parallax-012--epistemic-reconciliation-and-dissent-lifecycle)

@@ -122,6 +122,8 @@ and AI to tasks, and compares acting now with one more observation.
 and MCP agents to a persistent shared record. Try a matched task, challenge
 a conclusion, and see why an objection reopens when someone revises
 the evidence that settled it.
+[Replay a scripted Hermes Agent audit](playground/parallax/live/README.md#replay-the-hermes-demo)
+over MCP. Six reports of a flash trace to just two source records.
 
 ## Check whether a reviewed file changed
 

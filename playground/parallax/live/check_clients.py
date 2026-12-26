@@ -27,6 +27,8 @@ async def connect(browser, url, token, width):
 
 async def submit(page, kind, message, version, **extra):
     await page.select_option("#action", kind)
+    if "roots" in extra:
+        await page.click("#lineage summary")
     for field, value in extra.items():
         await page.fill("#"+field, value)
     await page.fill("#message", message)
@@ -40,7 +42,8 @@ async def exercise(browser, port, keys):
     author = await connect(browser, url, keys[1], 375)
     await submit(reviewer, "challenge", "Do two accounts cite distinct reports? Pass if both roots traced.", 1)
     await expect(author.locator("#version")).to_have_text("v1")
-    await submit(author, "evidence", "Two outlets independently reported it.", 2, source="Fixture A and B")
+    await submit(author, "evidence", "Two outlets independently reported it.", 2, source="Fixture A and B",
+                 roots="release-x")
     bridge = Path(__file__).with_name("bridge.py")
     params = StdioServerParameters(command=sys.executable, args=[str(bridge)],
                                    env={"PARALLAX_MEMBER_KEY": keys[2], "PARALLAX_PORT": str(port)})
@@ -55,7 +58,13 @@ async def exercise(browser, port, keys):
         room = await call("council_read")
         assert room["version"] == 2 and room["me"] == "critic"
         await call("council_contribute", request_id="trace", seen=2, action="evidence", target=1,
-                   text="Both trace to the same release.", source="Fixture A → X, B → X")
+                   text="Both trace to the same release.", source="Fixture A → X, B → X",
+                   lineage={"roots": ["release-x"]})
+        audit = await call("council_independence", challenge=1)
+        assert audit["effective_observers"] == 1 and audit["root_counts"] == {"release-x": 2}
+        await expect(author.locator("#overlap")).to_contain_text("Effective observers · 1.00")
+        await author.click("#overlap summary")
+        await expect(author.locator("#overlap")).to_contain_text("Shared roots · release-x")
         await call("council_contribute", request_id="challenge", seen=3, action="dissent", target=2,
                    text="Two outlets may share one root.", revisit="Show a second original report.",
                    severity="high", evidence=3, correction="Count the underlying reports.")
@@ -86,6 +95,7 @@ async def exercise(browser, port, keys):
         await author.locator("#minority summary").click()
         await expect(author.locator("#minority")).to_contain_text("Checked the corrected provenance.")
         await submit(author, "revision", "The source is uncertain.", 9, source="Fixture Y")
+        await expect(author.locator("#overlap")).to_contain_text("Estimate withheld")
         await reviewer.click("#active")
         await expect(reviewer.locator("#minority")).to_contain_text("superseded #7")
         await reviewer.get_by_role("button", name="Accept risk").click()
