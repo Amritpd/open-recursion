@@ -10,6 +10,12 @@ uses fictional scenarios. This workspace starts empty. It accepts actual
 contributions and assessments. It never imports the fictional success rates
 or runs the offline utility optimizer against people.
 
+## Six-agent benchmark
+
+[Replay the trading desk comparison](../../../calibration/hermes_desk/README.md)
+to inspect 144 model votes, their shared sources and two aggregation
+rules. The votes came from live inference on synthetic quotes.
+
 ## Replay the Hermes demo
 
 Six agents report a flash. How many original exposures do their reports

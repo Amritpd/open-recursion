@@ -83,3 +83,24 @@ def test_replay_rejects_broken_binding(tmp_path, corruption):
     path.write_text("".join(json.dumps(r) + "\n" for r in rows))
     with pytest.raises(ValueError):
         desk.replay(path)
+
+
+def test_diagnostic_preserves_original_prompts_and_changes_only_the_last_message():
+    from calibration.hermes_desk import probe
+
+    rows = list(probe.trials())
+    assert len(rows) == 72
+    for (base, a), (examples, b) in zip(rows[::2], rows[1::2]):
+        assert base["seat"] == examples["seat"] and base["gain"] == examples["gain"]
+        assert a[:-1] == b[:-1] and b[-1]["content"].endswith(a[-1]["content"])
+    grades = probe.score(desk.HERE / "probe.jsonl")
+    assert {k: sum(v["correct"] for v in seats.values()) for k, seats in grades.items()} == {
+        "original": 18, "examples": 18}
+
+
+def test_static_view_includes_all_recorded_cases():
+    from calibration.hermes_desk.view import build
+
+    html = build(LOG)
+    assert "/* DATA */" not in html and "/* STARS */" not in html
+    assert all(f'"case": "{case}"' in html for case, _, _ in desk.CASES)

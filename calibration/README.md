@@ -29,6 +29,12 @@ compares two Qwen3 configurations with and without all five review guides.
 Each of six claims appears twice. A single document changes the right
 answer. Replay the verdict and citation scores offline.
 
+## Hermes trading desk
+
+[Compare six agents with a source-aware rule](hermes_desk/README.md)
+on synthetic quotes. Inspect where collapsing duplicate feeds changes
+the decision and where the agents ignore the price.
+
 ## Task families
 
 1. **Seeded errors.** Take a correct artifact (code, a derivation, a result
