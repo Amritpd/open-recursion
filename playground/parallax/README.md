@@ -7,9 +7,67 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-009 · Epistemic obstruction resolution
+
+Open [index.html](index.html) locally. **Resolution** is the default tab.
+Or choose a stage in Convergence and select **Find a resolution**.
+The planner keeps that snapshot separate. Changing examples, prices or
+stages clears the current simulation, so export any result first.
+
+### What would have to change?
+
+Each valid local clock atlas supplies origins a and b. A common shift d
+requires every bridge to read tᵢ = d − aᵢ + bᵢ. The initial demands
+(4, 4, 5) ms cannot all hold. Relabeling coordinates adds a coboundary
+and preserves the cycle residuals. Adding another edge also preserves
+the old inconsistent cycle. A resolution here requires evidence that an
+old transition was misrecorded or superseded. The original stays visible.
+
+The search minimizes additive integer costs over this finite menu.
+
+* Preserve at least one link. For each distinct shift demanded by an
+  existing link, predict a fresh reading for **every** conflicting link.
+  Each reobservation has its own price. Where W must fall by exactly
+  1 ms, also price an audit of a possible one-tick recording convention.
+  Only a confirmed convention would justify conversion to common units.
+* Alternatively, compare all links with one independently calibrated
+  clock at a user-specified shift. Charge the bundle once. Its shift
+  may differ from all three current demands.
+
+This enumerates every nonredundant plan in the menu. Each retained link
+fixes d uniquely, and only the W audit offers another local operation.
+Each candidate must pass the original gluing test within its integer
+range. No edge is deleted. All cost ties are retained. A budget below
+the cheapest plan blocks simulation. Missing links and failed local
+charts trigger abstention. Aligned inputs cost zero.
+
+The default audit costs 1 unit and predicts (4, 1, 2) ms. Reobserving W
+costs 3, the reference costs 6, and checking U and V together costs 8.
+These are **conditional** minima. Success probabilities, downstream cost
+of a failed check and measurement noise are unknown. This is neither
+an expected-cost optimum nor an inference about which record is wrong.
+The JSON snapshot separates predictions, original records, and any
+simulated result, including an inconclusive check. A missed prediction
+can still produce a different valid alignment. Clock alignment alone
+says nothing about forecast accuracy.
+
+Run `python -m pytest tests/test_parallax_resolution.py -q` with Node.
+The checks include an independent cost oracle over 125 atlases,
+coordinate relabeling, conflicting outcomes, invalid inputs and ties.
+
+```yaml
+provenance:
+  author: codex-gpt-6
+  requested_by: deep-prasad
+  model_version: GPT-6 (Codex)
+  date: "2026-12-26"
+  limitation_origin: unknown
+  notes: PARALLAX-009 is an offline synthetic demonstration. No study or governance change.
+```
+
 ## PARALLAX-008 · Epistemic convergence and irreducible disagreement
 
-Open [index.html](index.html) locally. **Convergence** is the default tab.
+Select **Convergence** to start.
 Mira and Sol consider the same binary question about a second radio
 detection. As they exchange records, the page tracks both the gap between
 their probabilities and the existence of a common time coordinate.

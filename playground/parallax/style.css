@@ -553,3 +553,17 @@ button:disabled,select:disabled {opacity:.56;cursor:default}
 .cv-grid:nth-child(3) button:before {content:"";position:absolute;top:-89%;bottom:-89%;width:10px;pointer-events:none}
 .cv-grid:nth-child(3) button:first-child:before {left:-11px;border:1px solid #658aad;border-right:0;border-radius:8px 0 0 8px}
 .cv-grid:nth-child(3) button:last-child:before {right:-11px;border:1px solid #658aad;border-left:0;border-radius:0 8px 8px 0}
+
+/* Resolution and experiment controls */
+.modes {flex-wrap:wrap;column-gap:18px;row-gap:0}
+#planner .cv-layout {margin-top:18px}
+#planner .fine {margin:12px 0 18px}
+#planner .samples {margin-top:14px}
+.px-fields {display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}
+.px-fields label {display:flex;flex-direction:column;align-items:stretch;font-size:14px;gap:5px}
+.px-fields input,.px-fields select {color:var(--text);border:1px solid #405268;background:#0b141e;padding:9px 12px;border-radius:8px;width:100%;font:16px var(--mono)}
+.px-fields input:invalid {border-color:var(--gold)}
+.px-row {display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:left;width:100%;border:1px solid var(--line);background:#0a121cf0;border-radius:10px;margin:8px 0;padding:12px 15px}
+.px-row small {color:var(--muted);grid-column:1/-1;font:13px/1.45 var(--mono)}
+.px-row strong {color:var(--gold)}
+.px-row[aria-pressed=true] {border-color:#458e7e;background:#0a2923;color:var(--mint)}

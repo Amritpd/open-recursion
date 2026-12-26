@@ -114,6 +114,8 @@ an earlier adjustment improves later forecasts in another domain.
 if they swapped evidence, then compares both under identical information.
 **Convergence** tracks disagreement as records become shared and tests
 whether the observers’ local time coordinates admit a global alignment.
+**Resolution** ranks conditional repairs by cost and tests whether
+simulated observations actually reconcile the clock readings.
 
 ## Check whether a reviewed file changed
 
