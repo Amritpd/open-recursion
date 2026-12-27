@@ -16,6 +16,11 @@ separate competence probes, with a forced-choice diagnostic.
 [PARALLAX-016](p016/README.md) measures the cost of asking a specialist
 for another observation when the initial feeds leave a decision unresolved.
 
+[PARALLAX-017](p017/README.md) compares all five possible peers for each
+requester who needs help. The cheapest peer beat both ranking rules on
+faulty feeds with shared record order. Swapping the peer’s options changes
+which policy wins.
+
 ## Inspect a decision
 
 Run from the repository root with Python 3.12. Replay needs only the standard

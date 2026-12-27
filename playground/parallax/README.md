@@ -7,6 +7,12 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-017 · Counterfactual cognitive complementarity
+
+[Try a second opinion](../../calibration/hermes_desk/p017/README.md).
+Swap peers on one fixed task and reverse the display order. See how much
+each policy improves on the requester alone per simulated dollar and minute.
+
 ## PARALLAX-016 · Competence-aware evidence acquisition
 
 [Replay an evidence purchase](../../calibration/hermes_desk/p016/README.md).
