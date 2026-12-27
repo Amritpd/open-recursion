@@ -135,6 +135,10 @@ scored 17/24, numerical majority 15/24 and agent screening 12/24.
 reviewers can qualify for a specific check. All 576 fields fell back to
 metadata. The replay also shows what happened when a choice was forced.
 
+[PARALLAX-016](calibration/hermes_desk/p016/README.md) asks what an extra
+observation is worth. Replay a scoped request, a specialist response and
+a simulated payment. Compare newly supported decisions per dollar and minute.
+
 ## Check whether a reviewed file changed
 
 A benchmark header can stay the same while the result changes underneath it.
