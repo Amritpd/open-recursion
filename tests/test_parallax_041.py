@@ -127,3 +127,36 @@ def test_private_rescore():
     assert report["policies"]["misleading"]["new_foil"] <= 144
     assert report["policies"]["misleading"]["final"] == 0
     assert not any(k in json.dumps(report) for k in (*p.SEATS, "seat", "tokens", "latency"))
+
+
+def test_public_totals():
+    from calibration.hermes_desk.p041.published import validate
+    report = json.loads((score.HERE / "pooled.json").read_text())
+    top, rows = validate(report)
+    assert top[0] == 144 and top[1] == 576 + 4 * top[2]
+    for values in rows:
+        assert values[1] - rows[0][1] == values[6] - values[7]
+    assert not any(key in json.dumps(report) for key in (*p.SEATS, "seat", "tokens", "latency"))
+
+
+@pytest.mark.parametrize("damage", ["identity", "cost", "counts", "calls", "deleted", "bias", "pair"])
+def test_private_or_inconsistent_publication_fails(damage):
+    from calibration.hermes_desk.p041.published import validate
+    report = json.loads((score.HERE / "pooled.json").read_text())
+    cell = report["policies"]["accurate"]
+    if damage == "identity":
+        report["seat"] = "example"
+    elif damage == "cost":
+        cell["ms"] = 10
+    elif damage == "counts":
+        cell["unique_final"] += 1
+    elif damage == "calls":
+        report["calls"] += 4
+    elif damage == "deleted":
+        del report["policies"]["misleading"]
+    elif damage == "bias":
+        report["requests_ask_first"] = 73
+    elif damage == "pair":
+        cell["lost_vs_retry"] += 1
+    with pytest.raises(ValueError):
+        validate(report)
