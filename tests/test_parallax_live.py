@@ -171,6 +171,8 @@ def test_retry_history_grades_travel_with_each_total(capsys):
         "attempts: unknown | missing reports: unknown",
         "usage-history-key-only | searches: at least 1 | history: unavailable | "
         "attempts: unknown | missing reports: unknown",
+        "usage-history-reused-key-middle | searches: at least 3 | history: unavailable | "
+        "attempts: unknown | missing reports: unknown",
     ]
 
 

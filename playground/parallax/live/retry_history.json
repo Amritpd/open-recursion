@@ -119,6 +119,19 @@
         "history": "unavailable", "attempts": null, "unreported": null,
         "reported": {"search": 1}, "interpretation": "lower bound"
       }
+    },
+    {
+      "name": "usage-history-reused-key-middle",
+      "history_available": true,
+      "steps": [
+        {"op": "apply", "task_id": "B", "idempotency_key": "A", "usage": {"search": 2}},
+        {"op": "retry", "task_id": "A", "idempotency_key": "A", "usage": {"search": 7, "tokens": 300}},
+        {"op": "retry", "task_id": "B", "idempotency_key": "A", "usage": {"search": 1}}
+      ],
+      "expected": {
+        "history": "unavailable", "attempts": null, "unreported": null,
+        "reported": {"search": 3}, "interpretation": "lower bound"
+      }
     }
   ],
   "provenance": {

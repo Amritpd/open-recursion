@@ -336,14 +336,14 @@ and a JSON export in a disposable room.
 
 For the [A2A retry discussion](https://github.com/a2aproject/A2A/issues/2670#issuecomment-8105605970),
 we hold the surviving retry fixed at one reported search and vary the
-history available to a consumer. Run all ten [local controls](retry_history.json)
+history available to a consumer. Run all eleven [local controls](retry_history.json)
 from the repository root with Python alone.
 
 ```sh
 python -m playground.parallax.live.check_retry
 ```
 
-| Prior attempt | History for the retry | Attempts | Missing reports | Searches |
+| Prior history | History for the retry | Attempts | Missing reports | Searches |
 | --- | --- | ---: | ---: | --- |
 | Same task, measured zero | `complete` | 2 | 0 | Exactly 1 |
 | Same task, crash before report | `crashed-attempt-recorded` | 2 | 1 | At least 1 |
@@ -355,6 +355,7 @@ python -m playground.parallax.live.check_retry
 | Different task, same key, seven searches | `unavailable` | Unknown | Unknown | At least 1 |
 | Different task, same key, crash | `unavailable` | Unknown | Unknown | At least 1 |
 | Same key, both task IDs absent, seven searches | `unavailable` | Unknown | Unknown | At least 1 |
+| B reports two, then A reports seven under the same key | `unavailable` | Unknown | Unknown | At least 3 |
 
 Here `usage: {}` explicitly measures no work. A recorded crash can leave a
 known attempt without a measurement. If only the retry survives, there is
