@@ -140,6 +140,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-025](calibration/hermes_desk/p025/README.md) asks six agents to
+invent a two-bit description of a six-pin instrument. Shift one clock
+and test which features still identify the hidden mode.
+
 [PARALLAX-024](calibration/hermes_desk/p024/README.md) asks six agents
 to invent a one-bit sensor for theories that agree on every old reading.
 Wire your own sensor and see where a shared rule works and the agents fail.

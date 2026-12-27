@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Representation discovery · PARALLAX-025](p025/README.md) asks the six
+roles to build coordinates from raw signals. Replay 378 proposals and
+inspect the counterexamples they shared before the test instruments opened.
+
 [Experimental ontology expansion · PARALLAX-024](p024/README.md) asks
 the six roles to construct one new measurement. Compare 468 recorded
 calls with a deterministic decoder that reuses their verified designs.
