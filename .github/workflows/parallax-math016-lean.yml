@@ -1,0 +1,21 @@
+name: parallax-math016-preflight
+on:
+  push:
+    branches: ['parallax/math-016-angular-localization']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/requirements.txt
+      - run: python tools/validate.py --base origin/main
+      - run: python -m pytest tests -q
