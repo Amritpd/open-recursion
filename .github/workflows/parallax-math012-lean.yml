@@ -2,7 +2,6 @@ name: math012-preflight
 on:
   push:
     branches: ['parallax/math-012-interaction-rigidity']
-    paths: ['research/parallax/math012/panel.json']
 permissions:
   contents: read
 jobs:
