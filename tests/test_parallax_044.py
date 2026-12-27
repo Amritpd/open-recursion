@@ -104,3 +104,39 @@ def test_private_rescore():
     rows = scripted()
     report = score.release(rows, sum(r.calls for r in rows))
     assert not any(x in json.dumps(report) for x in (*p.panel.SEATS, "seat", "messages", "belief"))
+
+
+def test_publication():
+    from calibration.hermes_desk.p044.published import validate
+    public = json.loads((score.HERE/"pooled.json").read_text())
+    paths, curves = validate(public)
+    assert len(paths) == len(curves) == 6
+    assert not any(x in json.dumps(public) for x in (*p.panel.SEATS, "seat", "messages", "belief"))
+
+
+@pytest.mark.parametrize("field", ["cost", "profile", "prior", "dose", "curve", "threshold",
+                                   "pair", "count", "bool"])
+def test_reject_publication(field):
+    from calibration.hermes_desk.p044.published import validate
+    data = json.loads((score.HERE/"pooled.json").read_text())
+    v = data["evidence"]["4"]["transfer"]
+    if field == "cost":
+        data["repairs"]["values"]["fees"] = 170
+    elif field == "profile":
+        v["per_role"] = []
+    elif field == "prior":
+        v["eligible"] = 37
+    elif field == "dose":
+        v["disagreements"] += 1
+    elif field == "curve":
+        v["strong_only"] += 1
+    elif field == "threshold":
+        v["from_one"] += 1
+    elif field == "pair":
+        data["repairs"]["values"]["lost"] += 1
+    elif field == "count":
+        data["calls"] = 0
+    else:
+        v["rare"] = True
+    with pytest.raises(ValueError):
+        validate(data)

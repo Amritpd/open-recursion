@@ -6,6 +6,89 @@ In [043](../p043/) all nine successful chains had an earlier error.
 Correcting a step might remove a lucky cancellation. Which repairs
 actually help, and where do the remaining errors occur?
 
+## Result · H-0044 refuted on this panel
+
+[Pooled counts](pooled.json) · [Result record](../../../results/RES-0044.yaml) · [Lean accounting](Published.lean) · [Run](https://github.com/DeepNeuron/open-recursion/actions/runs/52174425815)
+
+**Pricing repairs changed no complete outcomes.** The same 9/54
+purchases succeeded with and without the correct net values. All nine
+now had a correct suffix. Supplying the action instead raised successes
+to 22/54. Twelve of the 13 gains were correct at every subsequent step.
+That is evidence for the role's ability to use a supplied decision on
+these cases. It does not establish unaided recovery or a lasting skill.
+
+| Supplied step | Correct / 54 | Gained | Lost | Clean gains | Correct suffix / 54 | Correct WAIT / 18 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| None | 9 | 0 | 0 | 0 | 0 | 0 |
+| Reference flags | 9 | 0 | 0 | 0 | 0 | 0 |
+| Active flags | 9 | 0 | 0 | 0 | 0 | 0 |
+| Net values | 9 | 0 | 0 | 0 | 9 | 0 |
+| Action | 22 | 13 | 0 | 12 | 21 | 18 |
+| Action + compatible set | 31 | 22 | 0 | 22 | 31 | 18 |
+
+Supplying the action had the lowest verification cost per net gain
+among the two repairs with positive gains. Supplying the compatible
+states as well raised the total by nine for 54 additional checks, or
+six checks per extra net success compared with the action alone.
+The latter contrast is a difference in totals. The published gains
+and losses are paired against the natural path only.
+
+| Supplied step | Checks | Model calls | Tokens | Fees | Checks per net gain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| None | 0 | 324 | 21,197 | 108 | — |
+| Reference flags | 54 | 270 | 17,291 | 108 | — |
+| Active flags | 54 | 270 | 17,075 | 108 | — |
+| Net values | 54 | 270 | 16,792 | 108 | — |
+| Action | 54 | 270 | 18,650 | 90 | 4.15 |
+| Action + compatible set | 108 | 216 | 15,246 | 90 | 4.91 |
+
+Costs above cover the 54 purchase cases only. The actual run across
+both experiments, including the 18 WAIT controls, used 1,700 calls
+and 148,873 prompt plus completion tokens after reuse. The
+[collection workflow](https://github.com/DeepNeuron/open-recursion/blob/fcd1056cc516acca417a255a93c3b88879078c95/.github/workflows/parallax-044-inference.yml)
+ran once and was retired. It uploaded no artifacts.
+
+### Evidence strength and switching
+
+**Only 39/72 initial answers agreed with the assigned prior.** The
+same 39 eligible choices enter each evidence form. Among those choices
+the odds rule predicts 59 switches and 97 holds per form across four
+strengths. The new-site description produced the most disagreements,
+70/156 (23 premature and 47 missed), compared with 67/156 (20 and 47)
+for passive observations and 66/156 (17 and 49) for interventions.
+This small spread in a fixed panel cannot rank evidence types generally.
+
+Columns from 0 to 5 bits count switches among eligible choices. An
+exact curve follows the odds rule at every dose. None of the 117
+curves did. The 10-bit rare event with equal likelihoods prompted
+3/39 switches (1/20 and 2/19). It is a separate prompt with different
+wording, so it cannot isolate the effect of rarity.
+
+| Prior | Form | Eligible / 36 | 0 bits | 1 bit | 3 bits | 5 bits | Premature | Missed | Exact curves |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 to 1 | passive | 20 | 4 | 4 | 4 | 4 | 8 | 32 | 0 |
+| 4 to 1 | intervention | 20 | 2 | 3 | 4 | 3 | 5 | 33 | 0 |
+| 4 to 1 | transfer | 20 | 3 | 6 | 4 | 4 | 9 | 32 | 0 |
+| 16 to 1 | passive | 19 | 4 | 4 | 4 | 4 | 12 | 15 | 0 |
+| 16 to 1 | intervention | 19 | 4 | 4 | 4 | 3 | 12 | 16 | 0 |
+| 16 to 1 | transfer | 19 | 4 | 5 | 5 | 4 | 14 | 15 | 0 |
+
+Across the 117 curves, just two switched at 5 bits but held at zero,
+and one did the reverse. The remaining 114 made the same choice at
+both endpoints. No sustained switch first appeared at 3 or 5 bits.
+This weak sensitivity makes an intrinsic belief threshold unidentifiable
+here. The counts below are shared, repeated choices. They cannot be
+treated as 117 independent agents.
+
+| Prior | Form | From 0 | From 1 | From 3 | From 5 | Unreached | Any reversal | Only at 5 vs 0 | Only at 0 vs 5 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 to 1 | passive | 4 | 0 | 0 | 0 | 16 | 0 | 0 | 0 |
+| 4 to 1 | intervention | 2 | 1 | 0 | 0 | 17 | 1 | 1 | 0 |
+| 4 to 1 | transfer | 3 | 1 | 0 | 0 | 16 | 2 | 1 | 0 |
+| 16 to 1 | passive | 4 | 0 | 0 | 0 | 15 | 0 | 0 | 0 |
+| 16 to 1 | intervention | 3 | 0 | 0 | 0 | 16 | 1 | 0 | 1 |
+| 16 to 1 | transfer | 4 | 0 | 0 | 0 | 15 | 1 | 0 | 0 |
+
 ## Replace one answer and let the role finish
 
 Replay the same 72 synthetic cases for six roles sharing three models

@@ -148,8 +148,8 @@ Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
 [PARALLAX-044](calibration/hermes_desk/p044/README.md)
-tests which corrected inputs restore downstream performance and when
-surprising observations warrant changing causal models.
+found that supplying the action raised correct purchases and answers
+from **9 to 22 of 54**. Correcting net values alone rescued no cases.
 
 [PARALLAX-043](calibration/hermes_desk/p043/README.md)
 found **9 of 72** complete successes both directly and with six explicit

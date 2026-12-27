@@ -8,8 +8,8 @@ the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
 [Causal epistemic repair · PARALLAX-044](p044/README.md)
-tests which corrected inputs restore downstream performance and when
-surprising observations warrant changing causal models.
+found that supplying the action raised correct purchases and answers
+from **9 to 22 of 54**. Correcting net values alone rescued no cases.
 
 [Metacognitive failure localization · PARALLAX-043](p043/README.md)
 found **9 of 72** complete successes both directly and with six explicit
