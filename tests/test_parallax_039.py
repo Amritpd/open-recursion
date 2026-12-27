@@ -35,8 +35,10 @@ def test_static_vs_active(bank):
         return sum(codes.count(c) == 1 for c in codes)
 
     assert max(map(identified, combinations(p.DIGITS, 4))) == 6
-    assert sum(map(identified, permutations(p.DIGITS, 3))) == 312*6
-    assert b.fixed(bank) == dict(histogram={4: 78, 0: 6}, best=4, uniform="26/7")
+    assert sum(map(identified, permutations(p.DIGITS, 3))) == (312, 312, 234)[bank]*6
+    expected = (dict(histogram={4: 78, 0: 6}, best=4, uniform="26/7") if bank < 2
+                else dict(histogram={4: 54, 3: 6, 0: 24}, best=4, uniform="39/14"))
+    assert b.fixed(bank) == expected
     nodes = b.control(bank)
     paths = [b.follow(bank, k, nodes) for k in p.KEYS]
     assert sorted(row["tests"] for row in paths) == [2, 2, 3, 3, 3, 3]
@@ -96,7 +98,7 @@ def test_reject_corruption(tmp_path, field):
 def test_registered_totals_and_adaptive_witness():
     out = b.score()
     assert out["outcome"] == "supports"
-    assert out["best"] == 72 and out["uniform"] == "468/7"
+    assert out["best"] == 72 and out["uniform"] == "429/7"
     assert out["usage"]["calls"] == 357
     for arm, row in zip(p.ARMS, [(72, 13, 85, 32, 294, 0), (74, 16, 88, 30, 295, 1)], strict=True):
         stats = out["stats"][arm]

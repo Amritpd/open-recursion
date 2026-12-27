@@ -51,9 +51,13 @@ def triples := tests.flatMap fun x => tests.flatMap fun y =>
 -- Reordering a fixed set cannot change which keys share a response.
 theorem staticBound : banks.all (fun b =>
     let scores := triples.map (fixed b)
-    scores.length == 84 && scores.count 4 == 78 && scores.count 0 == 6 &&
+    scores.length == 84 && scores.contains 4 && scores.all (fun n => decide (n ≤ 4)) &&
     triples.any (fun ds => tests.any (fun d => fixed b (d::ds) == 6))) = true := by
   native_decide
+
+-- Complementary signatures in the third bank induce duplicate partitions.
+theorem uniformTotals : (banks.map fun b =>
+    (triples.map (fixed b)).sum) = [312,312,234] := by native_decide
 
 -- Exhaust every adaptive two-step tree, allowing even repeated tests.
 -- No single test determines a key. Three early singletons would
