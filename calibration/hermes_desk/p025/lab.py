@@ -100,5 +100,5 @@ def fit(proposals, rows):
 def predict(frozen, raw):
     if len(frozen) != 2:
         return None
-    key = tuple(bit(expr, raw) for _, expr, _ in frozen)
+    key = tuple(str(bit(expr, raw)) for _, expr, _ in frozen)
     return MODES[list(zip(frozen[0][2], frozen[1][2])).index(key)]
