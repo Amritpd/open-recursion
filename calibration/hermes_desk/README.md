@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Experimental ontology expansion · PARALLAX-024](p024/README.md) asks
+the six roles to construct one new measurement. Compare 468 recorded
+calls with a deterministic decoder that reuses their verified designs.
+
 [Experimental completeness · PARALLAX-023](p023/README.md) gives the six
 roles four new measurements to expose 15 wrong maps. Replay 324 calls
 and test which sensor combinations still leave a blind spot.
