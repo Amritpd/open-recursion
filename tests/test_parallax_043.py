@@ -130,3 +130,35 @@ def test_private_rescore():
     report=score.release(rows,sum(r[-1] for r in rows))
     assert sum(report["first_error"])==72
     assert not any(k in json.dumps(report) for k in (*p.SEATS,"seat","latency","tokens"))
+
+
+def test_public_accounting():
+    from calibration.hermes_desk.p043.published import validate
+    report=json.loads((score.HERE/"pooled.json").read_text())
+    hits,first,values=validate(report)
+    assert len(values)==len(score.FIELDS)
+    assert first[0]+hits[0]==72
+    assert all(k not in json.dumps(report) for k in (*p.SEATS, "seat", "latency", "tokens"))
+
+
+@pytest.mark.parametrize("field",["identity","time","gain","witness","first","route","calls"])
+def test_invalid_publication_rejected(field):
+    from calibration.hermes_desk.p043.published import validate
+    report=json.loads((score.HERE/"pooled.json").read_text())
+    counts=report["comparisons"]
+    if field=="identity":
+        report["seat"]="example"
+    elif field=="time":
+        counts["ms"]=100
+    elif field=="gain":
+        counts["gained"]+=1
+    elif field=="witness":
+        counts["witness"]=counts["all_six_paid"]+1
+    elif field=="first":
+        report["first_error"][1]+=1
+    elif field=="route":
+        counts["chain_paid"]=55
+    elif field=="calls":
+        report["calls"]=0
+    with pytest.raises(ValueError):
+        validate(report)

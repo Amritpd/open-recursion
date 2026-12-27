@@ -7,9 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
-[Metacognitive failure localization · PARALLAX-043](p043/README.md) checks six
-component skills separately and then connects the same role's answers.
-Can a role solve each step yet fail the complete task?
+[Metacognitive failure localization · PARALLAX-043](p043/README.md)
+found **9 of 72** complete successes both directly and with six explicit
+steps. In **52 of 72** chains the first error was reading which tables
+distinguished the two states.
 
 [Epistemic metacognition · PARALLAX-042](p042/README.md) tests whether practice
 helps the six roles decide when to rely on their own answer, consult

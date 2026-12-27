@@ -7,6 +7,58 @@ can fail before it sees a signal, while interpreting it, or while
 deciding whether to commit. Do the parts work on their own? Does making
 the intermediate steps explicit help on the same cases?
 
+## Result · H-0043 refuted on this panel
+
+[Pooled data](pooled.json) · [Result](../../../results/RES-0043.yaml) · [Public check](Published.lean) · [Hosted run](https://github.com/DeepNeuron/open-recursion/actions/runs/52171999391)
+
+**Both approaches solved 9 of 72 cases.** Chaining gained two successes
+on cases that required a purchase and lost two where waiting was optimal.
+The chain never waited. A policy that always waits would solve 18 cases
+on this panel while missing every useful purchase.
+
+**No case requiring a purchase passed all six isolated checks (0/54).**
+That leaves no example of a role getting every component right yet failing
+directly. Neither condition of the preregistered hypothesis was met.
+
+| Step | Isolated correct / 72 | Best constant / 72 | First chain error |
+| --- | ---: | ---: | ---: |
+| Reference separation | 20 | 20 | 52 |
+| Badge transfer | 20 | 18 | 15 |
+| Both net values | 4 | 9 | 3 |
+| Best action | 27 | 27 | 2 |
+| Compatible states | 26 | 27 | 0 |
+| Commit or abstain | 37 | 27 | 0 |
+
+| Measure | Direct | Chained |
+| --- | ---: | ---: |
+| Optimal action / 72 | 25 | 27 |
+| Complete success / 72 | 9 | 9 |
+| Successful purchase and answer / 54 | 7 | 9 |
+| Correct WAIT / 18 | 2 | 0 |
+| All WAIT choices / 72 | 9 | 0 |
+| Abstentions after an optimal purchase | 9 / 23 | 9 / 27 |
+
+In 52 chains the first error was deciding which reference tables
+distinguished the two states. Of the 20 that got this right, 15 first
+went wrong when applying the badges. Only five reached pricing with
+both previous answers correct. All nine complete chained successes
+followed an earlier error. A correct final answer can hide a broken
+intermediate step.
+
+No chain reached the last two steps with a fully correct prefix. Their
+zero first errors therefore say nothing about mastery. With the correct
+input supplied, the last step scored 37/72. Pricing scored 4/72, but it
+required an exact pair drawn from 16 options. The best constant column
+is a descriptive comparison added after collection. It counts the most
+frequent correct response at each step. The prompt formats and sizes of
+the answer sets limit comparisons across steps.
+
+The [collection workflow](https://github.com/DeepNeuron/open-recursion/blob/174b52d5fc3e2211fcaa06ea9c030939edde5ef2/.github/workflows/parallax-043-inference.yml)
+ran once for 815 calls and was retired. The public check recomputes
+the reference answers and verifies the pooled arithmetic and verdict.
+Replaying the individual matches would require the private responses,
+which were discarded.
+
 ## Three ways through one case
 
 * **Direct.** Read the calibration tables, badges and fees. Choose ASK,
