@@ -6,21 +6,31 @@ from pathlib import Path
 CONTROLS = Path(__file__).with_name("retry_history.json")
 
 
+def _identity(step):
+    """Both fields are opaque strings within one trusted task namespace."""
+    pair = (step.get("task_id"), step.get("idempotency_key"))
+    if all(isinstance(value, str) and value.strip() for value in pair):
+        return pair
+    return None
+
+
 def assess(steps, *, history_available=False):
-    """Assess usage for the final step's task. Unkeyed examples assume one task."""
+    """Keep the surviving report and only prior reports for its task and key."""
+    if not steps:
+        return _summarize([], history_available)
+    target = _identity(steps[-1])
+    prior = []
+    if target is not None:
+        prior = [step for step in steps[:-1] if _identity(step) == target]
+    # A filtered history cannot establish either count, even if it starts with apply.
+    intact = target is not None and len(prior) == len(steps) - 1
+    return _summarize(prior + [steps[-1]], history_available, intact=intact)
+
+
+def _summarize(steps, history_available, *, intact=True):
     if type(history_available) is not bool:
         raise ValueError("Declare history availability as a boolean.")
-    # A surviving retry cannot establish what preceded it, even if mislabeled.
-    counted = history_available and bool(steps) and steps[0].get("op") == "apply"
-    if any("idempotency_key" in step for step in steps):
-        # The surviving record is observable even if its key is unusable.
-        key = steps[-1].get("idempotency_key")
-        prior = []
-        if isinstance(key, str) and key.strip():
-            prior = [step for step in steps[:-1] if step.get("idempotency_key") == key]
-        # Dropping even one attempt invalidates the supplied history counts.
-        counted = counted and len(prior) == len(steps) - 1
-        steps = prior + [steps[-1]]
+    counted = intact and history_available and bool(steps) and steps[0].get("op") == "apply"
     totals = {}
     missing = 0
     crashed = False
@@ -51,7 +61,13 @@ def check(path):
     if not cases:
         raise ValueError("No retry cases.")
     for case in cases:
-        audit = assess(case["steps"], history_available=case.get("history_available", True))
+        steps = case["steps"]
+        available = case.get("history_available", True)
+        # Chamudu's unscoped examples supply one complete list per case.
+        if any("task_id" in step or "idempotency_key" in step for step in steps):
+            audit = assess(steps, history_available=available)
+        else:
+            audit = _summarize(steps, available)
         if audit["reported"] != case["result"]["usage"] or audit["history"] != "complete":
             raise ValueError(f"Inspect usage for {case['name']}")
     print(f"{len(cases)} usage totals matched. No task status or protocol conformance checked.")

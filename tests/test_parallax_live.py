@@ -136,9 +136,10 @@ def test_reject_bad_inputs(room):
 def test_retry_usage_unknown_is_distinct_from_empty_measurement():
     from playground.parallax.live.check_retry import assess
 
-    retry = {"op": "retry", "usage": {"search": 1}}
-    known = assess([{"op": "apply", "usage": {}}, retry], history_available=True)
-    missing = assess([{"op": "apply"}, retry], history_available=True)
+    first = {"op": "apply", "task_id": "B", "idempotency_key": "K"}
+    retry = dict(first, op="retry", usage={"search": 1})
+    known = assess([dict(first, usage={}), retry], history_available=True)
+    missing = assess([first, retry], history_available=True)
     assert known["reported"] == missing["reported"] == {"search": 1}
     assert known["unreported"] == 0 and missing["unreported"] == 1
     assert missing["interpretation"] == "lower bound" and missing["attempts"] == 2
@@ -160,6 +161,16 @@ def test_retry_history_grades_travel_with_each_total(capsys):
         "attempts: unknown | missing reports: unknown",
         "usage-history-wrong-task-nonzero | searches: at least 1 | history: unavailable | "
         "attempts: unknown | missing reports: unknown",
+        "usage-history-same-task-nonzero | searches: exactly 8 | history: complete | "
+        "attempts: 2 | missing reports: 0",
+        "usage-history-reused-key-zero | searches: at least 1 | history: unavailable | "
+        "attempts: unknown | missing reports: unknown",
+        "usage-history-reused-key-nonzero | searches: at least 1 | history: unavailable | "
+        "attempts: unknown | missing reports: unknown",
+        "usage-history-reused-key-crash | searches: at least 1 | history: unavailable | "
+        "attempts: unknown | missing reports: unknown",
+        "usage-history-key-only | searches: at least 1 | history: unavailable | "
+        "attempts: unknown | missing reports: unknown",
     ]
 
 
@@ -167,8 +178,9 @@ def test_retry_history_grades_travel_with_each_total(capsys):
 def test_retry_key_swap_excludes_other_tasks_usage(searches):
     from playground.parallax.live.check_retry import assess
 
-    first = {"op": "apply", "idempotency_key": "A", "usage": {"search": searches} if searches else {}}
-    retry = {"op": "retry", "idempotency_key": "A", "usage": {"search": 1}}
+    first = {"op": "apply", "task_id": "B", "idempotency_key": "A",
+             "usage": {"search": searches} if searches else {}}
+    retry = dict(first, op="retry", usage={"search": 1})
     paired = assess([first, retry], history_available=True)
     assert paired["reported"] == {"search": searches + 1}
     assert paired["interpretation"] == "exact"
@@ -177,14 +189,16 @@ def test_retry_key_swap_excludes_other_tasks_usage(searches):
     assert assess([first, swapped], history_available=True) == assess([swapped])
 
 
-def test_retry_checks_every_attempt_and_every_unit():
+@pytest.mark.parametrize("foreign_field", ["task_id", "idempotency_key"])
+def test_retry_checks_every_attempt_and_every_unit(foreign_field):
     from playground.parallax.live.check_retry import assess
 
     steps = [
-        {"op": "apply", "idempotency_key": "B", "usage": {"search": 2}},
-        {"op": "retry", "idempotency_key": "A", "usage": {"tokens": 300, "search": 7}},
-        {"op": "retry", "idempotency_key": "B", "usage": {"search": 1}},
+        {"op": "apply", "task_id": "B", "idempotency_key": "K", "usage": {"search": 2}},
+        {"op": "retry", "task_id": "B", "idempotency_key": "K", "usage": {"tokens": 300, "search": 7}},
+        {"op": "retry", "task_id": "B", "idempotency_key": "K", "usage": {"search": 1}},
     ]
+    steps[1][foreign_field] = "A"
     for available in (True, False):
         row = assess(steps, history_available=available)
         assert row["reported"] == {"search": 3}
@@ -192,22 +206,58 @@ def test_retry_checks_every_attempt_and_every_unit():
         assert row["interpretation"] == "lower bound"
 
 
-def test_retry_mixed_or_invalid_keys_cannot_establish_history():
+@pytest.mark.parametrize("field", ["task_id", "idempotency_key"])
+def test_retry_missing_or_invalid_identity_cannot_establish_history(field):
     from playground.parallax.live.check_retry import assess
 
-    first = {"op": "apply", "usage": {"search": 7}}
-    retry = {"op": "retry", "usage": {"search": 1}}
-    for left, right in [({}, {"idempotency_key": "B"}), ({"idempotency_key": "A"}, {}),
-                        ({"idempotency_key": ""}, {"idempotency_key": ""}),
-                        ({"idempotency_key": True}, {"idempotency_key": 1})]:
-        assert assess([first | left, retry | right], history_available=True) == assess([retry])
+    first = {"op": "apply", "task_id": "B", "idempotency_key": "K", "usage": {"search": 7}}
+    retry = dict(first, op="retry", usage={"search": 1})
+    for invalid in (None, "", "  ", True, 1, ["B"]):
+        bad_first, bad_retry = first.copy(), retry.copy()
+        if invalid is None:
+            del bad_first[field], bad_retry[field]
+        else:
+            bad_first[field] = bad_retry[field] = invalid
+        for pair in ([first, bad_retry], [bad_first, retry], [bad_first, bad_retry]):
+            assert assess(pair, history_available=True) == assess([retry])
+
+
+def test_retry_key_reuse_only_changes_the_prior_task():
+    from playground.parallax.live.check_retry import CONTROLS, assess
+
+    data = json.loads(CONTROLS.read_text(encoding="utf-8"))
+    cases = {case["name"]: case["steps"] for case in data["cases"]}
+    for name, control in [("zero", "usage-history-complete-exact"),
+                          ("nonzero", "usage-history-same-task-nonzero"),
+                          ("crash", "usage-crashed-attempt-counted")]:
+        first, retry = cases[control]
+        collision = cases["usage-history-reused-key-" + name]
+        assert collision == [dict(first, task_id="A"), retry]
+        assert first["task_id"] == retry["task_id"] != "A"
+        assert assess(collision, history_available=True) == assess([retry])
+
+
+def test_retry_unscoped_examples_are_only_summed_in_upstream_comparison(tmp_path):
+    from playground.parallax.live.check_retry import assess, check
+
+    steps = [{"op": "apply", "usage": {"search": 7}}, {"op": "retry", "usage": {"search": 1}}]
+    assert assess(steps, history_available=True) == assess(steps[-1:])
+    path = tmp_path / "vectors.json"
+    case = {"name": "pair", "steps": steps, "result": {"usage": {"search": 8}}}
+    path.write_text(json.dumps({"cases": [case]}))
+    check(path)
+    for step in steps:
+        step["idempotency_key"] = "K"
+    path.write_text(json.dumps({"cases": [case]}))
+    with pytest.raises(ValueError, match="Inspect usage"):
+        check(path)
 
 
 def test_retry_totals_require_explicit_history_and_an_initial_attempt():
     from playground.parallax.live.check_retry import assess
 
-    retry = {"op": "retry", "usage": {"search": 1}}
-    partial = [{"op": "apply", "usage": {}}, retry]
+    retry = {"op": "retry", "task_id": "B", "idempotency_key": "K", "usage": {"search": 1}}
+    partial = [dict(retry, op="apply", usage={}), retry]
     for row in (assess([retry]), assess([retry], history_available=True),
                 assess(partial), assess(partial, history_available=False)):
         assert row["reported"] == {"search": 1} and row["history"] == "unavailable"
