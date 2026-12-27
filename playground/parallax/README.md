@@ -1,5 +1,9 @@
 # Project PARALLAX · Open NHI
 
+[PARALLAX-023 · Experimental completeness](../../calibration/hermes_desk/p023/README.md)
+lets you choose four readings and watch incorrect theories drop out.
+Try the same experiment on a rack where even seven readings fall short.
+
 [PARALLAX-022 · Structure lab](../../calibration/hermes_desk/p022/README.md)
 lets you repair a broken map while preserving eight correct predictions.
 Change the detector to see where even a verified model can fail.
