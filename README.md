@@ -142,6 +142,10 @@ metadata. The replay also shows what happened when a choice was forced.
 observation is worth. Replay a scoped request, a specialist response and
 a simulated payment. Compare newly supported decisions per dollar and minute.
 
+[PARALLAX-017](calibration/hermes_desk/p017/README.md) gives every agent a
+turn to ask for a second opinion. Two policies corrected 24 decisions each
+at different costs. Reverse only the peer’s options to see the gap change.
+
 ## Check whether a reviewed file changed
 
 A benchmark header can stay the same while the result changes underneath it.
