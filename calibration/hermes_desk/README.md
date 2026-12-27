@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Mathematical structure discovery · PARALLAX-022](p022/README.md)
+separates a correct forecast from a valid map. Check the Lean certificate
+and replay 360 calls with and without constraint feedback.
+
 [Active experiment design · PARALLAX-021](p021/README.md) gives the
 same roles a symbolic search assistant. Try editing the decisions made
 after each possible laboratory reading.

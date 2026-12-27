@@ -135,6 +135,11 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-022](calibration/hermes_desk/p022/README.md) asks six agents
+to find maps that preserve operations and paths. Two drafts got every
+reading right and still failed a commuting square. Inspect the Lean proof
+or edit the map in the offline lab.
+
 [Choose two experiments](calibration/hermes_desk/p021/README.md) in
 PARALLAX-021. Try to distinguish six equally plausible laws, then swap
 the follow-up measurements and see which distinctions disappear.
