@@ -71,7 +71,7 @@ theorem pivot (s : Finset I) (k : I) (u b : I → ℝ) (hk : k ∈ s)
 all its coefficients and perhaps additional nonnegative terms. -/
 theorem privateRow (s t : Finset I) (a : I → ℝ) (sub : s ⊆ t) :
     ∑ i ∈ s, (a i)^2 ≤ ∑ i ∈ t, (a i)^2 :=
-  sum_le_sum_of_subset_of_nonneg sub (fun i _ _ => sq_nonneg _)
+  sum_le_sum_of_subset_of_nonneg sub (fun _ _ _ => sq_nonneg _)
 
 /-- Error budget in units of variance, with a certified influence bound
 on the final projection and contraction through the private bit. -/
@@ -111,6 +111,24 @@ theorem signal (v c : ℝ) (vbound : 1/68 - 1/68^2 ≤ v)
     1/70 ≤ v ∧ 0 < c := by
   constructor <;> linarith
 
+
+/-- Numeric constants for the disjoint-product obstruction. V is the
+variance and T is total influence on independent edge variables. -/
+theorem vanishing (k V T W : ℝ) (hk : 1 ≤ k) (hv : 1/70 ≤ V) (ht : T ≤ 1/17)
+    (charge : k*W ≤ 18/17*V + 3/8*T) : W ≤ 3*V/k := by
+  apply (le_div_iff₀ (by linarith : 0 < k)).mpr
+  linarith
+
+theorem rates (k : ℝ) (hk : 1 ≤ k) :
+    2*k/(17*k^2-1) ≤ 1/(8*k) ∧
+    2*(k+1)/(17*k^2-2*k+1) ≤ 1/(4*k) := by
+  have h := mul_le_mul_of_nonneg_left hk (by linarith : 0 ≤ k)
+  constructor
+  · apply (div_le_div_iff₀ (by linarith : 0 < 17*k^2-1) (by linarith : 0 < 8*k)).mpr
+    linarith
+  · apply (div_le_div_iff₀ (by linarith : 0 < 17*k^2-2*k+1) (by linarith : 0 < 4*k)).mpr
+    linarith
+
 end Orbit
 #print axioms Orbit.parallel
 #print axioms Orbit.fold
@@ -124,3 +142,6 @@ end Orbit
 #print axioms Orbit.sparse
 #print axioms Orbit.leak
 #print axioms Orbit.signal
+
+#print axioms Orbit.vanishing
+#print axioms Orbit.rates
