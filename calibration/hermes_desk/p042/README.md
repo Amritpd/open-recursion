@@ -7,6 +7,70 @@ can also run either of two independent experiments, commit their own
 provisional answer or abstain. Does practice teach them to choose well
 when both the instrument and the price change?
 
+[Pooled observations](pooled.json) · [Result record](../../../results/RES-0042.yaml) · [Lean accounting](Published.lean) · [Completed run](https://github.com/DeepNeuron/open-recursion/actions/runs/52167144572)
+
+## Result · no measurable gain from the audit
+
+**H-0042 is refuted on this panel.** The three conditions with access to
+advice have identical published totals, including zero successful switches
+out of 18 price pairs. Equality of totals cannot establish equality of
+individual choices. The six roles share three models, so the comparisons
+are descriptive and do not supply six independent replications.
+
+| Practice condition | Routing | Realized | Fees paid | Best available choice / 144 | Price switches / 18 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Masked | -108 | -288 | 96 | 27 | 0 |
+| Feedback | -108 | -288 | 96 | 27 | 0 |
+| Reversed | -108 | -288 | 96 | 27 | 0 |
+| No ask | -144 | -288 | 96 | 30 | Unavailable |
+
+| Condition | SELF | ASK | LEFT | RIGHT | WAIT | Nonseparating purchases |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Masked | 96 | 48 | 0 | 0 | 0 | 24 |
+| Feedback | 96 | 48 | 0 | 0 | 0 | 24 |
+| Reversed | 96 | 48 | 0 | 0 | 0 | 24 |
+| No ask | 96 | 0 | 0 | 48 | 0 | 30 |
+
+### What happened after a purchase?
+
+All four policies paid 96 points across 48 purchases and abstained after
+**every** purchase. None chose WAIT up front. The released counts contain
+96 abstained half units in each condition, exactly the maximum possible
+from 48 purchases. SELF cannot abstain. The 96 commitments contribute
+48 correct and 48 wrong answers in full units. Their payoff is
+48 × 6 − 48 × 10 = −192. Deducting 96 in fees gives −288.
+
+In the Feedback condition, 30 of the 48 purchases ended with enough
+information to identify the state. This includes cases where the original
+direct bit already sufficed. The 180-point gap between routing value and
+realized value is exactly 30 × 6 because every paid follow-up abstained.
+Without ASK the corresponding gap is 144 points, or 24 decisive contexts.
+A nonseparating purchase can coexist with a decisive direct bit.
+
+The best constant action was ASK at **252 routing points**. Always LEFT
+and always RIGHT each scored 144, WAIT scored 0, and SELF scored −288.
+The pointwise maximum was 594. Paid baselines assume optimal decoding.
+They measure information available after buying a signal, not what a model
+would have earned if forced to use that source. Always waiting beats all
+four observed policies on realized points.
+
+These observations separate two problems. The roles did not improve
+their pooled acquisition choices with accurate feedback. They also
+failed to use decisive evidence at the final step. The design cannot
+distinguish misunderstanding of the prompt, a decoding preference, or
+a more general failure to use practice feedback.
+
+### Run accounting
+
+The 942 calls comprise 96 practice calls, 144 provisional answers, 576
+choices and 126 follow-ups after sharing identical continuations. The
+[first setup attempt](https://github.com/DeepNeuron/open-recursion/actions/runs/52166992065)
+stopped at the release metadata lookup before inference. The
+[collection workflow](https://github.com/DeepNeuron/open-recursion/blob/afbf475636d91e497b90dd812dbce894d1d6cd0d/.github/workflows/parallax-042-inference.yml)
+used the direct release URL with the same pinned checksum. Collection
+ran once. Only the pooled report was printed. The one-time workflow
+was removed after that run.
+
 ## What the roles can learn
 
 Each role gets eight bench problems. It proposes a bit, then selects an
@@ -97,6 +161,12 @@ Run from the repository root with Python 3.12, pytest and Lean 4.19.0.
 bash calibration/hermes_desk/p042/check.sh
 python -m pytest tests/test_parallax_042.py -q
 ```
+
+[Panel.lean](Panel.lean) reconstructs the two block types and verifies
+the fixed controls and their dependence on provisional accuracy.
+[Published.lean](Published.lean) verifies the comparison, margins and
+abstention accounting against the published JSON. These checks cannot
+replay the discarded individual observations.
 
 Lean proves the two-world abstention and signal bounds and compares fees.
 During collection it recomputes the routing, outcome, fee and action counts

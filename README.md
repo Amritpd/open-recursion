@@ -147,9 +147,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
-[PARALLAX-042](calibration/hermes_desk/p042/README.md) tests whether practice
-helps the six roles decide when to rely on their own answer, consult
-an adviser, run an independent experiment or abstain.
+[PARALLAX-042](calibration/hermes_desk/p042/README.md) tests when to
+ask for help, run a probe or abstain. Accurate and reversed practice
+audits tied. The roles abstained after every purchase, including 30 cases
+with decisive evidence in the accurate condition.
 
 [PARALLAX-041](calibration/hermes_desk/p041/README.md) lets the roles
 request a second opinion. They asked in all 144 cases. Accurate advice

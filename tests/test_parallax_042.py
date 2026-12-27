@@ -143,3 +143,39 @@ def test_private_lean_rescore():
     result=score.release(*simulate())
     assert not any(x in json.dumps(result) for x in (*p.SEATS,"seat","tokens","latency"))
     assert result["policies"]["noask"]["ask"]==0
+
+
+def test_pooled_results():
+    from calibration.hermes_desk.p042.published import validate
+    result=json.loads((score.HERE/"pooled.json").read_text())
+    totals,rows=validate(result)
+    assert len(rows)==4 and totals[0]==144
+    assert all(row[0]>=row[1] for row in rows)
+    assert not any(s in json.dumps(result) for s in (*p.SEATS,"seat","tokens","latency"))
+
+
+@pytest.mark.parametrize("fault",["subject","time","extra","calls","score","routes","fee","mass","fixed"])
+def test_corrupt_publication_rejected(fault):
+    from calibration.hermes_desk.p042.published import validate
+    result=json.loads((score.HERE/"pooled.json").read_text())
+    cell=result["policies"]["feedback"]
+    if fault=="subject":
+        result["person"]="x"
+    elif fault=="time":
+        cell["ms"]=120
+    elif fault=="extra":
+        result["policies"]["group"]=cell
+    elif fault=="calls":
+        result["calls"]=0
+    elif fault=="score":
+        cell["realized"]+=1
+    elif fault=="routes":
+        cell["ask"]+=1
+    elif fault=="fee":
+        cell["fees"]+=1
+    elif fault=="mass":
+        cell["wrong_half"]+=1
+    elif fault=="fixed":
+        result["fixed"]["SELF"]+=16
+    with pytest.raises(ValueError):
+        validate(result)
