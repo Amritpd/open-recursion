@@ -7,11 +7,20 @@ CONTROLS = Path(__file__).with_name("retry_history.json")
 
 
 def assess(steps, *, history_available=False):
-    """Only a declared full attempt list can support an exact missing-report count."""
+    """Assess usage for the final step's task. Unkeyed examples assume one task."""
     if type(history_available) is not bool:
         raise ValueError("Declare history availability as a boolean.")
     # A surviving retry cannot establish what preceded it, even if mislabeled.
     counted = history_available and bool(steps) and steps[0].get("op") == "apply"
+    if any("idempotency_key" in step for step in steps):
+        # The surviving record is observable even if its key is unusable.
+        key = steps[-1].get("idempotency_key")
+        prior = []
+        if isinstance(key, str) and key.strip():
+            prior = [step for step in steps[:-1] if step.get("idempotency_key") == key]
+        # Dropping even one attempt invalidates the supplied history counts.
+        counted = counted and len(prior) == len(steps) - 1
+        steps = prior + [steps[-1]]
     totals = {}
     missing = 0
     crashed = False
