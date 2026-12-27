@@ -322,3 +322,7 @@ prefix bound rules out insufficient data order. A positive answer at
 that scale would still be compatible with Song–Yue. To contradict the
 conjecture with such a loop one would need $d=o(st)$, since the read
 bound already forces $M=\Omega(1/(qt^2))$.
+
+[Follow-up](RANKS.md) rules out this simultaneous target under
+within-rank permutation symmetry and proves the Song–Yue scaling
+for all joint functions of the cutoff totals.

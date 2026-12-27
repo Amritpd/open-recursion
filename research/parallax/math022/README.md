@@ -22,6 +22,29 @@ while its exact degree falls by an exponential factor in depth.
 · [Result](../../../results/RES-3422.yaml) · [Panel](panel.json)
 · [Lean](Phase.lean)
 
+## A stronger obstruction for joint readouts
+
+[The follow-up proof](RANKS.md) allows **every voting cutoff at
+once**. Rank the leaves by the depth of their last lost vote, keeping
+the winners separate. For any bounded function of the sums of data
+signs within those groups, including discontinuous interactions,
+$$
+M\ge V^2/(90112^2 d^2).
+$$
+This is the Song–Yue scaling for that class, even if the loop score
+is zero. The general conjecture remains open. If the readout also
+uses the switch values, the proof controls the average variance
+remaining after fixing those switches.
+
+[Follow-up registration](../../../prereg/PRE-3522.yaml) · [Result](../../../results/RES-3522.yaml)
+· [Panel](ranks.json) · [Transfer](Ranks.lean) · [Summation](RankSum.lean)
+
+The [rank audit](ranks.py) checks 8,192 small tables and supplies
+two failures of the sampling identity outside the class.
+[Additional checks](../../../tests/test_parallax_math022_ranks.py)
+follow the same physical leaf across a switch, test transpositions
+in role coordinates and exercise the boundary of the dyadic estimate.
+
 ## What changes
 
 In $q=s^2$ trees of height $t+1$ the closed word ABAB restores every
@@ -64,7 +87,8 @@ From the repository root with assertions enabled and Python 3.12,
 
 ~~~sh
 python3 research/parallax/math022/audit.py | diff -u research/parallax/math022/panel.json -
-python3 -m pytest tests/test_parallax_math022.py -q
+python3 research/parallax/math022/ranks.py | diff -u research/parallax/math022/ranks.json -
+python3 -m pytest tests/test_parallax_math022*.py -q
 bash research/parallax/math022/check-lean.sh /path/to/clean/mathlib4
 ~~~
 
@@ -77,10 +101,12 @@ weights from leaves, check edges directly and detect degree collapse
 when the number of blocks is too small. These are same-author checks.
 
 The [workflow](../../../.github/workflows/parallax-math022-lean.yml)
-checks 17 Lean declarations with warnings fatal. They cover the
+checks 30 Lean declarations with warnings fatal. They cover the
 two-winner gate action, a signed-moment recurrence proving survival
 of the leading term across distinct blocks, phase algebra, perturbation
-estimates, and finite inequalities for the grid and spectral tail.
+estimates, finite inequalities for the grid and spectral tail,
+rank transfer from derivative energy bounds, the dyadic envelope,
+and the conditional variance summation from the rank inequalities.
 The identification with the Walsh expansion, the tree distribution,
 the grid interpolation and Bernstein argument, probabilistic bounds,
 and limits are written mathematics. The full theorems have not been
