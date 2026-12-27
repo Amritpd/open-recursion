@@ -135,6 +135,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-023](calibration/hermes_desk/p023/README.md) asks which four
+experiments can expose every wrong map that passed eight old tests.
+Replay six agents' designs, swap a sensor and inspect the Lean proof.
+
 [PARALLAX-022](calibration/hermes_desk/p022/README.md) asks six agents
 to find maps that preserve operations and paths. Two drafts got every
 reading right and still failed a commuting square. Inspect the Lean proof
