@@ -1,9 +1,13 @@
-name: math012-preflight
+name: parallax-math012-lean
+
 on:
   push:
-    branches: ['parallax/math-012-interaction-rigidity']
+    branches:
+      - parallax/math-012-interaction-rigidity
+
 permissions:
   contents: read
+
 jobs:
   preflight:
     runs-on: ubuntu-latest
@@ -19,3 +23,25 @@ jobs:
       - run: pip install -r tools/requirements.txt
       - run: python tools/validate.py --base origin/main
       - run: python -m pytest tests -q
+  math012:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install pinned Lean and Mathlib imports
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  lean.tar.zst" | sha256sum --check
+          tar --zstd -xf lean.tar.zst
+          export PATH="$RUNNER_TEMP/lean-4.19.0-linux/bin:$PATH"
+          echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+          git clone --depth 1 --branch v4.19.0 https://github.com/leanprover-community/mathlib4.git mathlib
+          cd mathlib
+          test "$(git rev-parse HEAD)" = c44e0c8ee63ca166450922a373c7409c5d26b00b
+          lake exe cache get Mathlib.Data.Real.Basic Mathlib.Algebra.Order.BigOperators.Ring.Finset Mathlib.Tactic.Linarith Mathlib.Tactic.Ring Mathlib.Tactic.NormNum
+      - name: Compile the controller and clipping inequalities
+        run: bash research/parallax/math012/check-lean.sh "$RUNNER_TEMP/mathlib"
