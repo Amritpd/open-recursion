@@ -140,6 +140,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-030](calibration/hermes_desk/p030/README.md) asks when
+symmetry makes a stable decision impossible. Build one of 54 strategies,
+then change prices to see a solvable tie become an impossible one.
+
 [PARALLAX-029](calibration/hermes_desk/p029/README.md) asks who pays
 when two strategies tie. Relabel an instrument to exchange two bills
 while preserving the entire cost histogram and both efficiency minima.

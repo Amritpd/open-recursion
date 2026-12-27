@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Canonical strategy discovery · PARALLAX-030](p030/README.md)
+tests whether six roles can choose an efficient bill under ambiguous
+labels and recognize when every optimal choice breaks symmetry.
+
 [Strategy equivalence and fairness · PARALLAX-029](p029/README.md)
 tests whether efficient proposals preserve every physical bill. Compare
 the six agents’ choices with the practice selector and inspect the swaps.
