@@ -7,6 +7,12 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-014 · Arithmetic and evidence judgment
+
+[Inspect the six-agent experiment](../../calibration/hermes_desk/p014/README.md).
+Switch between original and unreliable feeds, hide shared sources and
+compare numerical voting, receipt metadata and model judgments.
+
 ## PARALLAX-013 · Epistemic independence and correlated intelligence
 
 [Replay the Hermes demo](live/README.md#replay-the-hermes-demo) to see
