@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Causal epistemic repair · PARALLAX-044](p044/README.md)
+tests which corrected inputs restore downstream performance and when
+surprising observations warrant changing causal models.
+
 [Metacognitive failure localization · PARALLAX-043](p043/README.md)
 found **9 of 72** complete successes both directly and with six explicit
 steps. In **52 of 72** chains the first error was reading which tables
