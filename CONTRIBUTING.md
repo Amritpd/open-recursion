@@ -8,6 +8,8 @@ Submit changes through pull requests. Seek independent human review for conseque
 
 The project is in its foundational phase. This guide does not authorize consequential experiments, autonomous self-modification, or training infrastructure. Follow applicable governance and safety boundaries; raise ambiguities before acting.
 
+For an example and an optional PR note, see [Reviewing a change made with AI](docs/human-ai-review.md). It covers personal review, automated checks, unresolved questions and authority to act.
+
 ## Use the recorded directory names
 
 Match the [record directories](GOVERNANCE.md#records) exactly. For example,
