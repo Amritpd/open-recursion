@@ -7,6 +7,11 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Experimental strategy learning · PARALLAX-027](p027/README.md)
+tests shared practice against private revision and scrambled peer scores.
+Apply the learned rules to synthetic healthcare, trading and construction
+workflows with new wiring, labels and prices.
+
 [Active representation disambiguation · PARALLAX-026](p026/README.md)
 asks the six roles to buy experiments that separate competing decoders.
 Replay both branches of each choice and check the minimum price in Lean.
