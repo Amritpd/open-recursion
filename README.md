@@ -66,6 +66,10 @@ runs. The plan also counted 20 timeouts as failures. With a baseline of
 Open the [benchmark playground](playground/README.md) to change the scoring
 rule, inspect each trial and test a claim locally in your browser.
 
+The [distribution pilot](deploy/claim-audit/README.md) packages the playground
+for a static Hugging Face Space. A separate Cloud Run service lets teams
+check the same timeout example from BigQuery using the Python checker.
+
 Two reviewers agree. Did anyone repeat the test? Try the two-round
 [evidence challenge](playground/README.md#evidence-challenge) to find out.
 
