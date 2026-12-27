@@ -20,10 +20,8 @@ def ancestry : Event := {
   revision := 0, observedAt := 6, start := 1, stop := none,
   status := .verified, strength := 0, evidence := 103
 }
-def retract : Event := { a with revision := 1, observedAt := 20, start := 3,
-  status := .withdrawn, strength := 0, evidence := 104 }
-def revised : Event := { a with revision := 1, observedAt := 20, start := 3,
-  strength := 6, stop := some 10, evidence := 105 }
+def retract : Event := { a with revision := 1, observedAt := 20, start := 3, status := .withdrawn, strength := 0, evidence := 104 }
+def revised : Event := { a with revision := 1, observedAt := 20, start := 3, strength := 6, stop := some 10, evidence := 105 }
 
 -- Historical knowledge, late correction, boundaries and future-effective updates.
 example : view [a] 1 1 4 = some .unrecorded := by decide
@@ -78,8 +76,7 @@ example : pathBound [a, b] 3 6 7 2 10 30 [a, b] = none := by decide
 example : pathBound [a, b] 3 6 7 1 10 20 [a, b] = none := by decide
 example : pathBound [a, b] 3 6 7 1 10 30 [b, a] = none := by decide
 example : pathBound [a, b] 3 6 7 1 10 30 [{ a with strength := 100 }, b] = none := by decide
-def c : Event := { b with edge := 4, key := { b.key with source := 30, target := 10 },
-  observedAt := 7, evidence := 106 }
+def c : Event := { b with edge := 4, key := { b.key with source := 30, target := 10 }, observedAt := 7, evidence := 106 }
 example : pathBound [a, b, c] 3 7 7 1 10 10 [a, b, c] = none := by decide
 example : pathBound [a, b, revised] 4 20 7 1 10 30 [a, b] = none := by decide
 example : pathBound [a, b, revised] 4 20 7 1 10 30 [revised, b] = some 2 := by decide
