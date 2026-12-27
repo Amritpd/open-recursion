@@ -127,7 +127,7 @@ theorem rates (k : ℝ) (hk : 1 ≤ k) :
   · apply (div_le_div_iff₀ (by linarith : 0 < 17*k^2-1) (by linarith : 0 < 8*k)).mpr
     linarith
   · apply (div_le_div_iff₀ (by linarith : 0 < 17*k^2-2*k+1) (by linarith : 0 < 4*k)).mpr
-    linarith
+    linarith [sq_nonneg (k-1)]
 
 end Orbit
 #print axioms Orbit.parallel

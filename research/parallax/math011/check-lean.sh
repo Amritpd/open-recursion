@@ -13,7 +13,7 @@ leanbin=$(lake env which lean)
 cp "$here/"*.lean "$work/"
 cd "$work"
 export LEAN_PATH="$work:$deps"
-for module in Transport Loops; do
+for module in Loops Transport; do
   "$leanbin" -j1 -DElab.async=false -DwarningAsError=true -o "$module.olean" "$module.lean"
 done | tee log
 for theorem in Orbit.parallel Orbit.fold Orbit.pathPoint Orbit.path Orbit.negative Orbit.discard Orbit.pivot Orbit.privateRow Orbit.transfer Orbit.sparse Orbit.leak Orbit.signal Orbit.vanishing Orbit.rates; do
