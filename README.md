@@ -140,6 +140,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-036](calibration/hermes_desk/p036/README.md) revisits 36 failed
+audit rules. Follow a repair through three counterexamples and test how
+many examples force every remaining rule to work.
+
 [PARALLAX-034](calibration/hermes_desk/p034/README.md) asks whether
 one new yes-or-no measurement can expose shared control. Try the rule
 that passed practice and inspect the two worlds it confused.

@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Counterexample-guided evidence repair · PARALLAX-036](p036/README.md)
+compares showing a mistake with preventing it from recurring, then checks
+how often uniform sampling would solve the same task.
+
 [Constitutional evidence discovery · PARALLAX-034](p034/README.md)
 tests whether six roles can synthesize a conditional disclosure that
 distinguishes every ambiguous control pattern.
