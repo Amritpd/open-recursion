@@ -1,5 +1,9 @@
 # Project PARALLAX · Open NHI
 
+[PARALLAX-024 · Experimental ontology expansion](../../calibration/hermes_desk/p024/README.md)
+lets you build a new observable, compare eight pairs of predictions
+and replay how six agents contributed to a shared library of rules.
+
 [PARALLAX-023 · Experimental completeness](../../calibration/hermes_desk/p023/README.md)
 lets you choose four readings and watch incorrect theories drop out.
 Try the same experiment on a rack where even seven readings fall short.

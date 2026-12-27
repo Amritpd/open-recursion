@@ -140,6 +140,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-024](calibration/hermes_desk/p024/README.md) asks six agents
+to invent a one-bit sensor for theories that agree on every old reading.
+Wire your own sensor and see where a shared rule works and the agents fail.
+
 [PARALLAX-023](calibration/hermes_desk/p023/README.md) asks which four
 experiments can expose every wrong map that passed eight old tests.
 Replay six agents' designs, swap a sensor and inspect the Lean proof.
