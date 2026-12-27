@@ -147,6 +147,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-043](calibration/hermes_desk/p043/README.md) checks six
+component skills separately and then connects the same role's answers.
+Can a role solve each step yet fail the complete task?
+
 [PARALLAX-042](calibration/hermes_desk/p042/README.md) tests when to
 ask for help, run a probe or abstain. Accurate and reversed practice
 audits tied. The roles abstained after every purchase, including 30 cases
