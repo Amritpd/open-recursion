@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Invariant strategy discovery · PARALLAX-028](p028/README.md) tests
+whether the same physical decision tree survives every relabeling and
+adapts to a price or wiring change. Replay the cost of a hidden tie.
+
 [Experimental strategy learning · PARALLAX-027](p027/README.md)
 tests shared practice against private revision and scrambled peer scores.
 Apply the learned rules to synthetic healthcare, trading and construction
