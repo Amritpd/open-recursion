@@ -1,5 +1,9 @@
 # Project PARALLAX · Open NHI
 
+[PARALLAX-022 · Structure lab](../../calibration/hermes_desk/p022/README.md)
+lets you repair a broken map while preserving eight correct predictions.
+Change the detector to see where even a verified model can fail.
+
 [PARALLAX-021 · Two experiments](../../calibration/hermes_desk/p021/README.md)
 is a standalone synthetic lab. Choose a preparation and plan how to
 distinguish the remaining laws after each possible measurement.
