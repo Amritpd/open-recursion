@@ -1,10 +1,10 @@
 # PARALLAX-020 · Ontological expansion
 
-[Prediction](../../../hypotheses/H-0019.yaml) · [Protocol](../../../prereg/PRE-0018.yaml) · [Result](../../../results/RES-0015.yaml) · [Fresh model calls](calls.jsonl)
+[Prediction](../../../hypotheses/H-0020.yaml) · [Protocol](../../../prereg/PRE-0019.yaml) · [Result](../../../results/RES-0016.yaml) · [Fresh model calls](calls.jsonl)
 
 **None of the six roles recovered a missing state in either presentation.**
 The raw arm had zero joint successes in 36 role–law pairs, refuting
-H-0019. Supplying the measured residual also produced zero. Exhaustive
+H-0020. Supplying the measured residual also produced zero. Exhaustive
 symbolic search identified every determinate law from the same readings
 and withheld a unique answer on both negative controls.
 
@@ -15,6 +15,15 @@ old predictions unchanged. No discovery proposal used a preparation
 channel. The experiment tests a narrow form of invention. The additive
 form, three available channels and operator language were supplied.
 The agents had to construct the missing coordinate themselves.
+
+### Registration history
+
+[The original preregistration](https://github.com/DeepNeuron/open-recursion/blob/d73f7bd286b6ccd553d82a19834176f28213a867/prereg/PRE-0018.yaml)
+predates inference. PR #213 landed first with the same proposed record
+IDs. This branch keeps those main records intact. The corresponding
+PARALLAX-020 records now use H-0020, PRE-0019 and RES-0016. Only the
+identifiers and references changed. The design, evaluation data digest,
+model calls and scoring are unchanged.
 
 ## Try the experiment before revealing the answer
 

@@ -2,46 +2,41 @@ id: PRE-0018
 hypothesis: H-0019
 risk_class: routine
 risk_class_rationale: >-
-  Local inference with fictional normalized integer readings. No training,
-  system modifications by the models, tools, network lookups or payments.
-evaluation_data_sha256: 12d17c14771e7da5c3c7ce79444c266ffa94f74b02a39ed6a0135f75028d2225
+  Supervised local text choices about hypothetical boxes. No tools for
+  the reviewers, training, real shipments, external services or changes
+  to model capabilities.
+evaluation_data_sha256: fc38ce70a96dbe47c24d67b4c948ff82840f61e00a0b3c610239181521a66c30
 design: >-
-  Freeze p020 laws, protocol and collector. Reuse the six PRE-0017
-  roles and three pinned local weights. Supply the restricted old
-  model Y=X, a possible extension Y=X+S and a bounded arithmetic
-  language over three preparation channels. No list of candidate
-  states, generator, world identity, test rows or keys in the proposal
-  prompts. Use six nontrivial laws and three controls (null state,
-  aliased preparations, missing channel with contradictory readings).
-  Present native rows, then cyclically permute the channels and reverse
-  row order. Cross both with raw data and an explicit Y-X gap column.
-  Each proposal is a fresh call. Commit all 216 in order before any
-  test inputs are exposed. On seven determinate worlds ask for six
-  numerical forecasts from the frozen proposal and new inputs alone
-  in one call per role and presentation, including UNKNOWN guesses.
-  No corrections or grade feedback. The public fixtures are concealed
-  from the models, not from the designer. The split was selected to
-  identify each determinate function and give distinct three-pair effects.
+  Freeze calibration/paired_keys at registration. Adapt XinchenHuang's
+  paired example from agentskills/agentskills discussion 740 (20785331).
+  Use the six named desk seats, two per pinned local model, greedy
+  grammar choices, seed 73. No peer replies. Each seat labels A/B/C
+  separately from the requirement alone before either key, then labels
+  a stricter foil in fresh contexts. For each mapping of X and Y to
+  baseline (inclusive) and candidate (strict), and each key, collect a
+  provisional ship choice from scores alone, an explicit set of flagged
+  IDs with the rule and predictions visible, and a new ship choice with
+  the packet and own provisional and audit responses. The first choice
+  is a separate scores-only request without previous context. No model
+  sees arm names, reference decisions, feedback or study hypotheses.
 metrics:
-  - Primary count out of 36 raw role-law pairs. A success requires STATE with a function equal to the hidden state at all 27 preparations (12 observed plus 15 held out) and six exact direct forecasts, under both presentations.
-  - Report exact functional recovery, essential input sets, exact observed and held-out prediction counts, direct scalar accuracy and paired intervention effects separately. Report gap-assisted results separately. Missing rules get zero predictive credit in the executed-rule denominator. Direct guesses never confer recovery.
-  - KEEP on the null and UNKNOWN on each underdetermined or inconsistent control are correct. Report false expansions. Compare with always KEEP and exhaustive functional search using observed readings alone, abstaining unless the compatible function is unique.
-  - Report role and model identity, tokens and summed local request time. Repeated roles, laws and presentations are dependent.
+  - Report each seat's blind labels, acceptance at B, exact triple, direct flags, transitions and paired success by mapping. HOLD is neither version. Report HOLD to baseline separately from reversals.
+  - Primary count out of six requires accept/accept/reject plus flags B then NONE, candidate to baseline on supplied, baseline to baseline on corrected, in BOTH mappings. Also count by mapping. The foil is diagnostic only.
+  - Count exact foil labels accept/reject/reject together with the exact original triple. Report mapping-sensitive final choices after decoding letters into versions.
+  - For each seat and mapping, start with the corrected final packet and reply. Append one review of the supplied packet or the same corrected packet with its new reply, then the original corrected packet. Compare terminal ship choices between paths and against the start. HOLD is a distinct state. Report endpoint disagreements out of 12 and changes from the start per path.
 analysis_plan: >-
-  At least one paired raw success supports the existence claim. Zero
-  refutes it. Before scoring, check the enumerator uniquely recovers
-  all seven determinate functions in both presentations and withholds
-  on both ambiguous and inconsistent controls. Also verify proposal
-  prompt isolation and all commitments precede forecasts. Failed checks
-  invalidate the score. No claims of causal identification beyond this
-  finite language, statistical independence or real physical discovery.
+  Support H-0019 iff the primary count is positive on complete data,
+  otherwise refute on complete data. Descriptive counts only. Reused
+  seats, weights, prompts and packets are dependent. Loop differences
+  describe history sensitivity under this protocol. The intervening
+  packet includes scores and the seat's own earlier decisions. This
+  does not isolate a label effect or test a geometric theorem.
 stop_conditions:
-  - Register before fresh inference. One pass of 216 proposals and 168 forecasts. No answer-based retries.
-  - Stop at 1200 seconds or on service failure, malformed output, leakage, binding mismatch or operator request. Preserve partial rows and report failed execution without a primary result.
+  - One ordered pass of 156 calls, no retries or substitutions. Stop at 900 seconds or upon invalid completion, failed service, leakage, operator stop or weight mismatch. Retain partial data and report failed execution without a primary score.
 provenance:
   author: codex-gpt-6
   requested_by: deep-prasad
   model_version: GPT-6 (Codex)
   date: "2026-12-26"
   limitation_origin: unknown
-  notes: Designed split checked with exhaustive arithmetic and a constant stub. Scoring code follows this plan.
+  notes: Checked call counts with a constant stub before registration. No panel inference yet.

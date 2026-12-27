@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_registered_split_and_counterfactual_pairs():
-    plan = yaml.safe_load((ROOT / "prereg/PRE-0018.yaml").read_text())
+    plan = yaml.safe_load((ROOT / "prereg/PRE-0019.yaml").read_text())
     assert plan["evaluation_data_sha256"] == protocol.panel_hash()
     b.audit()
     assert len(set(lab.TRAIN)) == 12 and len(set(lab.TEST)) == 15
@@ -130,7 +130,7 @@ def live():
 
 
 def test_registered_result_and_artifact_hashes(live):
-    manifest = yaml.safe_load((ROOT / "results/RES-0015.yaml").read_text())
+    manifest = yaml.safe_load((ROOT / "results/RES-0016.yaml").read_text())
     for item in manifest["reproduction"]["artifacts"]:
         assert digest((ROOT / item["path"]).read_bytes()) == item["sha256"]
     assert live["usage"]["calls"] == 384
