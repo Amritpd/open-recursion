@@ -58,6 +58,27 @@ per success under a common law. Use integer counts or exact fractions.
 The caller supplies valid path data. The returned score counts only
 certified directed crossings and can underestimate true fixed success.
 
+## Choosing the target from Fourier weights
+
+[Section 7](PROOF.md#7-eliminate-the-observer-for-the-top-mass-objective)
+shows that the best top witness mass over all the allowed hierarchies
+is exactly a weighted coverage problem. Delete a uniformly random
+member of each nonempty mask. Seek a target hitting the remaining
+labels. On observing the first label, erase it from the target list.
+This realizes every later hit without inspecting future labels.
+
+[coverage.py](coverage.py) greedily covers the weighted masks and
+then constructs a fixed list. Its guaranteed fraction of the optimal
+witness mass is $(1-1/e)/4$. This is a post-registration extension.
+
+~~~python
+from research.parallax.math014.coverage import greedy_tail
+
+target, fixed, covered, won = greedy_tail(
+    {frozenset(edge): weight for edge, weight in graph.items()}, 5)
+assert 4 * won >= covered
+~~~
+
 ## Verification
 
 From the repository root run
@@ -70,7 +91,7 @@ bash research/parallax/math014/check-lean.sh /path/to/clean/mathlib4
 
 For Lean use v4.19.0 with Mathlib at the matching tag and cached
 imports, as in the [workflow](../../../.github/workflows/parallax-math014-lean.yml).
-Warnings are fatal and the script checks 20 axiom lists.
+Warnings are fatal and the script checks 23 axiom lists.
 
 * [Frames.lean](Frames.lean) proves the finite orthonormal-frame theorem
   with supplied supports and a top set separated by a threshold. It
@@ -78,7 +99,9 @@ Warnings are fatal and the script checks 20 axiom lists.
 * [Extraction.lean](Extraction.lean) checks single charging, averaging
   given the per-edge marginal, finite selection, the binary decision
   inequality, participation and influence algebra, and identities
-  used in the controls.
+  used in the controls. It also checks first-label erasure for a fresh
+  tail, aggregation given the pointwise coverage bound, and iteration
+  given one-step gap decay.
 * The path models, construction of the fair coin law, spectral
   interpretation, asymptotic examples, algorithmic induction and
   Song–Yue equivalence are written arguments. Lean does not verify

@@ -243,8 +243,82 @@ in [MATH-013 §6](../math013/PROOF.md#6-what-remains-for-songyue)
 gives the required alternative with one fixed list and the raw law.
 The one-row score is exactly its fixed success probability.
 
-**Open step.** Nothing above forces a positive score uniformly.
-One concrete target is to bound the top $K$ actual witness masses
-from below when the linear share is small. By §3, this suffices
-without discovering eigenvectors. It still requires information
-from boundedness beyond row sparsity and trace normalization.
+## 7. Eliminate the observer for the top-mass objective
+
+This extension was developed after PRE-3114. It concerns $H_K$,
+not the exact optimum of $p/r_{\rm eff}$. Write $L(T)$ for the
+probability of seeing a label of $T$ **after** the first step, even
+on paths starting in $T$. Define the raw score
+
+$$
+C(T)=\frac1V\sum_{S\ne\varnothing}\frac{w_S}{|S|}
+\sum_{i\in S}{\bf1}\{(S\setminus\{i\})\cap T\ne\varnothing\}.
+$$
+
+A mask contributes a fraction $0,1-1/|S|,1$ of its weight according
+as it meets $T$ in zero, one or at least two labels. A singleton
+mask always contributes zero.
+
+**Claim.** Over all allowed MATH-013 hierarchies, observers, and
+witness assignments with list width at most $K$,
+
+$$
+\boxed{\max H_K=\max_{|T|\le K} C(T).}
+$$
+
+* For any policy the witness mass in $T$ is at most $L(T)$. For a
+  fixed law with no repeated labels, the first-label policy
+  $B_i=T\setminus\{i\}$ succeeds exactly on the later hits of $T$.
+  All assigned witnesses then lie in $T$. This proves equality for
+  the best $T$ at that law, including when no path continues.
+* For the raw law, $L(T)=C(T)$ by conditioning on the first member
+  of the mask. For a measured law, write $D_T(u)$ for the Fourier
+  weight of $u$ touching $T$. Apply the MATH-013 first-hit bound
+  **below** the first row, without excluding starts in $T$. With
+  first derivative rows $g_{i,t}$ and scalar gates $\phi_{i,t}$,
+  the incoming mass convention gives
+  $$
+  VL(T)\le \sum_i\int_0^1 D_T(\phi_{i,t}(g_{i,t}))\,dt
+  \le\sum_i\int_0^1 D_T(g_{i,t})\,dt=VC(T).
+  $$
+  The second inequality uses paired resampling and the Lipschitz
+  condition. In the last sum a mask sends $w_S/|S|$ through label $i$
+  precisely when $i\in S$ and its remaining labels touch $T$.
+  The used coordinate is absent from that row. This also handles
+  $i\in T$, which the outside-start bound alone would miss.
+
+Thus even allowing full histories and nonlinear gates cannot improve
+this optimized score. The raw law and a first-label policy attain it.
+
+**Constructive approximation.** View each $(S,i)$ as an atom of
+weight $w_S/(V|S|)$ covered when $T$ meets $S\setminus\{i\}$.
+Starting empty, add the label covering the largest remaining weight
+for $K$ steps, stopping if no gain remains. With optimum $O$,
+each atom covered by $O$ but missed by the current $T$ contributes
+to at least one singleton gain from $O$. Hence
+
+$$
+C(O)-C(T)\le \sum_{j\in O}(C(T\cup\{j\})-C(T))
+\le K\max_j(C(T\cup\{j\})-C(T)).
+$$
+
+The remaining gap contracts by at least the fraction $1/K$ per
+step. Thus the greedy score is at least
+$[1-(1-1/K)^K]C(O)\ge(1-1/e)C(O)$, by the usual maximum coverage
+argument. Apply §3 to the erased lists to get **one fixed set**
+with success at least $(1-1/e)C(O)/4$. The algorithm needs the
+weighted masks. There is no efficiency claim for learning them.
+
+[coverage.py](coverage.py) omits the common denominator $V$.
+For each covered atom it charges the smallest surviving target label.
+This assignment is for accounting only. The controller itself needs
+only the first label. The separate permutation test in
+[test_parallax_math014.py](../../../tests/test_parallax_math014.py)
+checks three weight profiles on five signs for budgets 1 through 6.
+
+**Open step.** The remaining question is whether
+$W_1/V+\max_{|T|\le K} C(T)$ has a uniform positive lower bound.
+By §6 and §2 it suffices, and the fixed-list converse in §6 makes
+it necessary. A greedy search loses only a constant factor. What is
+missing is a reason why boundedness forces enough of the original
+weighted masks to meet an affordable target after deletion.

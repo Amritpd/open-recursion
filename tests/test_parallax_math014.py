@@ -56,3 +56,32 @@ def test_invalid_witness():
             select({'a': [1]}, [atom], 1)
     with pytest.raises(ValueError):
         select({'a': [1, 2]}, [], 1)
+
+
+def test_tail_greedy_against_permutations():
+    from itertools import permutations
+    from research.parallax.math014.coverage import greedy_tail
+
+    # Independent oracle via complete raw label paths. Includes linear masks.
+    masks = [frozenset(s) for s in audit.subsets(5, 5) if s]
+    for profile in (lambda i: 1, lambda i: (i*i+1) % 7, lambda i: int(i % 3 == 0)):
+        weights = {s: profile(i) for i, s in enumerate(masks)}
+        paths = []
+        for s, w in weights.items():
+            orders = list(permutations(s))
+            paths.extend((a[0], set(a[1:]), Q(w, len(orders))) for a in orders)
+
+        def observe(t):
+            return sum(w for i, tail, w in paths if tail & (set(t)-{i}))
+
+        for k in range(1, 7):
+            target, fixed, covered, won = greedy_tail(weights, k)
+            optimum = max(observe(t) for t in audit.subsets(5, k))
+            actual = sum(w for i, tail, w in paths if i not in fixed and tail.intersection(fixed))
+            assert len(target) <= k and set(fixed) <= set(target)
+            assert covered == observe(target)
+            assert covered >= (1-Q(k-1, k)**k)*optimum
+            assert actual >= won >= covered/4
+    assert greedy_tail({frozenset({0}): 1}, 1) == ((), (), 0, 0)
+    with pytest.raises(ValueError):
+        greedy_tail({frozenset(): 1}, 1)

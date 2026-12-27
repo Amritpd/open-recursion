@@ -102,6 +102,48 @@ theorem crossing (n k : ℝ) : 4*(k*(n-k)) ≤ n^2 := by
 theorem complete_spectrum (n : ℝ) :
     (n-1)^4 + (n-1) = n*(n-1)*(n^2-3*n+3) := by ring
 
+/-- A first-label observer may erase just the initial label, because
+a valid continuation never revisits it. -/
+theorem erase_start [DecidableEq J] (T tail : Finset J) (i : J) (fresh : i ∉ tail) :
+    i ∉ T.erase i ∧ (∃ j ∈ tail, j ∈ T.erase i) ↔ ∃ j ∈ tail, j ∈ T := by
+  constructor
+  · rintro ⟨_, j, hj, hit⟩
+    exact ⟨j, hj, (mem_erase.mp hit).2⟩
+  · rintro ⟨j, hj, hit⟩
+    have ne : j ≠ i := by
+      intro e
+      exact fresh (e ▸ hj)
+    exact ⟨by simp, j, hj, mem_erase.mpr ⟨ne, hit⟩⟩
+
+/-- Any optimum hit missed by T is counted by some singleton gain. -/
+theorem cover_step [DecidableEq J] (s : Finset I) (O : Finset J)
+    (w : I → ℝ) (won now : I → ℝ) (gain : J → I → ℝ) (best : ℝ)
+    (nn : ∀ i ∈ s, 0 ≤ w i)
+    (pointwise : ∀ i ∈ s, won i - now i ≤ ∑ j ∈ O, gain j i)
+    (maximum : ∀ j ∈ O, (∑ i ∈ s, w i * gain j i) ≤ best) :
+    (∑ i ∈ s, w i * won i) - (∑ i ∈ s, w i * now i) ≤ (O.card : ℝ)*best := by
+  rw [← sum_sub_distrib]
+  calc
+    _ ≤ ∑ i ∈ s, ∑ j ∈ O, w i * gain j i := by
+      refine sum_le_sum fun i hi => ?_
+      rw [← mul_sub, ← mul_sum]
+      exact mul_le_mul_of_nonneg_left (pointwise i hi) (nn i hi)
+    _ ≤ _ := by
+      rw [sum_comm]
+      exact (sum_le_sum maximum).trans_eq (by simp)
+
+/-- Iterate the one-step greedy gap estimate. -/
+theorem greedy_gap (gap : ℕ → ℝ) (q : ℝ) (hq : 0 ≤ q) (steps : ℕ)
+    (decay : ∀ k < steps, gap (k+1) ≤ q * gap k) :
+    gap steps ≤ q^steps * gap 0 := by
+  induction steps with
+  | zero => simp
+  | succ n ih =>
+    have prev := ih (fun k hk => decay k (Nat.lt_succ_of_lt hk))
+    refine (decay n (Nat.lt_succ_self n)).trans ?_
+    rw [pow_succ', mul_assoc]
+    exact mul_le_mul_of_nonneg_left prev hq
+
 end Extraction
 
 #print axioms Extraction.charge
@@ -116,3 +158,6 @@ end Extraction
 #print axioms Extraction.heavy
 #print axioms Extraction.crossing
 #print axioms Extraction.complete_spectrum
+#print axioms Extraction.erase_start
+#print axioms Extraction.cover_step
+#print axioms Extraction.greedy_gap
