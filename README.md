@@ -140,6 +140,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-034](calibration/hermes_desk/p034/README.md) asks whether
+one new yes-or-no measurement can expose shared control. Try the rule
+that passed practice and inspect the two worlds it confused.
+
 [PARALLAX-033](calibration/hermes_desk/p033/README.md) asks which
 control records are worth buying. Try a conditional audit, change the
 prices and find a majority no available record can establish.
