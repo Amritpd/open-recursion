@@ -16,11 +16,11 @@ export LEAN_PATH="$work:$deps"
 for module in Rigidity; do
   "$leanbin" -j1 -DElab.async=false -DwarningAsError=true -o "$module.olean" "$module.lean"
 done | tee log
-for theorem in Rigidity.soft_order Rigidity.contract Rigidity.clip_cost Rigidity.clip_budget Rigidity.pair_loss Rigidity.abs_contract Rigidity.fiber Rigidity.witness Rigidity.quarter Rigidity.one_list Rigidity.mask_share Rigidity.outside_thinning Rigidity.stable Rigidity.global_switch Rigidity.rigidity; do
+for theorem in Rigidity.soft_order Rigidity.contract Rigidity.clip_cost Rigidity.clip_budget Rigidity.pair_loss Rigidity.abs_contract Rigidity.fiber Rigidity.witness Rigidity.quarter Rigidity.one_list Rigidity.mask_share Rigidity.outside_thinning Rigidity.stable Rigidity.global_switch Rigidity.rigidity Rigidity.retained Rigidity.magnitude_cut Rigidity.influence_budget Rigidity.budget_barrier Rigidity.live_replay; do
   line=$(grep -F "'$theorem' " log)
   case "$line" in
     "'$theorem' does not depend on any axioms"|"'$theorem' depends on axioms: [propext]"|"'$theorem' depends on axioms: [propext, Classical.choice, Quot.sound]") ;;
     *) echo "Unexpected axiom list $line"; exit 1 ;;
   esac
 done
-echo 'All fifteen MATH-012 axiom checks passed.'
+echo 'All twenty MATH-012 axiom checks passed.'

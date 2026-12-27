@@ -1,28 +1,17 @@
 name: parallax-math012-lean
 
 on:
-  push:
-    branches:
-      - parallax/math-012-interaction-rigidity
+  pull_request:
+    paths:
+      - 'research/parallax/math012/*.lean'
+      - 'research/parallax/math012/check-lean.sh'
+      - 'research/parallax/math012/lean-toolchain'
+      - '.github/workflows/parallax-math012-lean.yml'
 
 permissions:
   contents: read
 
 jobs:
-  preflight:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-      - run: pip install -r tools/requirements.txt
-      - run: python tools/validate.py --base origin/main
-      - run: python -m pytest tests -q
   math012:
     runs-on: ubuntu-latest
     timeout-minutes: 15

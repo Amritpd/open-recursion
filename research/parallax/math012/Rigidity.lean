@@ -192,6 +192,51 @@ theorem rigidity (D H L C W : ℝ) (hd : H ≤ 4*D)
     H ≤ 8*C + 8*W := by
   linarith
 
+theorem retained (x a : ℝ) (ha : 0 ≤ a) :
+    x^2 ≤ soft a x ^ 2 + 2*a*|x| := by
+  unfold soft
+  rcases le_total (x-a) 0 with h|h
+  · rw [max_eq_right h]
+    rcases le_total (x+a) 0 with k|k
+    · rw [min_eq_left k, abs_of_nonpos (by linarith : x ≤ 0)]
+      nlinarith [sq_nonneg a]
+    · rw [min_eq_right k]
+      rcases le_total x 0 with q|q
+      · rw [abs_of_nonpos q]
+        nlinarith
+      · rw [abs_of_nonneg q]
+        nlinarith
+  · rw [max_eq_left h, min_eq_right (by linarith : 0 ≤ x+a),
+        abs_of_nonneg (by linarith : 0 ≤ x)]
+    nlinarith [sq_nonneg a]
+
+theorem magnitude_cut (V energy baseline allMass output price : ℝ)
+    (keep : V ≤ 2*energy) (var : energy = baseline + allMass)
+    (mean : baseline ≤ 2*price) (thin : allMass ≤ 4*output) :
+    V ≤ 4*price + 8*output := by
+  linarith
+
+theorem influence_budget (s : Finset I) (w : I → ℝ) (M H D : ℝ)
+    (each : ∀ i ∈ s, w i ≤ M)
+    (hit : H ≤ ∑ i ∈ s, w i) (cut : D ≤ H) :
+    D ≤ (s.card : ℝ)*M := by
+  calc
+    D ≤ ∑ i ∈ s, w i := cut.trans hit
+    _ ≤ ∑ _i ∈ s, M := sum_le_sum each
+    _ = _ := by simp
+
+theorem budget_barrier (V R m b D : ℝ)
+    (price : V ≤ 4*m + 8*D) (cap : D ≤ b*R) :
+    V - 4*m ≤ 8*b*R := by
+  linarith
+
+theorem live_replay (V R a cost live replay M budget : ℝ)
+
+    (liveLoss : V-live ≤ a*cost) (price : a*cost ≤ V/2)
+    (paid : replay ≤ M*budget) (limit : M*budget ≤ 8*V*R) :
+    V ≤ 2*live ∧ replay ≤ 8*V*R := by
+  constructor <;> linarith
+
 end Rigidity
 #print axioms Rigidity.soft_order
 #print axioms Rigidity.contract
@@ -208,3 +253,8 @@ end Rigidity
 #print axioms Rigidity.stable
 #print axioms Rigidity.global_switch
 #print axioms Rigidity.rigidity
+#print axioms Rigidity.retained
+#print axioms Rigidity.magnitude_cut
+#print axioms Rigidity.influence_budget
+#print axioms Rigidity.budget_barrier
+#print axioms Rigidity.live_replay
