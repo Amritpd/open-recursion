@@ -7,6 +7,14 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Active translation discovery · PARALLAX-039](p039/README.md)
+lets six roles choose diagnostic tests on new instruments, then checks
+whether they can act on the evidence. Try a different test in the replay.
+
+[Representation translation discovery · PARALLAX-038](p038/README.md)
+checks whether the same roles can translate masked sensor readings
+when the observations are fixed.
+
 [Learned search vs. random search · PARALLAX-037](p037/README.md)
 compares exact repair probabilities across six search conditions and
 checks in Lean what happens when the instrument reverses polarity.

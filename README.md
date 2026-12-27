@@ -140,6 +140,14 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-039](calibration/hermes_desk/p039/README.md) lets you pick the
+next experiment. Replay the role that distinguished every wiring and
+still gave the same answer six times.
+
+[PARALLAX-038](calibration/hermes_desk/p038/README.md) asks whether two
+readings suffice to recover a hidden translation. The behavior is
+identifiable even when the physical explanation remains ambiguous.
+
 [PARALLAX-037](calibration/hermes_desk/p037/README.md) tests whether
 successful past repairs can guide search. Reverse the sensors to see
 when that advantage disappears and how a translation restores it.
