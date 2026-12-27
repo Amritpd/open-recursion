@@ -151,6 +151,11 @@ wording and urgency one at a time and together. On faulty feeds, a skill
 ranking fixed at least 24 decisions in every display. No individual fix
 survived all eight displays.
 
+[PARALLAX-019](calibration/hermes_desk/p019/README.md) gives a council
+three attempts. Adaptive routing saved simulated fees. Only a simple
+two-record search with a perfect verifier fixed every correctable case
+across all displays. [What if the right answer is missing?](calibration/hermes_desk/p019/HORIZON.md)
+
 ## Check whether a reviewed file changed
 
 A benchmark header can stay the same while the result changes underneath it.

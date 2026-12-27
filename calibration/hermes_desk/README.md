@@ -25,6 +25,10 @@ which policy wins.
 same mistake under eight combinations of order, wording and urgency.
 The replay distinguishes a stable record choice from a fixed answer position.
 
+[PARALLAX-019](p019/README.md) allows three sequential peers. Compare
+fixed and adaptive rankings against a program that simply tries both
+records. Examine what happens when the true option is missing.
+
 ## Inspect a decision
 
 Run from the repository root with Python 3.12. Replay needs only the standard
