@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Strategy equivalence and fairness · PARALLAX-029](p029/README.md)
+tests whether efficient proposals preserve every physical bill. Compare
+the six agents’ choices with the practice selector and inspect the swaps.
+
 [Invariant strategy discovery · PARALLAX-028](p028/README.md) tests
 whether the same physical decision tree survives every relabeling and
 adapts to a price or wiring change. Replay the cost of a hidden tie.
