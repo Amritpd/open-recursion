@@ -140,6 +140,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-031](calibration/hermes_desk/p031/README.md) asks whose
+preferences should count when efficient strategies disagree. Change
+a human or AI mandate and inspect the exact shares and missing input.
+
 [PARALLAX-030](calibration/hermes_desk/p030/README.md) asks when
 symmetry makes a stable decision impossible. Build one of 54 strategies,
 then change prices to see a solvable tie become an impossible one.

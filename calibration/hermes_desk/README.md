@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Normative strategy discovery · PARALLAX-031](p031/README.md)
+tests fractional preferences, delegated representation and the decision
+to withhold advice under missing or invalid authorization.
+
 [Canonical strategy discovery · PARALLAX-030](p030/README.md)
 tests whether six roles can choose an efficient bill under ambiguous
 labels and recognize when every optimal choice breaks symmetry.
