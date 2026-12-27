@@ -34,3 +34,13 @@ jobs:
           echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
       - name: Verify experiment bounds and all 36 policy trees
         run: bash calibration/hermes_desk/p039/check.sh
+      - name: Test the offline experiment bench
+        run: |
+          python -m calibration.hermes_desk.p039.view "$RUNNER_TEMP/PARALLAX-039.html"
+          python -m calibration.hermes_desk.p039.smoke "$RUNNER_TEMP/PARALLAX-039.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PARALLAX-039
+          path: ${{ runner.temp }}/PARALLAX-039.html
+          if-no-files-found: error
+          retention-days: 30
