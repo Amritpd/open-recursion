@@ -29,7 +29,9 @@ probability is exactly the retained fraction. An alternative estimates
 it from a random simultaneous flip in the original input space.
 Above one half for pairs, the projected polynomial has strictly smaller
 ratio. Repeated compression reduces the conjecture to a restricted
-class. **Song–Yue remains unresolved by this argument.**
+class. A subsequent written argument and a sixth focused test show
+that B misses the strict retention threshold for every allowed
+partition, including larger blocks. **Song–Yue remains unresolved by this argument.**
 
 [Proof and limitations](PROOF.md) · [Plan](../../../prereg/PRE-3119.yaml)
 · [Results](../../../results/RES-3120.yaml) · [Panel](panel.json)

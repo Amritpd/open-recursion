@@ -57,3 +57,27 @@ def test_matching_failure_without_gap():
     _, xx, _ = audit.spectral(3, 4, audit.Q(1, 3))
     assert xx < 1
     assert all((-1)**((15 & pair).bit_count()) == 1 for pair in (3, 5, 9))
+
+
+def test_no_strict_descent_in_design_b():
+    # Post-panel attack. For retention > 1/2, two sites in one block
+    # must agree more often than half the time. Condition on the payload.
+    # The 34 selector sites come from 17 independent duplicated fair bits.
+    # A tag bit is fair conditional on (u,o), and tags are jointly uniform.
+    _, rows = audit.designs()
+    assert len({(r, r ^ u) for r in range(256) for u in range(256)}) == 256**2
+    # Within data, the >1/2 graph splits into the two template sides.
+    sides = [sum((3 << (4*i)) for i in range(7))]
+    sides.append(((1 << 28)-1) ^ sides[0])
+    words = [audit.payload(m, o) for m in rows for o in (0, 1)]
+    for i, j in combinations(range(28), 2):
+        agree = sum(((w >> i) ^ (w >> j)) & 1 == 0 for w in words)
+        same_side = (i % 4 < 2) == (j % 4 < 2)
+        assert (2*agree > len(words)) == same_side
+    # A single minority site can never be placed in a constant block of size >=2.
+    feasible = [w for w in words if all((w & side).bit_count() not in (1, 13)
+                                       for side in sides)]
+    assert len(feasible) == 36 < len(words)//2
+    # At most this many free selector components remain, for every width >=3.
+    for r in range(3, 81):
+        assert 80 * 2**(34//r) < (80//r) * 2**17

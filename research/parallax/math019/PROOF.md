@@ -152,7 +152,8 @@ We construct two balanced Boolean functions of the same degree on the
 same coordinates. Every one- and two-site reduced density matrix agrees,
 including measurements in arbitrary local bases. A specified perfect
 matching retains $17/32$ versus zero variance. This is a failure of
-identifiability for that matching. Other partitions are unconstrained.
+identifiability even if one can search all allowed partitions, as shown
+in the post-panel argument below.
 
 ### Two distributions of defects
 
@@ -226,6 +227,47 @@ Values, slopes and second derivatives agree at one. The common first
 two moments of $K$ follow from the incidence counts alone. The values
 at zero separate. For A, the ratio bound after projection is at most
 $(16/17)^2 R$ despite the inconclusive pair scores. B projects to zero.
+
+### Post-panel attack · let the pairing change
+
+Could B also pass the §3 test under some other partition? In fact **B
+satisfies every restriction in the reduction**. This strengthens the
+fixed-matching separation. A passes a strict descent test, whereas
+no allowed partition certifies strict descent for B using that threshold.
+
+First take $r=2$, permitting blocks larger than pairs. Suppose
+$\beta>1/2$. Any two sites in one block must agree in Fourier membership
+with probability greater than $1/2$ since they agree on every surviving
+mask. Each selector bit is duplicated and independent of all other
+selector bits and the payload. An individual label site is fair given
+$u,o$. Thus a data site cannot share a block with a selector or label
+site.
+
+Split the data sites into the fourteen ones and fourteen zeros of the
+undefected template (seven copies of $1100$). Two sites on opposite
+sides can agree only if at least one deviates from its template value
+after applying the common orientation. A given site deviates with
+probability at most $52/256$ by counting defective addresses. Thus
+cross-side agreement is at most $104/256<1/2$. Every data block stays
+on one side. On a singleton-defect address each side has exactly one
+minority site. That site has no same-valued companion within its side.
+No such mask survives. Only $18/256$ of B's addresses are left, a
+contradiction.
+
+For $3\le r\le80$, condition on the payload. Link two selector bits
+if some block contains sites of both. Every connected component that
+touches a payload site through a block has its common value fixed, or
+the constraints are inconsistent. Each free component uses at least
+$r$ of the 34 selector sites, since it contains a whole block. There
+are at most $\lfloor34/r\rfloor$ free bits out of 17 independent bits.
+Thus $\beta\le 2^{\lfloor34/r\rfloor-17}$. At $r=3$ this is $1/64$,
+below $26/80$. At $r\ge4$ it is at most $1/512$, below $1/80$. Larger
+widths than the degree retain no nonempty mask.
+
+This proves failure of the sufficient test on B. It does not rule out
+other improvements, for example through a smaller actual projected
+maximum influence or a different class of representations. The two
+functions themselves already have large individual influences.
 
 ### The survival gap approaches one
 
