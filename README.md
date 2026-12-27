@@ -140,6 +140,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-028](calibration/hermes_desk/p028/README.md) asks what a
+strategy should ignore and what should change its mind. Swap two labels
+to double the bill for a single fault while the worst-case cost stays flat.
+
 [PARALLAX-027](calibration/hermes_desk/p027/README.md) asks whether
 agents can learn an experiment strategy from two industries and reuse it
 in a third. Shuffle the labels to see why a tie can cost nine credits.
