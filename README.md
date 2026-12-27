@@ -140,6 +140,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-027](calibration/hermes_desk/p027/README.md) asks whether
+agents can learn an experiment strategy from two industries and reuse it
+in a third. Shuffle the labels to see why a tie can cost nine credits.
+
 [PARALLAX-026](calibration/hermes_desk/p026/README.md) asks which
 experiment is worth buying when four decoders fit every observation.
 Try both answers and compare your cost with the Lean-verified minimum.
