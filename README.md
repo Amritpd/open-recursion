@@ -147,6 +147,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-040](calibration/hermes_desk/p040/README.md) follows a
+correction through three edits. See which earlier checks break and
+what an evidence review can tell a group without exposing individual costs.
+
 [PARALLAX-039](calibration/hermes_desk/p039/README.md) lets you pick the
 next experiment. Replay the role that distinguished every wiring and
 still gave the same answer six times.
