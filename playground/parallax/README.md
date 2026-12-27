@@ -1,5 +1,9 @@
 # Project PARALLAX · Open NHI
 
+[PARALLAX-021 · Two experiments](../../calibration/hermes_desk/p021/README.md)
+is a standalone synthetic lab. Choose a preparation and plan how to
+distinguish the remaining laws after each possible measurement.
+
 How many accounts lead back to the same statement? Trace four selected
 U.S. retrieval claims across testimony, reporting, administrative files
 and a laboratory examination. This first [Open NHI](../../docs/ECOSYSTEM_ARCHITECTURE.md#functional-atlas)

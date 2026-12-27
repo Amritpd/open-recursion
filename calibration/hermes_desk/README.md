@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Active experiment design · PARALLAX-021](p021/README.md) gives the
+same roles a symbolic search assistant. Try editing the decisions made
+after each possible laboratory reading.
+
 [Next experiment · PARALLAX-014](p014/README.md) moves the arithmetic
 to Python and tests receipt judgments with faulty feeds and hidden sources.
 
