@@ -102,6 +102,11 @@ the checks, find shared sources and preserve dissent. Try the
 [three-review challenge](skills/independent-review/README.md) offline
 or use the optional script with an [evidence trail](docs/evidence-trail.md).
 
+[Try the Inspect AI adapter](integrations/inspect_ai/README.md). A checkout
+charges shipping on a $50 order that qualifies for free delivery and passes
+every test. Replay two saved runs to see which answer in the test key flips
+the winner.
+
 ## Trace a public claim
 
 When two reports agree, did they draw on the same statement?
