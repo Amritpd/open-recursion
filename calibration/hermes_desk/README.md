@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Ontological rupture · PARALLAX-045](p045/README.md)
+tests when a new belief, a new wiring rule or a bit of memory is needed
+to explain the same number of failures.
+
 [Causal epistemic repair · PARALLAX-044](p044/README.md)
 found that supplying the action raised correct purchases and answers
 from **9 to 22 of 54**. Correcting net values alone rescued no cases.

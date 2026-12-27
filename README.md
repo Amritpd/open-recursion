@@ -147,6 +147,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-045](calibration/hermes_desk/p045/README.md)
+tests when a new belief, a new wiring rule or a bit of memory is needed
+to explain the same number of failures.
+
 [PARALLAX-044](calibration/hermes_desk/p044/README.md)
 found that supplying the action raised correct purchases and answers
 from **9 to 22 of 54**. Correcting net values alone rescued no cases.
