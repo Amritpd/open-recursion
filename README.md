@@ -127,6 +127,9 @@ over MCP. Six reports of a flash trace to just two source records.
 [Inspect six live agents on a synthetic trading desk](calibration/hermes_desk/README.md).
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
+[PARALLAX-014](calibration/hermes_desk/p014/README.md) separates arithmetic
+from receipt checks. On faulty feeds with visible sources, a metadata rule
+scored 17/24, numerical majority 15/24 and agent screening 12/24.
 
 ## Check whether a reviewed file changed
 

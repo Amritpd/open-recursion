@@ -7,6 +7,9 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Next experiment · PARALLAX-014](p014/README.md) moves the arithmetic
+to Python and tests receipt judgments with faulty feeds and hidden sources.
+
 ## Inspect a decision
 
 Run from the repository root with Python 3.12. Replay needs only the standard
