@@ -140,6 +140,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-037](calibration/hermes_desk/p037/README.md) tests whether
+successful past repairs can guide search. Reverse the sensors to see
+when that advantage disappears and how a translation restores it.
+
 [PARALLAX-036](calibration/hermes_desk/p036/README.md) revisits 36 failed
 audit rules. Follow a repair through three counterexamples and test how
 many examples force every remaining rule to work.
