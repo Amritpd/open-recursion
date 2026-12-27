@@ -81,6 +81,9 @@ denominators and rewrite the claim**. Or [run the four offline examples](skills/
 with Python alone. Can you contribute a case where the arithmetic checks
 out but the conclusion still fails?
 
+Using GitHub Copilot CLI? [Install Evidence Audit](plugins/evidence-audit/README.md)
+to get both `claim-audit` and `independent-review` in one plugin.
+
 ## Compare independent reviews
 
 Two models confirm a benchmark gain. One checked the arithmetic. The other
