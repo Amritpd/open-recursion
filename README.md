@@ -146,6 +146,11 @@ a simulated payment. Compare newly supported decisions per dollar and minute.
 turn to ask for a second opinion. Two policies corrected 24 decisions each
 at different costs. Reverse only the peer’s options to see the gap change.
 
+[PARALLAX-018](calibration/hermes_desk/p018/README.md) changes record order,
+wording and urgency one at a time and together. On faulty feeds, a skill
+ranking fixed at least 24 decisions in every display. No individual fix
+survived all eight displays.
+
 ## Check whether a reviewed file changed
 
 A benchmark header can stay the same while the result changes underneath it.

@@ -21,6 +21,10 @@ requester who needs help. The cheapest peer beat both ranking rules on
 faulty feeds with shared record order. Swapping the peer’s options changes
 which policy wins.
 
+[PARALLAX-018](p018/README.md) tests whether the same peer corrects the
+same mistake under eight combinations of order, wording and urgency.
+The replay distinguishes a stable record choice from a fixed answer position.
+
 ## Inspect a decision
 
 Run from the repository root with Python 3.12. Replay needs only the standard
