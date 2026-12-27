@@ -15,6 +15,11 @@ scorer. The held-out evaluation is pending.
 a separate test with a fresh reviewer. Holding the note fixed, does calling
 it a minority objection change how well the reviewer evaluates it?
 
+[Blinded review of a shared answer key](paired_keys/README.md) separates
+the score winner from an agent's provisional choice and final recommendation.
+Six reviewers see the same requirement under two histories and swapped
+version names.
+
 ## Evidence acquisition
 
 The [paired acquisition pilot](evidence_acquisition/README.md) compares the
