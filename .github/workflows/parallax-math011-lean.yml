@@ -1,0 +1,27 @@
+name: parallax-math011-preflight
+on:
+  push:
+    branches: ['parallax/math-011-adaptive-orbits']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Replay registered search
+        run: |
+          cd research/parallax/math011
+          python -V
+          python audit.py | tee "$RUNNER_TEMP/panel.json"
+          sha256sum audit.py orbits.py "$RUNNER_TEMP/panel.json"
+      - run: pip install -r tools/requirements.txt
+      - run: python tools/validate.py --base origin/main
+      - run: python -m pytest tests -q
