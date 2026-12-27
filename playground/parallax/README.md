@@ -7,6 +7,13 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-019 · Collective cognitive invariance
+
+[Follow the council](../../calibration/hermes_desk/p019/README.md) across
+shared and independent layouts. The second tab explores a
+[1911 superconductivity thought experiment](../../calibration/hermes_desk/p019/HORIZON.md)
+about what a whole council might overlook.
+
 ## PARALLAX-018 · Invariant cognitive complementarity
 
 [Replay eight versions of one request](../../calibration/hermes_desk/p018/README.md).
