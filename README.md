@@ -6,7 +6,7 @@
 
 An open research initiative for recursive intelligence, epistemic sovereignty, human–AI coevolution and mutual flourishing.
 
-[Craftax replay](https://open-recursion-craftax.meanderingjaguar.chatgpt.site/) · [Vision](docs/YUG_CYBERA.md) · [Proposed ecosystem architecture](docs/ECOSYSTEM_ARCHITECTURE.md) · [Constitutional lineage](docs/CONSTITUTIONAL_LINEAGE.md) · [Contribute](CONTRIBUTING.md) · [Apache 2.0](LICENSE) · [Yug-Cybera Discord](https://discord.gg/y3tKqYgpr)
+[Research playground](https://open-recursion-lab.meanderingjaguar.chatgpt.site/) · [Craftax replay](https://open-recursion-craftax.meanderingjaguar.chatgpt.site/) · [Vision](docs/YUG_CYBERA.md) · [Proposed ecosystem architecture](docs/ECOSYSTEM_ARCHITECTURE.md) · [Constitutional lineage](docs/CONSTITUTIONAL_LINEAGE.md) · [Contribute](CONTRIBUTING.md) · [Apache 2.0](LICENSE) · [Yug-Cybera Discord](https://discord.gg/y3tKqYgpr)
 
 ## The premise
 
@@ -46,6 +46,13 @@ These are proposed philosophical commitments informed by the [ASI Safety Fund co
 - Transparent safety objections and accountable human authorization.
 
 This is a foundational documentation and governance phase, not an operational autonomous research system. No research ambition overrides applicable safeguards. Dissent about the project's aims is welcome.
+
+## Explore the research playground
+
+[Trace six price feeds](https://open-recursion-lab.meanderingjaguar.chatgpt.site/#feeds), [rescore a $50 shipping test](https://open-recursion-lab.meanderingjaguar.chatgpt.site/#shipping)
+or [move a Boolean polynomial](https://open-recursion-lab.meanderingjaguar.chatgpt.site/#cube). Each experiment changes one
+assumption at a time and runs in the browser. The [build instructions](playground/research/README.md)
+explain the examples, the source records and the limits of each result.
 
 ## Replay a Craftax episode
 
