@@ -98,7 +98,7 @@ theorem transfer (u z m e : ℝ) (hu : u^2 ≤ z) (hm : m = u-z+e) (hn : 0 ≤ m
     (mul_le_mul_of_nonneg_right (by linarith : m ≤ u*(1-u)+e) (sq_nonneg _))
 
 /-- A hit by k iid draws has at least the fractional response. -/
-theorem rounding (x : ℝ) (h : 0 ≤ x) (h' : x ≤ 1) (k : ℕ) :
+theorem rounding (x : ℝ) (h' : x ≤ 1) (k : ℕ) :
     (1-x)^k * (1+(k:ℝ)*x) ≤ 1 := by
   induction k with
   | zero => simp
