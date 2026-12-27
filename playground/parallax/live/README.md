@@ -336,20 +336,26 @@ and a JSON export in a disposable room.
 
 For the [A2A retry discussion](https://github.com/a2aproject/A2A/issues/2670#issuecomment-8105605970),
 we hold the surviving retry fixed at one reported search and vary the
-history available to a consumer. Run all five [local controls](retry_history.json)
+history available to a consumer. Run all eleven [local controls](retry_history.json)
 from the repository root with Python alone.
 
 ```sh
 python -m playground.parallax.live.check_retry
 ```
 
-| Prior attempt | History for the retry | Attempts | Missing reports | Searches |
+| Prior history | History for the retry | Attempts | Missing reports | Searches |
 | --- | --- | ---: | ---: | --- |
 | Same task, measured zero | `complete` | 2 | 0 | Exactly 1 |
 | Same task, crash before report | `crashed-attempt-recorded` | 2 | 1 | At least 1 |
 | No history | `unavailable` | Unknown | Unknown | At least 1 |
-| Other task, measured zero | `unavailable` | Unknown | Unknown | At least 1 |
-| Other task, seven searches | `unavailable` | Unknown | Unknown | At least 1 |
+| Different key, measured zero | `unavailable` | Unknown | Unknown | At least 1 |
+| Different key, seven searches | `unavailable` | Unknown | Unknown | At least 1 |
+| Same task and key, seven searches | `complete` | 2 | 0 | Exactly 8 |
+| Different task, same key, measured zero | `unavailable` | Unknown | Unknown | At least 1 |
+| Different task, same key, seven searches | `unavailable` | Unknown | Unknown | At least 1 |
+| Different task, same key, crash | `unavailable` | Unknown | Unknown | At least 1 |
+| Same key, both task IDs absent, seven searches | `unavailable` | Unknown | Unknown | At least 1 |
+| B reports two, then A reports seven under the same key | `unavailable` | Unknown | Unknown | At least 3 |
 
 Here `usage: {}` explicitly measures no work. A recorded crash can leave a
 known attempt without a measurement. If only the retry survives, there is
@@ -358,16 +364,26 @@ no way to count all attempts or missing reports. The local JSON uses
 
 [Eshaan Jain (@eshaanjain26)](https://github.com/a2aproject/A2A/issues/2670#issuecomment-8132063200)
 suggested changing only the retry's key from A to B in the complete case.
-That catches false certainty. We also gave A seven searches to check that
-none enter B's lower bound. With matching keys those searches count, giving
-exactly eight.
+That catches false certainty. A prior report of seven searches also checks
+whether unrelated usage inflates the lower bound.
 
-In these local fixtures the final step identifies the task being assessed.
-If any step has an `idempotency_key`, only earlier steps matching the final
-step's nonblank string key contribute usage. An unmatched or unkeyed step
-makes both counts unknown. A missing or invalid final key leaves only the
-final report. Fully unkeyed examples assume a single task as before.
-Matching keys alone cannot verify completeness or detect key reuse.
+Deep Prasad suggested the converse. Hold the key fixed and change only
+the prior `task_id`. If B reports one search, A's seven searches cannot
+raise B's lower bound. A's crash cannot establish a missing report for B
+either. The paired controls keep the same task and key, so seven plus
+one still gives exactly eight and a recorded crash still counts.
+
+The final step is the surviving report. The local `assess` helper includes
+earlier steps only when both `task_id` and `idempotency_key` match it
+exactly. Each must be a nonblank string. A dropped step makes both counts
+unknown, even when other matching steps contribute usage. A missing or
+invalid final identity leaves only the final report. This also applies
+when every step lacks identity fields.
+
+This exercise assumes one trusted task namespace and one key per retry
+sequence. It cannot detect reuse of the entire pair, a forged task ID,
+duplicate records or an omitted attempt in a declared complete history.
+The two field names are local conventions.
 
 The local `assess` helper defaults to unavailable history. Declare
 `history_available=True` only for a complete list of attempts. Even then,
@@ -376,8 +392,10 @@ report alone does not establish a crash. The fixture marks that event
 explicitly with `crashed`. These fields are local to the exercise.
 
 To compare the seven experimental [upstream retry examples](https://github.com/Chamudu/a2a_prop/blob/4ae3bb27adb37e3bc14184b0d949400f21865758/v1/vectors/retry.json)
-as well, pass their file as an argument. This comparison treats those
-examples as complete step lists. It checks integer usage sums only.
+as well, pass their file as an argument. Only the upstream comparison
+treats each fully unscoped example as a supplied list for summing usage.
+If either identity field appears anywhere, both fields are required for
+an exact result. This comparison checks integer usage sums only.
 Task status, measurement accuracy and A2A conformance remain outside scope.
 
 ```sh
