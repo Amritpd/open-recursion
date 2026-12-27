@@ -7,6 +7,12 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-016 · Competence-aware evidence acquisition
+
+[Replay an evidence purchase](../../calibration/hermes_desk/p016/README.md).
+A desk requests a domain specialist, checks the returned record and
+settles simulated fees under a fixed budget and deadline.
+
 ## PARALLAX-015 · Epistemic competence
 
 [Audit the reviewer assignments](../../calibration/hermes_desk/p015/README.md).

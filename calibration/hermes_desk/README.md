@@ -13,6 +13,9 @@ to Python and tests receipt judgments with faulty feeds and hidden sources.
 [PARALLAX-015](p015/README.md) assigns timing and cancellation checks from
 separate competence probes, with a forced-choice diagnostic.
 
+[PARALLAX-016](p016/README.md) measures the cost of asking a specialist
+for another observation when the initial feeds leave a decision unresolved.
+
 ## Inspect a decision
 
 Run from the repository root with Python 3.12. Replay needs only the standard
