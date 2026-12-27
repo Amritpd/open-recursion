@@ -29,6 +29,10 @@ The replay distinguishes a stable record choice from a fixed answer position.
 fixed and adaptive rankings against a program that simply tries both
 records. Examine what happens when the true option is missing.
 
+[PARALLAX-020](p020/README.md) reuses the six roles in a synthetic
+materials lab. Each must commit to an explanation before seeing any new
+experimental inputs. The offline replay lets you try the same task.
+
 ## Inspect a decision
 
 Run from the repository root with Python 3.12. Replay needs only the standard

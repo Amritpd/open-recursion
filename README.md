@@ -160,6 +160,10 @@ three attempts. Adaptive routing saved simulated fees. Only a simple
 two-record search with a perfect verifier fixed every correctable case
 across all displays. [What if the right answer is missing?](calibration/hermes_desk/p019/HORIZON.md)
 
+[PARALLAX-020](calibration/hermes_desk/p020/README.md) asks six agents to
+construct a missing state from a synthetic lab notebook. Try your own
+equation, predict a new experiment and see when several explanations fit.
+
 ## Check whether a reviewed file changed
 
 A benchmark header can stay the same while the result changes underneath it.
