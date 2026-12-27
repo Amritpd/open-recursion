@@ -174,3 +174,17 @@ end Rigidity
 #print axioms Rigidity.strict
 #print axioms Rigidity.selector
 #print axioms Rigidity.gap
+
+/-- p is the sole active influence. The two identified terms give a
+normalized row lower bound within 18*t of three as t tends to zero. -/
+theorem Rigidity.forcedLimit (p t : ℝ) (eq : p = 1/2+t)
+    (pos : 0 < t) (small : t ≤ 1/8) :
+    27/20 ≤ 6*(1-p)^2/p ∧ 3-18*t ≤ 6*(1-p)^2/p ∧ 6*(1-p)^2/p < 3 := by
+  have hp : 0 < p := by linarith
+  subst p
+  rw [le_div_iff₀ hp, le_div_iff₀ hp, div_lt_iff₀ hp]
+  refine ⟨?_, ?_, ?_⟩
+  · linarith [sq_nonneg (1/8-t)]
+  · linarith [sq_nonneg t]
+  · linarith [mul_le_mul_of_nonneg_left small pos.le]
+#print axioms Rigidity.forcedLimit

@@ -82,3 +82,29 @@ def test_cubic_extension():
             row += beta**2 / k
     assert row*F(3, 4)**2/F(3, 8) == F(34, 27)
     assert audit.contacts(f, [1,2,4], True)[2] == F(34, 27)
+
+
+@pytest.mark.parametrize("m", [3, 4, 5, 6])
+def test_unique_price(m):
+    # Switch to y when the first selector is positive, except at all plus.
+    N = 1 << (m+2)
+    table = []
+    for x in range(N):
+        selectors = x >> 2
+        short = selectors != 0 and not (selectors & 1)
+        table.append(1-2*bool(x & (2 if short else 1)))
+    p = F(1, 2)+F(1, 2**m)
+    assert sum(table) == 0
+    flip_counts = [sum(y != table[j ^ (1 << i)] for j,y in enumerate(table))
+                   for i in range(m+2)]
+    assert F(flip_counts[0], N) == p
+    assert max(flip_counts[1:])*2 <= N
+    probs = [(2-F(y != table[j ^ 1])/p)/N for j,y in enumerate(table)]
+    assert min(probs) > 0 and sum(probs) == 1
+    for s in range(N):
+        values = [y*(-1)**((s & j).bit_count()) for j,y in enumerate(table)]
+        beta = sum(a*b for a,b in zip(values, probs))
+        assert beta == (2-F(s & 1)/p)*F(sum(values), N)
+        if s in (2, 6):
+            assert beta == 2*(1-p)
+    assert 6*(1-p)**2 / p >= F(27, 20)

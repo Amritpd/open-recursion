@@ -61,7 +61,13 @@ specified choices. Passing does not imply minimality.
 The [selector family](PROOF.md#5-the-constant-one-attack) extends the
 second maximum to a sequence tending to three. Thus the optimal
 universal row constant for arbitrary stationary pairs lies in $[3,8]$.
-This constant is distinct from the conjectured influence constant.
+A [separate four-token search](reweight.py) repairs all 1,488 failing
+tables by changing the prices. Yet the [five-bit construction](PROOF.md#can-a-different-stationary-pair-repair-the-bound)
+has just one eligible coordinate. Its two forced moments give at least
+$27/20$ and the corresponding lower bound tends to three with more
+selectors. The interval $[3,8]$ therefore still holds with optimized
+stationary prices. This constant is distinct from the conjectured
+influence constant.
 
 The [registered design](../../../prereg/PRE-3109.yaml) also checks the
 recursive construction through all 65,536 inputs at depth two.
@@ -71,12 +77,12 @@ reproduction or priority claim.
 
 ## Verification
 
-- [Rigidity.lean](Rigidity.lean) proves twelve finite lemmas covering
+- [Rigidity.lean](Rigidity.lean) proves thirteen finite lemmas covering
   the row bound, weighted pairing and margin, their numerical
   certificate, competitor estimates using [Discovery.lean](../math005/Discovery.lean),
   strict local minimum comparison, the selector
   range and the gap to three.
-- [Selector.lean](Selector.lean) checks the four-bit example from vertex
+- [Selector.lean](Selector.lean) checks the four- and five-bit examples from vertex
   values by kernel reduction, including edge counts, the positive law,
   signed moments and the exact row violation.
 - [Python tests](../../../tests/test_parallax_math009.py) reproduce the
@@ -94,5 +100,6 @@ with compiled dependencies and Lean 4.19.0 on PATH.
 
 ~~~sh
 python3 audit.py | diff -u panel.json -
+python3 reweight.py  # expected rows "3 48 48" and "4 1440 1440"
 bash check-lean.sh /path/to/mathlib4
 ~~~

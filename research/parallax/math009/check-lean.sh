@@ -17,10 +17,13 @@ export LEAN_PATH="$work:$deps"
 for module in Discovery Rigidity Selector; do
   "$leanbin" -j1 -DElab.async=false -DwarningAsError=true -o "$module.olean" "$module.lean"
 done | tee log
-for theorem in loadCap mask row pairing margin certificate waveVariance waveEdge scale strict selector gap; do
+for theorem in loadCap mask row pairing margin certificate waveVariance waveEdge scale strict selector gap forcedLimit; do
   grep -Fxq "'Rigidity.$theorem' depends on axioms: [propext, Classical.choice, Quot.sound]" log
 done
 for theorem in edges moments obstruction; do
   grep -Fxq "'FourSigns.$theorem' depends on axioms: [propext]" log
 done
-echo 'All fifteen MATH-009 axiom checks passed.'
+for theorem in unique forced; do
+  grep -Fxq "'FiveSigns.$theorem' depends on axioms: [propext]" log
+done
+echo 'All eighteen MATH-009 axiom checks passed.'

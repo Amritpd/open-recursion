@@ -141,6 +141,23 @@ budget on a maximizing row in the direction $\beta_S/|S|$ with the
 appropriate normalization (zero rows give zero). Rescaling yields (2).
 The minimizing law in (2) need not be the stationary law in (1).
 
+**Computing the cost for a fixed predictor.** The split itself can
+be eliminated. For a probability vector $a$ write $a(S)=\sum_{i\in S}a_i$.
+Then the least squared cost for that $h$ is
+
+$$
+\min_a\sum_{S\ne\varnothing}\frac{|S|\widehat h(S)^2}{a(S)} .
+$$
+
+Use zero for $0/0$ and infinity for a nonzero numerator over zero.
+Indeed for nonnegative row norms $b_i$, $(\sum b_i)^2=\min_a\sum b_i^2/a_i$
+by Cauchy with equality at proportional weights (any weights when all
+rows vanish). Minimize jointly over splits and weights. For fixed $a$
+each mask is independent. Cauchy gives the displayed value, attained
+by shares $u_{iS}=a_i\widehat h(S)/a(S)$ on positive-load masks and
+zero elsewhere when the objective is finite. These optimization
+weights are free and need not equal the stationary prices.
+
 **What would improve on counting?** Allocating $\widehat h(S)/|S|$
 to each member gives $K\le\sqrt{n\operatorname{Var}h}$ by Cauchy.
 For $h=f$ this just recovers the elementary dimension scale up to a
@@ -223,6 +240,46 @@ At $n=4$ this is $11/8$. [Selector.lean](Selector.lean) checks the
 four-bit edge counts, law, all signed moments and this failure directly.
 The example refutes a row bound with constant one for arbitrary
 stationary laws. It does not rule out a better choice of law.
+
+### Can a different stationary pair repair the bound?
+
+Sometimes. For the preceding selector put half the price on $y$,
+half on a single bit of $P$ and none on $z$. All occupied masks then
+have load one, so uniform contacts work and $R_i^2\le I_i$.
+An exploratory [four-token search](reweight.py) repaired every table
+with a violation in the two panels. That is 48 three-bit tables and
+1,440 four-bit tables. The search rechecks the signed contact equations
+for each returned witness. It imposes no requirement that all active
+bits receive positive weight.
+
+**A forced failure.** Take $m\ge3$ independent selector signs $z$,
+and two more independent signs $x,y$. Let $B$ be the event $z_1=1$
+except when all selectors are positive. Put
+$f=y\mathbf1_B+x\mathbf1_{B^c}$ and $t=2^{-m}$. The degree is $m+1$
+from the exceptional vertex term. The output is balanced Boolean.
+The $x$ influence is $M=1/2+t$, the $y$ influence is $1/2-t$, and
+each selector influence is at most $1/2$, since a change needs $x\ne y$.
+Thus $x$ alone is active.
+
+The only price is unit mass on $x$. The density
+$2-\mathbf1_{B^c}/M$ is strictly positive, integrates to one and
+implements the contact equation because $D_x f=f\mathbf1_{B^c}$.
+This gives another strict local minimum. Every compatible contact law
+has the same moments through degree $m+1$. In particular the masks
+$\{y\}$ and $\{y,z_1\}$ have zero load and both coefficients equal
+$\Pr(B)=1-M$. These two terms give
+
+$$
+\frac{V^2R_y^2}{M}\ge\frac{6(1-M)^2}{M}
+\ge\max\{27/20,\ 3-18t\}.
+$$
+
+Thus even **choosing the best stationary pair** cannot lower the
+universal constant below three. At five bits the two terms alone
+already give $27/20$. This is a different optimization from (2),
+which allows every balanced contact law. Uniform contacts in (2)
+work well for any balanced Boolean function, since then
+$\beta_S=c_S$.
 
 ## 6. Remaining question
 
