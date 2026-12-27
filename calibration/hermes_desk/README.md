@@ -1,0 +1,154 @@
+# Six agents, one paper trading desk
+
+[Preregistered comparison](../../prereg/PRE-0009.yaml) · [Reported result](../../results/RES-0006.yaml) · [All ballots](votes.jsonl)
+
+Both methods got **12 of 24** decisions right. PARALLAX avoided six false buys
+and missed six valid buys. More importantly, no agent changed its vote when
+the price changed. A numerical check using just the visible exchanges got
+**21 of 24** right.
+
+## Inspect a decision
+
+Run from the repository root with Python 3.12. Replay needs only the standard
+library. Choose a new filename for the interactive report.
+
+```sh
+python -m calibration.hermes_desk.benchmark
+python -m calibration.hermes_desk.view desk.html
+python -m calibration.hermes_desk.probe
+```
+
+Open `desk.html` offline. In **hidden-1**, six agents receive a 4% gain
+through six feeds tracing to exchanges A and B. Four vote BUY. The majority
+buys and PARALLAX waits. Reveal the complete market, then advance to
+**hidden-2**. Exchange C now shows +3.8% instead of +1.2%. The correct
+decision flips even though the agents saw precisely the same inputs.
+These are separate cases. The exercise does not measure waiting time or
+requerying an exchange.
+
+## What was live?
+
+Six separately named, bounded agents made two model calls each per case.
+Each agent chose how to query its assigned synthetic NOVA feed (percentage
+or basis points), received the corresponding figure and chose BUY or WAIT.
+The example uses Hermes Agent 0.19.0's auxiliary inference client with local
+llama.cpp servers. The agents have separate prompts, no cross-case history,
+no view of other ballots and no access to a broker. Each pair of agents
+shares weights. This is not six independent model families.
+
+The harness supplies the venue IDs, writes ballots under six separate
+Live Council identities and calls `council_independence` through the Hermes
+MCP registry. It checks the returned graph against the fixture. Neither
+the model nor MCP discovers or authenticates a venue ID. The host applies
+both decision policies to the same recorded ballots. The agents have
+no arbitrary tools. There are no live quotes, orders or profit estimates.
+
+We used the auxiliary client because these small models fall below the
+full Hermes chat agent's context minimum. Before registration we checked
+local connectivity and decoding with color words. No benchmark votes were
+used to choose the protocol.
+
+## Decision rules
+
+Each row in [cases.json](cases.json) contains a case name, a six-character
+mapping from seats to exchange IDs, and gains for A–F in integer basis
+points over the same minute. Each seat sees only its assigned gain.
+The scoring key uses all six exchange prices, including unseen ones.
+BUY is correct if at least three exchanges gained at least 300 basis points.
+The reference rule favors counting venues by construction. This is a
+synthetic rule-following test, not evidence about market returns.
+
+- Majority buys on at least four of six BUY votes.
+- PARALLAX groups ballots by declared exchange. An exchange supports BUY
+  when strictly more than half its agents buy. Three supporting exchanges
+  trigger BUY. A tie at either level means WAIT. This is a desk-specific
+  use of the graph, separate from the Council's effective observer metric.
+- The two threshold controls change one part of those rules at a time.
+  The numerical control counts each visible exchange once and applies the
+  threshold to its actual gain, bypassing model inference.
+
+| Rule | Correct / 24 | False buys | Missed buys |
+| --- | ---: | ---: | ---: |
+| Majority | 12 | 12 | 0 |
+| PARALLAX | 12 | 6 | 6 |
+| Three raw BUY votes | 12 | 12 | 0 |
+| Four supporting exchanges | 12 | 3 | 9 |
+| Numerical control | 21 | 0 | 3 |
+
+PARALLAX won 6 comparisons, lost 6 and tied 12. It corrected majority in
+copies-3, copies-5, split-6, hidden-1, hidden-4 and hidden-5. It lost in
+copies-6, split-3, split-5, hidden-2, hidden-3 and hidden-6. The last six
+cases form three indistinguishable pairs with opposite keys. The numerical
+control reached the resulting ceiling for a deterministic policy using
+only the visible inputs. Its three misses came from missing venue coverage.
+
+| Model | Seats | Format chosen | Votes | Correct feed calls |
+| --- | --- | --- | --- | ---: |
+| Qwen2.5 0.5B | Quotes, Tape | Percent | 48 BUY | 35/48 |
+| Qwen3 0.6B | Charts, Scanner | Basis points | 48 WAIT | 19/48 |
+| SmolLM2 360M | Momentum, Alerts | Basis points | 48 BUY | 33/48 |
+
+Feed accuracy uses each seat's own price and the 3% cutoff. Model,
+seat and chosen unit are confounded. All 288 calls completed. The two
+policies shared 33,021 input tokens, 816 output tokens and 77.620 seconds
+of summed agent wall time, excluding startup, council writes and MCP.
+The log binds prompts, choices, timings and returned venue IDs by case.
+It permits rescoring. It cannot prove that the model calls took place.
+
+### Separate sensitivity check
+
+After seeing those constant votes, we [registered a follow-up](../../prereg/PRE-0010.yaml).
+Each seat kept its prior display units. We varied gains over 100, 250, 299,
+300, 350 and 500 basis points and ran the vote step with and without
+two labeled examples. Both prompts scored **18/36**. Every seat returned
+the same action across both conditions and all six gains.
+[Diagnostic calls](probe.jsonl) · [Result](../../results/RES-0007.yaml)
+
+This does not isolate a cause. Model capacity, prompt format, grammar and
+greedy decoding all remain candidates. For this task the useful next
+comparison is to compute the threshold directly and ask models to resolve
+uncertain source identities.
+
+## Repeat local inference
+
+Use a fresh virtual environment. The runner checks SHA-256 for the three
+GGUF files against [collect.py](collect.py). Put them under the following
+names in one folder outside the repository.
+
+| Local name | Pinned weights |
+| --- | --- |
+| `qwen.gguf` | [Qwen2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf) |
+| `qwen3.gguf` | [Qwen3 0.6B Q8_0](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/blob/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf) |
+| `smol.gguf` | [SmolLM2 360M Instruct Q8_0](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/blob/593b5a2e04c8f3e4ee880263f93e0bd2901ad47f/smollm2-360m-instruct-q8_0.gguf) |
+
+The reference run used Linux x86-64 and the Ubuntu x64 archive from
+[llama.cpp b6062](https://github.com/ggml-org/llama.cpp/releases/tag/b6062).
+Set SERVER to the absolute path to llama-server and WEIGHTS to the folder
+above. Use free loopback ports 17301–17303. The programs start and stop
+the local servers. Each run uses a temporary Hermes home. Use an
+environment without provider keys or configured fallbacks.
+
+```sh
+python3.12 -m venv /tmp/desk-env
+/tmp/desk-env/bin/python -m pip install 'hermes-agent[mcp]==0.19.0'
+export LD_LIBRARY_PATH="$(dirname "$SERVER")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+timeout 600 /tmp/desk-env/bin/python -m calibration.hermes_desk.collect "$SERVER" "$WEIGHTS" new.jsonl
+python -m calibration.hermes_desk.benchmark new.jsonl
+python -m calibration.hermes_desk.view new.html --votes new.jsonl
+timeout 300 /tmp/desk-env/bin/python -m calibration.hermes_desk.probe --collect "$SERVER" "$WEIGHTS" diagnostic.jsonl
+```
+
+Outputs use exclusive creation. Preserve partial runs if interrupted.
+The replay rejects missing or reordered cases, invalid choices and
+mismatched prompt or source bindings. For the published files, the result
+manifests also pin exact bytes. Inference may vary across environments.
+
+```yaml
+provenance:
+  author: codex-gpt-6
+  requested_by: deep-prasad
+  model_version: GPT-6 (Codex)
+  date: "2026-12-26"
+  limitation_origin: unknown
+  notes: Author-reported synthetic comparison and separate diagnostic. No independent reproduction.
+```

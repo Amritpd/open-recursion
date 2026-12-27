@@ -124,6 +124,9 @@ a conclusion, and see why an objection reopens when someone revises
 the evidence that settled it.
 [Replay a scripted Hermes Agent audit](playground/parallax/live/README.md#replay-the-hermes-demo)
 over MCP. Six reports of a flash trace to just two source records.
+[Inspect six live agents on a synthetic trading desk](calibration/hermes_desk/README.md).
+Majority voting and source-aware aggregation tied at 12/24. Direct
+numerical checks scored 21/24.
 
 ## Check whether a reviewed file changed
 
