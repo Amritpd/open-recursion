@@ -84,19 +84,28 @@ def search(coeff, n):
             candidates[tuple(proposal)] = "star"
     # Parallel comparisons with opposite orientations give a pair loss
     # exactly, even if no pair coefficient is present.
-    unused = set(bits)
-    groups = []
-    for i in bits:
-        if i not in unused:
-            continue
-        unused.remove(i)
-        group = i
-        for j in sorted(unused):
-            if swap_energy(coeff,i,j,1)+swap_energy(coeff,i,j,-1) == 0:
-                group |= j
-                unused.remove(j)
-        groups.append((group,-1 if coeff.get(group,0)<0 else 1))
-    candidates.setdefault(tuple(groups),"fold")
+    # Single-linkage cuts at every observed double-flip loss. Recompute
+    # actual projection loss before ranking, since long paths accumulate error.
+    links = {}
+    for r,i in enumerate(bits):
+        for j in bits[:r]:
+            loss4 = swap_energy(coeff,i,j,1)+swap_energy(coeff,i,j,-1)
+            links.setdefault(loss4,[]).append((i,j))
+    group = {i:i for i in bits}
+    for loss4 in sorted(links):
+        changed = False
+        for i,j in links[loss4]:
+            if group[i] == group[j]:
+                continue
+            merged = group[i] | group[j]
+            for b in bits:
+                if merged & b:
+                    group[b] = merged
+            changed = True
+        if changed:
+            groups = tuple((g,-1 if coeff.get(g,0)<0 else 1)
+                           for g in sorted(set(group.values())))
+            candidates.setdefault(groups,"fold")
     best = eligible = None
     for variables,kind in candidates.items():
         record = assess(coeff,variables)

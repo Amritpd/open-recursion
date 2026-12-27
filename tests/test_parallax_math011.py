@@ -37,6 +37,17 @@ def test_overlapping_width_and_noise():
     c[(1 << 6) | (1 << 7)] = 1
     assert o.star_candidate(c,24) is None
     eligible,best = d.search(c,24)
+    # Two leaves in the SAME star give the product of two latent bits.
+    # This term survives conditioning and raises the true degree to two.
+    assert eligible is None and best["kind"] == "star"
+    assert best["degree"] == 2 and best["omitted"] == 0
+    assert best["captured"] == 18*49 + Q(1,153)
+    # In DIFFERENT stars this extra term involves the two hidden centers
+    # and is removed by conditioning. Only this version meets the width.
+    del c[(1 << 6) | (1 << 7)]
+    c[(1 << 6) | (1 << 9)] = 1
+    assert o.star_candidate(c,24) is None
+    eligible,best = d.search(c,24)
     assert eligible == best and best["kind"] == "star"
     assert best["degree"] == 1 and best["width"] == 18
     assert best["defect"] == 0 and best["omitted"] == 1
@@ -83,3 +94,13 @@ def test_best_disjoint_independent_fibers():
                for p in o.partitions(6) for flip in range(1 << len(p)))
     assert best == Q(5776,3)
     assert best / (sum(v*v for v in f)//64) == Q(361,1110)
+
+
+def test_positive_loss_fold_and_sign_transport():
+    # No pair coefficients. Small discrepancies prevent the exact fold.
+    c = {7:9, 56:-9, 1:1, 8:1}
+    eligible,best = d.search(c,6)
+    assert eligible is None and best["kind"] == "fold"
+    assert set(best["variables"]) == {(7,1),(56,-1)}
+    assert best["captured"] == 162 and best["omitted"] == 2
+    assert best["defect"] == 0
