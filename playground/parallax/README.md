@@ -1,5 +1,9 @@
 # Project PARALLAX · Open NHI
 
+[PARALLAX-025 · Representation discovery](../../calibration/hermes_desk/p025/README.md)
+lets you change the timing of a sensor and watch perfect calibration
+break. Edit the features and compare six roles' private and shared searches.
+
 [PARALLAX-024 · Experimental ontology expansion](../../calibration/hermes_desk/p024/README.md)
 lets you build a new observable, compare eight pairs of predictions
 and replay how six agents contributed to a shared library of rules.
