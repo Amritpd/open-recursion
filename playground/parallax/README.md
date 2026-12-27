@@ -7,6 +7,12 @@ atlas covers a small selection of public records through November 2024.
 It is an editorial reading aid. It does not estimate the number of
 independent witnesses or decide the origin of any phenomenon.
 
+## PARALLAX-020 · Ontological expansion
+
+[Open the synthetic lab notebook](../../calibration/hermes_desk/p020/README.md).
+Infer a hidden state and test it on new preparations. Compare the
+six roles with a symbolic search and inspect the ambiguity controls.
+
 ## PARALLAX-019 · Collective cognitive invariance
 
 [Follow the council](../../calibration/hermes_desk/p019/README.md) across
