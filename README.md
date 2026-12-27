@@ -131,6 +131,10 @@ numerical checks scored 21/24.
 from receipt checks. On faulty feeds with visible sources, a metadata rule
 scored 17/24, numerical majority 15/24 and agent screening 12/24.
 
+[PARALLAX-015](calibration/hermes_desk/p015/README.md) tests whether
+reviewers can qualify for a specific check. All 576 fields fell back to
+metadata. The replay also shows what happened when a choice was forced.
+
 ## Check whether a reviewed file changed
 
 A benchmark header can stay the same while the result changes underneath it.

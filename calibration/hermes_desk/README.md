@@ -10,6 +10,9 @@ the price changed. A numerical check using just the visible exchanges got
 [Next experiment · PARALLAX-014](p014/README.md) moves the arithmetic
 to Python and tests receipt judgments with faulty feeds and hidden sources.
 
+[PARALLAX-015](p015/README.md) assigns timing and cancellation checks from
+separate competence probes, with a forced-choice diagnostic.
+
 ## Inspect a decision
 
 Run from the repository root with Python 3.12. Replay needs only the standard
