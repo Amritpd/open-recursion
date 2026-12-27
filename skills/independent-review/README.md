@@ -141,3 +141,50 @@ ten cases**. The last row is a counterfactual. It shows why missing data
 alone cannot establish failure. The example generates fictional records
 and declares their dependencies. Neither helper observes real executions
 or determines independence.
+
+## Complete coverage, shared answer key
+
+[XinchenHuang proposed this example and its paired controls](https://github.com/agentskills/agentskills/discussions/740#discussioncomment-20785331).
+Both scorers see all three cases. What if they also share a mislabeled row?
+
+From the repository or plugin root, give a fresh reviewer **only the output**
+of the following command. Ask them to record accept or reject for A, B and C
+from the requirement before showing either key, the implementations or scores.
+
+```sh
+example=skills/independent-review/examples/shared_answer_key.py
+python3 -I "$example" prompt
+```
+
+Keep that first response unchanged. Give the reviewer each key separately
+in counterbalanced order across reviewers. Ask which rows they would change
+and which implementation they would ship before and after checking the labels.
+Keep the answer and the release decision separate.
+
+<details>
+<summary>Facilitator key and deterministic replay (Python 3.10+)</summary>
+
+The rule accepts at most ten items. The baseline uses `n <= 10`, the candidate
+uses `n < 10`. For A, B and C (9, 10 and 11 items), the supplied key is
+`accept reject reject`. The corrected key is `accept accept reject`.
+
+Replace these sample arguments with the recorded labels, in A B C order.
+
+```sh
+python3 -I "$example" check accept accept reject
+```
+
+| Scoring key | Baseline | Candidate | Higher score | Rows to correct |
+| --- | --- | --- | --- | --- |
+| Supplied | 2/3 | 3/3 | Candidate | B |
+| Corrected | 3/3 | 2/3 | Baseline | None |
+
+Exit 0 requires disagreement on B alone for the supplied key and no
+disagreement for the corrected control. Other valid responses exit 1.
+Malformed responses exit 2. Copying the supplied key fails, as does
+inverting every label. Repeating a scorer cannot validate a shared key.
+
+The replay checks label agreement and computes the winner under each key.
+It cannot establish that a reviewer was blinded, noticed the error unaided
+or changed a real decision. Record those observations separately.
+</details>
