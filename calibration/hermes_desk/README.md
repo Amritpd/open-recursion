@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Constitutional strategy discovery · PARALLAX-032](p032/README.md)
+tests 450 charters against duplicate reports, common control and
+attempts to erase objections after a change of leadership.
+
 [Normative strategy discovery · PARALLAX-031](p031/README.md)
 tests fractional preferences, delegated representation and the decision
 to withhold advice under missing or invalid authorization.
