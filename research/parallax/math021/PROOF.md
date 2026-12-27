@@ -46,6 +46,9 @@ increases it.
   $b=d$. It gives a nontrivial closed control loop and an advantage
   over all grouped words in two specified involutions. Its response
   as a fraction of variance vanishes as $d$ increases.
+* A nonlinear variant in §7 gives perfect reversal with $BM/V$
+  tending to zero and variance tending to $1/2$. Its high-degree
+  mass prevents a Song–Yue counterexample.
 * A different smooth family has variance bounded below, $R=\Theta(1)$
   and a barrier for every sufficiently local path between two regions
   of positive probability. Moving between opposite magnetizations can
@@ -372,23 +375,107 @@ $\mathbb E H(U_P)\ge\eta V/4$. Thus a cheap initial segment must keep
 a substantial amount of mass reachable. Reachability alone does not
 ensure that a single completion collects it.
 
-## 7. What remains
+## 7. Post-panel counterexample · a half-turn on the same tree
+
+**Does $D\ge\eta V$ force $BM\ge c_\eta V$ for some positive
+$c_\eta$?** This was left open in the first version of this note.
+It is false even at $\eta=1$, with variance tending to $1/2$.
+In fact the round bound in §2 has sharp order even for perfect reversal.
+
+Let $h\ge2$, $N=2^h$, $B=h+1$, $W=\sum_l a_l y_l$ be the
+**unnormalized** votes in §3 and set
+
+$$
+\theta=\pi/(2B),\qquad F=\sin(\theta W).
+$$
+
+Use the unique multilinear expansion of this bounded function on
+the cube. In this section $V,M,d$ refer to $F$. Its mean vanishes
+by reversing all data signs. Gate $B_*$ reads the same path as before.
+The selected leaf has exactly $B$ votes, so the argument of the sine
+changes by $\pm\pi$. Hence $F(Y)=-F(X)$ pointwise and $D=V$.
+
+**Variance and influence.** Conditional on the controls, independence
+of the data gives
+
+$$
+\mathbb E[F^2\mid\text{controls}]
+=\tfrac12(1-\prod_l\cos(\pi a_l/B)).
+$$
+
+Every group of four leaves has two winning leaves,
+one from each pair. The grandparent chooses one of them. The other
+gets exactly one vote. Thus there are $N/4$ factors with $a_l=1$.
+Since $\cos z\le\exp(-z^2/2)$ on $[0,\pi/2)$ by integrating
+$\tan z\ge z$, the absolute product is at most
+$\exp(-\pi^2 N/(8B^2))$. This proves $V\to1/2$.
+
+For every site, the sine is 1-Lipschitz and the unnormalized
+influence of $W$ is at most 3 by §3. Consequently
+$I_i(F)\le\theta^2 I_i(W)\le3\pi^2/(4B^2)$.
+The routing policy still takes $b=B$ compatible rounds. Combining
+the upper bound on influence with §2 gives
+
+$$
+\boxed{D=V,\qquad V\le B^2 M\le3\pi^2/4,\qquad BM/V\to0.}
+$$
+
+Every fixed flip set of size at most $B$ therefore has vanishing
+response, while the routed flip reverses the output everywhere.
+For a numerical scale, at height 16 the 17 reads give $BM\le
+3\pi^2/68<0.436$ while $V>0.499$. This comparison uses the bound on
+$M$, without enumerating that cube.
+
+**A loop can also become nearly invisible.** The word $AB_*AB_*$
+still flips exactly two leaves. Their amplitudes are $B$ and $B-2$,
+so the phase shift modulo $2\pi$ is $\pm2\pi/B$. The loop score
+is at most $\pi^2/B^2$. Thus the same residual action that beat every
+grouped word for the linear readout now gives a vanishing response.
+An observable can suppress the effect of a nontrivial loop.
+
+**Where the degree went.** Freeze the controls. Exactly $N/2$ leaves
+receive votes, one in each sibling pair. All their angles
+$\theta a_l$ lie in $(0,\pi/2]$. In
+$\operatorname{Im}\prod_l(\cos(\theta a_l)+i y_l\sin(\theta a_l))$
+take the mask of all active leaves except one with a single vote.
+Its cardinality $N/2-1$ is odd, so its coefficient is, up to sign,
+$\cos\theta$ times the product of the sines on the mask. This is
+nonzero. Restricting variables cannot increase degree, hence
+$d\ge N/2-1$ and $d^2 M/V^2\ge (N/2-1)^2/(B^2 V)\to\infty$.
+An exponentially small coefficient suffices for this exact degree
+argument. The prefix bound also obstructs approximation by low
+data degree, as follows.
+
+If $G$ is the Walsh projection onto masks with at most $t$ data
+labels and $W_{\rm tail}=\|F-G\|_2^2$, then
+$\sqrt{D(G)}\ge\sqrt V-\sqrt{W_{\rm tail}}$ by the triangle
+inequality. Its maximum influence is at most $M$.
+Using §6 for $G$ gives, for $k\le h$,
+
+$$
+1\le\sqrt{W_{\rm tail}/V}
+ + k\sqrt{M/V} + \sqrt{t2^{-k}}.
+$$
+
+For instance take $k=\lfloor B/16\rfloor$ and
+$t=\lfloor2^{k/2}\rfloor$. Eventually $V\ge1/4$, the middle term is
+at most $\sqrt3\pi/16<1/2$ and the final term tends to zero. Thus
+$\liminf W_{\rm tail}/V\ge1/4$: a constant fraction of the mass
+itself needs exponentially many data labels per mask.
+This is why the linear obstruction and the nonlinear example coexist.
+
+## 8. What remains
 
 [Renormalization](https://www.nobelprize.org/uploads/2018/06/wilson-lecture-2.pdf)
-suggests tracking how a signal survives successive changes of scale.
-Here the concrete operations are the averages $P_{Q_t}$ and grouping
-the Fourier spectrum by level. The tree defeats a constant comparison
-$D\le C BM$. Its normalized response vanishes in the limit. The
-smooth example has nonvanishing normalized response but no such
-amplification with honest read accounting.
+suggests tracking what survives successive changes of scale. Here
+the operations are the averages $P_{Q_k}$ and grouping the Fourier
+spectrum by level. The failed implication in §7 shows that even
+complete decorrelation or reversal at low read cost is insufficient
+by itself to force $BM$ comparable with $V$.
 
-A sharper open test for this approach is whether, for each fixed
-$\eta>0$, there exists $c_\eta>0$ such that under §1
-
-$$
-D\ge\eta V\quad\Longrightarrow\quad BM\ge c_\eta V.
-$$
-
-If this and the existence of a constant relative response at
-$B=O(d^2/V)$ both held universally, they would imply the conjectured
-influence bound. Neither premise is proved here.
+A narrower question for Song–Yue is whether **every** bounded
+degree-$d$ polynomial of positive variance admits a compatible
+schedule with $D\ge\eta V$ and $bB\le C d^2/V$ for universal
+$\eta,C>0$. By §2 that would imply $M\ge(\eta/C)V^2/d^2$.
+The budget now charges the number of sequential rounds as well as
+the sites read. We have no existence proof for such schedules.

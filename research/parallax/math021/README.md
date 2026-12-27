@@ -19,6 +19,14 @@ amplification $D/(BM)$ has order $d$ in the polynomial degree. In a
 compatible schedule with $b$ parallel read rounds it is at most $b$.
 The lower example uses reversible operations.
 
+**Exploratory counterexample in [§7](PROOF.md#7-post-panel-counterexample--a-half-turn-on-the-same-tree).**
+Using a sine of the unnormalized tree votes, one routed flip reverses
+the output on every input. Variance tends to 1/2 and $BM$ tends to
+zero. Even perfect response cannot give a degree-free comparison.
+Here $B^2M$ stays bounded above and below, and a constant fraction
+of variance lies on masks with exponentially many data labels in
+the tree height. This defeats a proposed proof step for Song–Yue.
+
 [Registration](../../../prereg/PRE-3121.yaml) · [Result](../../../results/RES-3122.yaml)
 · [Exact panel](panel.json) · [Proof](PROOF.md)
 
@@ -39,8 +47,7 @@ as the best fixed flip in the previous column.
 The advantage over fixed flips grows, but the variance fraction
 eventually goes to zero. Section 6 rules out a macroscopic shortcut for this routing policy
 when the response is linear in leaf data and the maximum influence
-is negligible compared with variance. The general question in §7
-remains open. In a second, smooth example, a local path must cross a barrier.
+is negligible compared with variance. Section 7 escapes that restriction with a nonlinear readout. In a second, smooth example, a local path must cross a barrier.
 A fully informed intervention changes order $\sqrt n$ signs on average
 to reverse magnetization. A read procedure satisfying §1 needs order
 $n$ reads for a constant response. Neither result refutes Song–Yue.
@@ -62,12 +69,15 @@ include an independent subtree representation, a search over ternary
 homogeneous coefficients, a biased endpoint that breaks a hypothesis,
 and post-panel checks of longer comparisons, the smooth barrier and
 the uniformity of minimal reflection, and the prefix bound for every
-two-character sum and difference on the height-two tree. These are same-author checks.
+two-character sum and difference on the height-two tree. Exploratory
+phase tests check integer shifts and floating-point scores on the
+full cubes at heights two and three, and vote counts and the product
+bound through height 16. These are same-author checks.
 
 [Lean](PathBudget.lean) covers finite norm and aggregation inequalities,
 replay and budget estimates, scalar tree relations, a crossing step,
-and the moment-to-read bound. The [workflow](../../../.github/workflows/parallax-math021-lean.yml)
-pins Lean and Mathlib v4.19.0 and checks 20 declarations with warnings
+the moment-to-read bound and the phase and sign-reversal algebra. The [workflow](../../../.github/workflows/parallax-math021-lean.yml)
+pins Lean and Mathlib v4.19.0 and checks 23 declarations with warnings
 fatal. The probabilistic hypotheses, Walsh calculations, tree
 construction, trigonometric, path and limiting arguments and the
 end-to-end claims are written mathematics.

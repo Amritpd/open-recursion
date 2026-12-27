@@ -16,11 +16,11 @@ export LEAN_PATH="$work:$deps"
 for module in PathBudget; do
   "$leanbin" -j1 -DElab.async=false -DwarningAsError=true -o "$module.olean" "$module.lean"
 done | tee log
-for theorem in Transport.residual Transport.side_bound Transport.pair_energy Transport.levels Transport.aggregate Transport.replay Transport.budget Transport.concentration Transport.tree_step Transport.control_step Transport.loop Transport.amplification Transport.reflection Transport.outer_wells Transport.crossing Transport.threshold_mass Transport.read_moment Transport.read_cost Transport.schedule_gap Transport.limit_moments; do
+for theorem in Transport.residual Transport.side_bound Transport.pair_energy Transport.levels Transport.aggregate Transport.replay Transport.budget Transport.concentration Transport.tree_step Transport.control_step Transport.loop Transport.amplification Transport.reflection Transport.outer_wells Transport.crossing Transport.threshold_mass Transport.read_moment Transport.read_cost Transport.schedule_gap Transport.limit_moments Transport.routed_phase Transport.antipodal Transport.phase_cost; do
   line=$(grep -F "'$theorem' " log)
   case "$line" in
     "'$theorem' does not depend on any axioms"|"'$theorem' depends on axioms: [propext]"|"'$theorem' depends on axioms: [propext, Classical.choice, Quot.sound]") ;;
     *) echo "Unexpected axiom list $line"; exit 1 ;;
   esac
 done
-echo 'All 20 MATH-021 axiom checks passed.'
+echo 'All 23 MATH-021 axiom checks passed.'

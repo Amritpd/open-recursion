@@ -154,6 +154,36 @@ theorem limit_moments (second fourth wave : ℝ) (lo : 1/4 ≤ second)
     (hi : fourth ≤ 1/3) (sine : second-fourth/3 ≤ wave) :
     5/36 ≤ wave := by linarith
 
+/-- The phase change is measured in half turns. -/
+theorem routed_phase (w z B y t : ℝ) (change : w-z = 2*B*y)
+    (scale : 2*t*B = 1) : t*w-t*z = y := by
+  linarith only [congrArg (fun a => t*a) change, congrArg (fun a => a*y) scale]
+
+theorem antipodal (s : Finset I) (p f g : I → ℝ)
+    (opposite : ∀ i ∈ s, g i = -f i) :
+    (∑ i ∈ s, p i * (f i-g i)^2) = 4 * ∑ i ∈ s, p i * (f i)^2 := by
+  rw [mul_sum]
+  refine sum_congr rfl fun i hi => ?_
+  rw [opposite i hi]
+  ring
+
+/-- A Lipschitz readout transfers the unscaled influence cap. -/
+theorem phase_cost (s : Finset I) (p x y f g : I → ℝ) (t B C : ℝ)
+    (nn : ∀ i ∈ s, 0 ≤ p i)
+    (cap : (∑ i ∈ s, p i*(x i-y i)^2) ≤ 12)
+    (lip : ∀ i ∈ s, (f i-g i)^2 ≤ t^2*(x i-y i)^2)
+    (scale : 2*t*B = C) :
+    B^2 * (∑ i ∈ s, p i*(f i-g i)^2) ≤ 3*C^2 := by
+  have h : (∑ i ∈ s, p i*(f i-g i)^2) ≤ t^2*12 := by
+    calc
+      _ ≤ ∑ i ∈ s, t^2*(p i*(x i-y i)^2) := by
+        refine sum_le_sum fun i hi => ?_
+        rw [mul_left_comm]
+        exact mul_le_mul_of_nonneg_left (lip i hi) (nn i hi)
+      _ ≤ _ := by rw [← mul_sum]; exact mul_le_mul_of_nonneg_left cap (sq_nonneg t)
+  rw [← scale]
+  linarith only [mul_le_mul_of_nonneg_left h (sq_nonneg B)]
+
 end Transport
 
 #print axioms Transport.residual
@@ -176,3 +206,6 @@ end Transport
 #print axioms Transport.read_cost
 #print axioms Transport.schedule_gap
 #print axioms Transport.limit_moments
+#print axioms Transport.routed_phase
+#print axioms Transport.antipodal
+#print axioms Transport.phase_cost

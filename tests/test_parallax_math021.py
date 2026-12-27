@@ -162,3 +162,47 @@ def test_post_panel_prefix_reach():
                 assert tail <= Q((s & leaves).bit_count()+(t & leaves).bit_count(), 2**r)
                 excess = score-prefix-tail
                 assert excess <= 0 or excess**2 <= 4*prefix*tail
+
+
+def test_exploratory_phase_full_cube():
+    # Check the half-turn in integers, then compare the real scores and
+    # individual derivatives by direct evaluation, with no Walsh transform.
+    from math import fsum, pi, sin
+    for h in (2, 3):
+        n = 2**h
+        b = h+1
+        raw = [a.value(x, h) for x in range(1 << (2*n-1))]
+        f = [sin(pi*w/(2*b)) for w in raw]
+        assert abs(fsum(f)) < 1e-10
+        def score(gate):
+            return fsum((v-f[gate(x)])**2 for x, v in enumerate(f))/(4*len(f))
+        for x, w in enumerate(raw):
+            y = a.word(x, h, 'B')
+            assert abs(w-raw[y]) == 2*b
+            assert abs(f[x]+f[y]) < 1e-12
+            loop = a.word(x, h, 'ABAB')
+            assert (w-raw[loop]) % (4*b) in (4, 4*b-4)
+        v = fsum(z*z for z in f)/len(f)
+        m = max(score(lambda x: x ^ (1 << i)) for i in range(2*n-1))
+        assert abs(score(lambda x: a.word(x, h, 'B'))-v) < 1e-12
+        assert v <= b*b*m+1e-12 and b*b*m <= 3*pi*pi/4+1e-12
+        assert score(lambda x: a.word(x, h, 'ABAB')) <= pi*pi/b**2+1e-12
+
+
+def test_exploratory_phase_many_scales():
+    # With all switches left, compute votes by starting at every node.
+    from math import cos, exp, pi, prod
+    for h in range(2, 17):
+        n, b = 2**h, h+1
+        votes = [0]*n
+        for i in range(1, n):
+            j = i
+            while j < n:
+                j *= 2
+            votes[j-n] += 1+(i == 1)
+        assert votes.count(1) == n//4 and votes.count(0) == n//2
+        assert max(votes) == b and sum(votes) == n
+        moment = prod(cos(pi*w/b) for w in votes)
+        assert abs(moment) <= exp(-n/(2*b*b))+1e-12
+        if h == 16:
+            assert (1-moment)/2 > 3*pi*pi/(4*b)
