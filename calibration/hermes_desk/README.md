@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Constitutional identifiability · PARALLAX-033](p033/README.md)
+compares six agents' audit plans with the cheapest possible decision
+trees, including cases where better evidence is unavailable.
+
 [Constitutional strategy discovery · PARALLAX-032](p032/README.md)
 tests 450 charters against duplicate reports, common control and
 attempts to erase objections after a change of leadership.
