@@ -1,0 +1,58 @@
+name: parallax-038-inference
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/parallax-038-inference.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'parallax/038-translation-discovery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Prepare the local inference environment
+        if: hashFiles('calibration/hermes_desk/p038/calls.jsonl') == ''
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/b6062 > release.json
+          jq -r '.assets[].name' release.json | grep ubuntu
+          asset=$(jq -er '.assets[] | select(.name == "llama-b6062-bin-ubuntu-x64.zip") | .browser_download_url' release.json)
+          curl -fsSL --retry 3 -o llama.zip "$asset"
+          digest=$(jq -r '.assets[] | select(.name == "llama-b6062-bin-ubuntu-x64.zip") | .digest' release.json)
+          if [[ "$digest" == sha256:* ]]; then
+            echo "${digest#sha256:}  llama.zip" | sha256sum -c -
+          fi
+          sha256sum llama.zip
+          unzip -q llama.zip -d llama
+          test -n "$(find llama -name llama-server -type f -print -quit)"
+          python -m pip install -q 'hermes-agent[mcp]==0.19.0'
+          mkdir weights
+          curl -fsSL --retry 3 -o weights/qwen.gguf 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf'
+          curl -fsSL --retry 3 -o weights/qwen3.gguf 'https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf'
+          curl -fsSL --retry 3 -o weights/smol.gguf 'https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/resolve/593b5a2e04c8f3e4ee880263f93e0bd2901ad47f/smollm2-360m-instruct-q8_0.gguf'
+      - name: Run the frozen synthetic panel
+        if: hashFiles('calibration/hermes_desk/p038/calls.jsonl') == ''
+        run: |
+          set -euo pipefail
+          export SERVER=$(find "$RUNNER_TEMP/llama" -name llama-server -type f -print -quit)
+          chmod +x "$SERVER"
+          export LD_LIBRARY_PATH="$(dirname "$SERVER")"
+          wrapper="$RUNNER_TEMP/launch"
+          printf '%s\n' '#!/bin/sh' 'exec "$SERVER" "$@" -c 2048 -b 256 -ub 256' > "$wrapper"
+          chmod +x "$wrapper"
+          timeout 1200 python -m calibration.hermes_desk.p038.collect "$wrapper" "$RUNNER_TEMP/weights" "$RUNNER_TEMP/calls.jsonl" 2> "$RUNNER_TEMP/server.log" || {
+            tail -50 "$RUNNER_TEMP/server.log"
+            exit 1
+          }
+          sha256sum "$RUNNER_TEMP/calls.jsonl"
