@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Active representation disambiguation · PARALLAX-026](p026/README.md)
+asks the six roles to buy experiments that separate competing decoders.
+Replay both branches of each choice and check the minimum price in Lean.
+
 [Representation discovery · PARALLAX-025](p025/README.md) asks the six
 roles to build coordinates from raw signals. Replay 378 proposals and
 inspect the counterexamples they shared before the test instruments opened.

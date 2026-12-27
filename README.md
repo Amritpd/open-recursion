@@ -140,6 +140,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-026](calibration/hermes_desk/p026/README.md) asks which
+experiment is worth buying when four decoders fit every observation.
+Try both answers and compare your cost with the Lean-verified minimum.
+
 [PARALLAX-025](calibration/hermes_desk/p025/README.md) asks six agents to
 invent a two-bit description of a six-pin instrument. Shift one clock
 and test which features still identify the hidden mode.
