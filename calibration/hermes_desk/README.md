@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Epistemic metacognition · PARALLAX-042](p042/README.md) tests whether practice
+helps the six roles decide when to rely on their own answer, consult
+an adviser, run an independent experiment or abstain.
+
 [Sovereign belief revision · PARALLAX-041](p041/README.md) asks whether
 the six roles can request advice, benefit from a correct suggestion and
 resist a misleading one when the answer format changes.
