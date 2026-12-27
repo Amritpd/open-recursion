@@ -479,3 +479,6 @@ schedule with $D\ge\eta V$ and $bB\le C d^2/V$ for universal
 $\eta,C>0$. By §2 that would imply $M\ge(\eta/C)V^2/d^2$.
 The budget now charges the number of sequential rounds as well as
 the sites read. We have no existence proof for such schedules.
+
+[Follow-up](COLLECTIVE.md) proves equivalence with Song–Yue, gives a
+fixed flip for each compatible schedule and studies parallel loops.

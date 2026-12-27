@@ -30,6 +30,35 @@ the tree height. This defeats a proposed proof step for Song–Yue.
 [Registration](../../../prereg/PRE-3121.yaml) · [Result](../../../results/RES-3122.yaml)
 · [Exact panel](panel.json) · [Proof](PROOF.md)
 
+## Collective loops and fixed flips
+
+[The follow-up proof](COLLECTIVE.md) compares any compatible schedule
+with one fixed flip. Write $B_j$ for expected new reads in round $j$.
+Some fixed flip scores at least $D/4$ using at most
+$\lceil(\sum_j\sqrt{B_j})^2\rceil$ sites, at most $\lceil bB\rceil$.
+The schedule question in §8 of the original proof is equivalent to
+Song–Yue. The existence of such witnesses remains open.
+
+On the sine tree a single root loop becomes invisible in the limit.
+At intermediate scales, parallel loops can move a constant share of
+variance. At height 16 these are **bound calculations** for a score
+of at least $3/32$, with one pair of leaf flips per block.
+
+| Subtree height | Blocks | Rounds | Reads |
+|---:|---:|---:|---:|
+| 3 | 73 | 3 | 511 |
+| 5 | 19 | 5 | 209 |
+| 9 | 5 | 9 | 95 |
+
+[Registration](../../../prereg/PRE-3421.yaml) · [Result](../../../results/RES-3421.yaml)
+· [Panel](collective.json) · [Lean](Collective.lean)
+
+The [new checks](../../../tests/test_parallax_math021_collective.py)
+include a separate five-bit attack using 6,560 nonzero coefficient
+vectors, a comparison at equal reads and a failure when freshness is
+dropped. The numerical experiment uses all inputs for heights two and
+three. The crossover limit is a written derivation.
+
 ## A reversible example
 
 A reads and flips the root control. B follows the switches and flips
@@ -58,7 +87,8 @@ From the repository root with Python 3.12 and assertions enabled,
 
 ~~~sh
 python3 research/parallax/math021/audit.py | diff -u research/parallax/math021/panel.json -
-python3 -m pytest tests/test_parallax_math021.py -q
+python3 research/parallax/math021/collective.py | diff -u research/parallax/math021/collective.json -
+python3 -m pytest tests/test_parallax_math021*.py -q
 bash research/parallax/math021/check-lean.sh /path/to/clean/mathlib4
 ~~~
 
@@ -77,7 +107,13 @@ bound through height 16. These are same-author checks.
 [Lean](PathBudget.lean) covers finite norm and aggregation inequalities,
 replay and budget estimates, scalar tree relations, a crossing step,
 the moment-to-read bound and the phase and sign-reversal algebra. The [workflow](../../../.github/workflows/parallax-math021-lean.yml)
-pins Lean and Mathlib v4.19.0 and checks 23 declarations with warnings
+pins Lean and Mathlib v4.19.0 and checks 35 declarations with warnings
 fatal. The probabilistic hypotheses, Walsh calculations, tree
 construction, trigonometric, path and limiting arguments and the
 end-to-end claims are written mathematics.
+
+The 12 added Lean lemmas include the finite filter and rounding
+argument, conditional on the response and expected-subflip estimates,
+product attenuation and cost inequalities. The coupling argument,
+probability calculations, block geometry, trigonometric estimates and
+limit remain written proofs.
