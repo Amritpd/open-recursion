@@ -7,6 +7,11 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Evidence integration and belief revision · PARALLAX-040](p040/README.md)
+tests whether the roles retain corrections after an aid is removed.
+The 720-call panel publishes pooled results only. A separate group
+view relies on public readings.
+
 [Active translation discovery · PARALLAX-039](p039/README.md)
 lets six roles choose diagnostic tests on new instruments, then checks
 whether they can act on the evidence. Try a different test in the replay.
