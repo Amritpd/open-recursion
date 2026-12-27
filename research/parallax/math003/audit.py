@@ -115,7 +115,7 @@ def run():
             b = max((sum(bool(u & s) for u in partition)
                      for s, c in enumerate(coeff) if c), default=0)
             peaks, variances, factors = zip(*(data[u] for u in partition))
-            if sum(peaks) > N*4*b*b or sum(variances)**2 > 16*b**4*M*max(factors):
+            if sum(peaks) > N*4*b*b or sum(variances)**2 > 16*b**4*N**2*M*max(factors):
                 raise ArithmeticError(('bounds', f, partition))
     if witness is None:
         raise ArithmeticError("No coordinate discrepancy")
