@@ -108,3 +108,71 @@ def test_private_rescore():
         rows = p.play(driver)
         report = score.release(rows, sum(x.calls for x in rows))
         assert not any(k in json.dumps(report) for k in (*p.SEATS, "seat", "choices", "forecasts"))
+
+
+def test_public_accounting():
+    from calibration.hermes_desk.p045.published import validate
+    data = json.loads((score.HERE/"pooled.json").read_text())
+    matrix, oracle = validate(data)
+    assert len(matrix) == 18 and len(oracle) == 6
+    assert not any(k in json.dumps(data) for k in (*p.SEATS, "seat", "choices", "forecasts"))
+
+
+@pytest.mark.parametrize("error", ("role", "forecast", "bool", "family", "call",
+                                    "pair", "net", "extra", "execution", "target"))
+def test_reject_invalid_report(error):
+    from calibration.hermes_desk.p045.published import validate
+    data = json.loads((score.HERE/"pooled.json").read_text())
+    x = data["arms"]["errors"]["expand"]
+    if error == "role":
+        data["by_role"] = []
+    elif error == "forecast":
+        x["outputs"] = []
+    elif error == "bool":
+        x["expanded"] = True
+    elif error == "family":
+        x["family"] = 37
+    elif error == "call":
+        data["calls"] = 791
+    elif error == "pair":
+        x["both"] = 19
+    elif error == "net":
+        x["lost"] += 1
+    elif error == "extra":
+        data["arms"]["unregistered"] = {}
+    elif error == "execution":
+        data["arms"]["rows"]["conflict"]["executed"] = 1
+    else:
+        data["reference"]["ambiguous"] = 1
+    with pytest.raises(ValueError):
+        validate(data)
+
+
+def test_answer_language_and_execution_gate():
+    # Post-collection diagnostic. Check the actual emitted grammar strings
+    # and the joint score on each unique rule, including every lag variant.
+    seen = set()
+    for c in p.cases():
+        gold = p.target(c)
+        def checked(model, messages, grammar):
+            result, tokens = solve(model, messages, grammar)
+            if "[01]" in grammar:
+                assert grammar == "root ::= " + " ".join(["[01]"] * 8)
+                assert re.fullmatch("[01]{8}", result)
+            else:
+                labels = [json.loads(t) for t in grammar.removeprefix("root ::= ").split(" | ")]
+                assert labels == list(p.CHOICES) and result in labels
+            return result, tokens
+        r = p.run(c, checked)
+        assert r.choices == (gold,)*3
+        seen.add(gold)
+    assert seen == set(p.CHOICES)
+
+    rows = p.play(solve)
+    def one_wrong(row):
+        changed = {k: str(1-int(v[0])) + v[1:] for k,v in row.forecasts.items()}
+        return replace(row, forecasts=changed)
+    report = score.pool([one_wrong(r) for r in rows], 792)
+    assert sum(report["reference"].values()) == 0
+    for arm in report["arms"].values():
+        assert all(cell["exact"] == 36 and cell["executed"] == 0 for cell in arm.values())

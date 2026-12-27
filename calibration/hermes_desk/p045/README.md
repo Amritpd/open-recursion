@@ -6,6 +6,71 @@
 evidence can rule out both. Does the smallest adequate change require
 a different belief, different wiring, or a new state variable?
 
+## Result · H-0045 refuted on this panel
+
+[Pooled counts](pooled.json) · [Result](../../../results/RES-0045.yaml) · [Replay](Published.lean) · [Run](https://github.com/DeepNeuron/open-recursion/actions/runs/52177444069)
+
+**The raw view solved 15 of 108 mirrored pairs.** Nine were ambiguous
+and six were inconsistent. No unique rule was selected correctly under
+both labelings. The best constant answer solves 18 pairs. Both parts
+of the preregistered criterion failed.
+
+| View | Family / 216 | Exact / 216 | Both / 108 | Joint / 144 | Gained | Lost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Raw rows | 38 | 38 | 15 | 0 | 0 | 0 |
+| Output strings | 36 | 36 | 12 | 0 | 4 | 6 |
+| Error counts | 39 | 39 | 13 | 0 | 5 | 4 |
+
+Family counts credit the right kind of change even if the wrong program
+in that family was selected. Exact requires the right program or the
+right diagnostic answer. Both requires exact answers in both orientations.
+Joint also requires the agent's entire eight-bit forecast on unique
+cases. Gains and losses are paired differences in exact answers relative
+to raw rows. The errors view gained five answers and lost four. It
+solved two fewer mirrored pairs.
+
+| Class | Raw | Strings | Errors | Raw both | Strings both | Errors both |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Keep | 3 | 6 | 6 | 0 | 0 | 0 |
+| Revise | 3 | 4 | 5 | 0 | 0 | 0 |
+| Restructure | 0 | 0 | 0 | 0 | 0 | 0 |
+| Expand | 0 | 0 | 0 | 0 | 0 | 0 |
+| Ambiguous | 20 | 14 | 16 | 9 | 6 | 7 |
+| Conflict | 12 | 12 | 12 | 6 | 6 | 6 |
+
+The first three columns count exact choices out of 36 per class.
+The last three count complete pairs out of 18. For instance, the
+three correct raw revisions each failed under the opposite labeling.
+
+| View | True expansions / 36 | Exact lag rule / 36 | False expansions / 180 | Expansion on ties / 36 | Expansion on conflicts / 36 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Raw rows | 0 | 0 | 0 | 0 | 0 |
+| Output strings | 0 | 0 | 0 | 0 | 0 |
+| Error counts | 0 | 0 | 0 | 0 | 0 |
+
+**No view ever selected a memory rule.** Zero false expansions therefore
+provide no evidence of selective restraint. In the supplied-rule control
+only 2/144 eight-bit forecasts were exact (one revision and one
+restructuring). A single incorrect bit fails that test. There is no
+published per-bit accuracy. The selection and execution failures prevent
+attributing this result to a specific inability to reason about state.
+Fixed response words, prompt comprehension and exact string generation
+are possible explanations. The label swap changes the sensor names,
+while the vocabulary and order of the answer menu stay fixed.
+
+A post-collection scripted check exercised all ten answer strings,
+including the four lag rules, against the emitted grammar. The solver
+recovered all 216 decisions and all 144 predictions from the displayed
+information. Flipping one forecast bit per case left decisions intact
+and reduced joint successes to zero. These checks test the harness.
+They cannot establish how easily a particular model emits each string.
+
+The [collection workflow](https://github.com/DeepNeuron/open-recursion/blob/cb672a999747506de9e4e33cdce13ec37f6a057e/.github/workflows/parallax-045-inference.yml)
+completed 823 calls and 138,849 prompt plus completion tokens. It
+uploaded no artifacts and was retired after the run. The public Lean
+check reconstructs the answer key, tests the mirror pairing, bounds
+constant responses and checks pooled accounting and the decision rule.
+
 ## One instrument, six decisions
 
 Each instrument starts with a belief that its output copies one of two

@@ -8,8 +8,8 @@ the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
 [Ontological rupture · PARALLAX-045](p045/README.md)
-tests when a new belief, a new wiring rule or a bit of memory is needed
-to explain the same number of failures.
+found that the six roles solved **15 of 108** mirrored pairs from raw records. All 15 involved
+ambiguous or conflicting evidence. No role selected a memory rule.
 
 [Causal epistemic repair · PARALLAX-044](p044/README.md)
 found that supplying the action raised correct purchases and answers

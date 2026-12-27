@@ -148,8 +148,8 @@ Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
 [PARALLAX-045](calibration/hermes_desk/p045/README.md)
-tests when a new belief, a new wiring rule or a bit of memory is needed
-to explain the same number of failures.
+found that the six roles solved **15 of 108** mirrored pairs from raw records. All 15 involved
+ambiguous or conflicting evidence. No role selected a memory rule.
 
 [PARALLAX-044](calibration/hermes_desk/p044/README.md)
 found that supplying the action raised correct purchases and answers
