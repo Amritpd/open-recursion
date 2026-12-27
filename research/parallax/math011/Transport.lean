@@ -114,8 +114,8 @@ theorem signal (v c : ℝ) (vbound : 1/68 - 1/68^2 ≤ v)
 
 /-- Numeric constants for the disjoint-product obstruction. V is the
 variance and T is total influence on independent edge variables. -/
-theorem vanishing (k V T W : ℝ) (hk : 1 ≤ k) (hv : 1/70 ≤ V) (ht : T ≤ 1/17)
-    (charge : k*W ≤ 18/17*V + 3/8*T) : W ≤ 3*V/k := by
+theorem vanishing (k V T W : ℝ) (hk : 1 ≤ k) (hv : 1/70 ≤ V) (ht : T ≤ 1/51)
+    (charge : k*W ≤ 2*V + 5/8*T) : W ≤ 3*V/k := by
   apply (le_div_iff₀ (by linarith : 0 < k)).mpr
   linarith
 
@@ -128,6 +128,19 @@ theorem rates (k : ℝ) (hk : 1 ≤ k) :
     linarith
   · apply (div_le_div_iff₀ (by linarith : 0 < 17*k^2-2*k+1) (by linarith : 0 < 4*k)).mpr
     linarith [sq_nonneg (k-1)]
+
+/-- The two parts need not remain orthogonal after projection. -/
+theorem crossTerm (s : Finset I) (a b : I → ℝ) :
+    ∑ i ∈ s, (a i+b i)^2 ≤ 2*(∑ i ∈ s, (a i)^2) + 2*(∑ i ∈ s, (b i)^2) := by
+  rw [mul_sum, mul_sum, ← sum_add_distrib]
+  refine sum_le_sum fun i _ => ?_
+  linarith only [sq_nonneg (a i-b i)]
+
+theorem combine (V T W A B k : ℝ) (hk : 1 ≤ k) (hv : 1/70 ≤ V) (ht : T ≤ 1/51)
+    (first : k*A ≤ V+T/16) (second : k*B ≤ T/4) (mix : W ≤ 2*A+2*B) :
+    W ≤ 3*V/k := by
+  apply vanishing k V T W hk hv ht
+  linarith only [first,second,mul_le_mul_of_nonneg_left mix (by linarith : 0 ≤ k)]
 
 end Orbit
 #print axioms Orbit.parallel
@@ -145,3 +158,5 @@ end Orbit
 
 #print axioms Orbit.vanishing
 #print axioms Orbit.rates
+#print axioms Orbit.crossTerm
+#print axioms Orbit.combine

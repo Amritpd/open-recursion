@@ -21,6 +21,14 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Check orbit search and record artifact hashes
+        run: |
+          cd research/parallax/math011
+          sha256sum audit.py orbits.py panel.json discovery.py
+          python3 audit.py | diff -u panel.json -
+          cd ../../..
+          python3 -m pip install -r tools/requirements.txt
+          python3 -m pytest tests/test_parallax_math011.py -q
       - name: Install pinned Lean and Mathlib imports
         run: |
           set -euo pipefail

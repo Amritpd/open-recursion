@@ -16,7 +16,7 @@ export LEAN_PATH="$work:$deps"
 for module in Loops Transport; do
   "$leanbin" -j1 -DElab.async=false -DwarningAsError=true -o "$module.olean" "$module.lean"
 done | tee log
-for theorem in Orbit.parallel Orbit.fold Orbit.pathPoint Orbit.path Orbit.negative Orbit.discard Orbit.pivot Orbit.privateRow Orbit.transfer Orbit.sparse Orbit.leak Orbit.signal Orbit.vanishing Orbit.rates; do
+for theorem in Orbit.parallel Orbit.fold Orbit.pathPoint Orbit.path Orbit.negative Orbit.discard Orbit.pivot Orbit.privateRow Orbit.transfer Orbit.sparse Orbit.leak Orbit.signal Orbit.vanishing Orbit.rates Orbit.crossTerm Orbit.combine; do
   line=$(grep -F "'$theorem' " log)
   case "$line" in
     "'$theorem' does not depend on any axioms"|"'$theorem' depends on axioms: [propext]"|"'$theorem' depends on axioms: [propext, Classical.choice, Quot.sound]") ;;
@@ -30,4 +30,4 @@ for theorem in Loops.conjugate Loops.closed Loops.action Loops.flat; do
     *) echo "Unexpected axiom list $line"; exit 1 ;;
   esac
 done
-echo 'All eighteen MATH-011 axiom checks passed.'
+echo 'All twenty MATH-011 axiom checks passed.'
