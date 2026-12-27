@@ -147,6 +147,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-041](calibration/hermes_desk/p041/README.md) asks whether
+the six roles can request advice, benefit from a correct suggestion and
+resist a misleading one when the answer format changes.
+
 [PARALLAX-040](calibration/hermes_desk/p040/README.md) asks whether a
 correction sticks after help disappears. A temporary list of compatible
 mappings yielded 28 correct revisions out of 90, compared with one after

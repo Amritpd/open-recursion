@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Sovereign belief revision · PARALLAX-041](p041/README.md) asks whether
+the six roles can request advice, benefit from a correct suggestion and
+resist a misleading one when the answer format changes.
+
 [Evidence integration and belief revision · PARALLAX-040](p040/README.md)
 tests whether the roles retain corrections after an aid is removed.
 The 720-call panel publishes pooled results only. A separate group
