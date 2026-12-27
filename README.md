@@ -140,6 +140,10 @@ over MCP. Six reports of a flash trace to just two source records.
 Majority voting and source-aware aggregation tied at 12/24. Direct
 numerical checks scored 21/24.
 
+[PARALLAX-032](calibration/hermes_desk/p032/README.md) asks when
+four votes represent one sponsor. Hold the ballots fixed, change who
+controls them and follow a minority objection through a change of chair.
+
 [PARALLAX-031](calibration/hermes_desk/p031/README.md) asks whose
 preferences should count when efficient strategies disagree. Change
 a human or AI mandate and inspect the exact shares and missing input.
