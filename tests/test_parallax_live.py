@@ -156,7 +156,51 @@ def test_retry_history_grades_travel_with_each_total(capsys):
         "attempts: 2 | missing reports: 1",
         "usage-history-unavailable-unknown | searches: at least 1 | history: unavailable | "
         "attempts: unknown | missing reports: unknown",
+        "usage-history-wrong-task | searches: at least 1 | history: unavailable | "
+        "attempts: unknown | missing reports: unknown",
+        "usage-history-wrong-task-nonzero | searches: at least 1 | history: unavailable | "
+        "attempts: unknown | missing reports: unknown",
     ]
+
+
+@pytest.mark.parametrize("searches", [0, 7])
+def test_retry_key_swap_excludes_other_tasks_usage(searches):
+    from playground.parallax.live.check_retry import assess
+
+    first = {"op": "apply", "idempotency_key": "A", "usage": {"search": searches} if searches else {}}
+    retry = {"op": "retry", "idempotency_key": "A", "usage": {"search": 1}}
+    paired = assess([first, retry], history_available=True)
+    assert paired["reported"] == {"search": searches + 1}
+    assert paired["interpretation"] == "exact"
+
+    swapped = dict(retry, idempotency_key="B")
+    assert assess([first, swapped], history_available=True) == assess([swapped])
+
+
+def test_retry_checks_every_attempt_and_every_unit():
+    from playground.parallax.live.check_retry import assess
+
+    steps = [
+        {"op": "apply", "idempotency_key": "B", "usage": {"search": 2}},
+        {"op": "retry", "idempotency_key": "A", "usage": {"tokens": 300, "search": 7}},
+        {"op": "retry", "idempotency_key": "B", "usage": {"search": 1}},
+    ]
+    for available in (True, False):
+        row = assess(steps, history_available=available)
+        assert row["reported"] == {"search": 3}
+        assert row["attempts"] is None and row["unreported"] is None
+        assert row["interpretation"] == "lower bound"
+
+
+def test_retry_mixed_or_invalid_keys_cannot_establish_history():
+    from playground.parallax.live.check_retry import assess
+
+    first = {"op": "apply", "usage": {"search": 7}}
+    retry = {"op": "retry", "usage": {"search": 1}}
+    for left, right in [({}, {"idempotency_key": "B"}), ({"idempotency_key": "A"}, {}),
+                        ({"idempotency_key": ""}, {"idempotency_key": ""}),
+                        ({"idempotency_key": True}, {"idempotency_key": 1})]:
+        assert assess([first | left, retry | right], history_available=True) == assess([retry])
 
 
 def test_retry_totals_require_explicit_history_and_an_initial_attempt():

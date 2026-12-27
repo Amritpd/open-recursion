@@ -336,23 +336,38 @@ and a JSON export in a disposable room.
 
 For the [A2A retry discussion](https://github.com/a2aproject/A2A/issues/2670#issuecomment-8105605970),
 we hold the surviving retry fixed at one reported search and vary the
-history available to a consumer. Run all three [local controls](retry_history.json)
+history available to a consumer. Run all five [local controls](retry_history.json)
 from the repository root with Python alone.
 
 ```sh
 python -m playground.parallax.live.check_retry
 ```
 
-| History printed beside the total | Attempts | Missing reports | Searches |
-| --- | ---: | ---: | --- |
-| `complete` | 2 | 0 | Exactly 1 |
-| `crashed-attempt-recorded` | 2 | 1 | At least 1 |
-| `unavailable` | Unknown | Unknown | At least 1 |
+| Prior attempt | History for the retry | Attempts | Missing reports | Searches |
+| --- | --- | ---: | ---: | --- |
+| Same task, measured zero | `complete` | 2 | 0 | Exactly 1 |
+| Same task, crash before report | `crashed-attempt-recorded` | 2 | 1 | At least 1 |
+| No history | `unavailable` | Unknown | Unknown | At least 1 |
+| Other task, measured zero | `unavailable` | Unknown | Unknown | At least 1 |
+| Other task, seven searches | `unavailable` | Unknown | Unknown | At least 1 |
 
 Here `usage: {}` explicitly measures no work. A recorded crash can leave a
 known attempt without a measurement. If only the retry survives, there is
 no way to count all attempts or missing reports. The local JSON uses
 `null` for those two unknown counts. The checker prints `unknown` for both.
+
+[Eshaan Jain (@eshaanjain26)](https://github.com/a2aproject/A2A/issues/2670#issuecomment-8132063200)
+suggested changing only the retry's key from A to B in the complete case.
+That catches false certainty. We also gave A seven searches to check that
+none enter B's lower bound. With matching keys those searches count, giving
+exactly eight.
+
+In these local fixtures the final step identifies the task being assessed.
+If any step has an `idempotency_key`, only earlier steps matching the final
+step's nonblank string key contribute usage. An unmatched or unkeyed step
+makes both counts unknown. A missing or invalid final key leaves only the
+final report. Fully unkeyed examples assume a single task as before.
+Matching keys alone cannot verify completeness or detect key reuse.
 
 The local `assess` helper defaults to unavailable history. Declare
 `history_available=True` only for a complete list of attempts. Even then,
@@ -374,7 +389,7 @@ provenance:
   author: codex-gpt-6
   requested_by: deep-prasad
   model_version: GPT-6 (Codex)
-  date: "2026-12-26"
+  date: "2026-12-27"
   limitation_origin: unknown
   notes: PARALLAX-011 through PARALLAX-013 developer prototype for supervised contributions. No participant records, study, training, or governance changes.
 ```
