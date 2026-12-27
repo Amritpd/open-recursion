@@ -2,7 +2,7 @@ name: parallax-042-inference
 
 on:
   pull_request:
-    types: [opened]
+    types: [synchronize]
     paths:
       - '.github/workflows/parallax-042-inference.yml'
 
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   collect:
-    if: github.run_attempt == 1 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'parallax/042-epistemic-metacognition'
+    if: github.event.before == '6f7227859891aaa0d91eb03bf2a51f87272c4767' && github.run_attempt == 1 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'parallax/042-epistemic-metacognition'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -26,14 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          curl -fsSL --retry 3 https://api.github.com/repos/ggml-org/llama.cpp/releases/tags/b6062 > release.json
-          jq -r '.assets[].name' release.json | grep ubuntu
-          asset=$(jq -er '.assets[] | select(.name == "llama-b6062-bin-ubuntu-x64.zip") | .browser_download_url' release.json)
-          curl -fsSL --retry 3 -o llama.zip "$asset"
-          digest=$(jq -r '.assets[] | select(.name == "llama-b6062-bin-ubuntu-x64.zip") | .digest' release.json)
-          if [[ "$digest" == sha256:* ]]; then
-            echo "${digest#sha256:}  llama.zip" | sha256sum -c -
-          fi
+          curl -fsSL --retry 4 -o llama.zip https://github.com/ggml-org/llama.cpp/releases/download/b6062/llama-b6062-bin-ubuntu-x64.zip
           echo "60b45c227a66f21a8d073512f0f9b2462fd96c5588fe2a9ec1b7316e68afbe0e  llama.zip" | sha256sum -c -
           unzip -q llama.zip -d llama
           test -n "$(find llama -name llama-server -type f -print -quit)"
