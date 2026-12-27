@@ -19,12 +19,12 @@ export LEAN_PATH="$work:$deps"
 if [[ ${2:-} == --small ]]; then
   sed -i '1cimport Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic\nimport Mathlib.Algebra.MvPolynomial.CommRing\nimport Mathlib.Algebra.MvPolynomial.Degrees\nimport Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.Tactic.Ring' AaronsonAmbainis/Defs.lean
 fi
-for f in AaronsonAmbainis/{Defs,Statements,DetDefs,DetBij/{Basic,Identity,Perm,Bijection}} Accounting Local Walk Butterfly Compare Witness Fixture; do
+for f in AaronsonAmbainis/{Defs,Statements,DetDefs,DetBij/{Basic,Identity,Perm,Bijection}} Accounting Local Walk Stack Endpoint Butterfly Compare Witness Fixture; do
   echo "Checking $f"
   lean -j1 -o "$f.olean" "$f.lean"
 done | tee log
 if grep -E 'sorryAx|uses .sorry.|^.*error:' log; then exit 1; fi
-for thm in Butterfly.constructive reference candidate concrete legalWings Butterfly.walk Butterfly.repair_law; do
+for thm in Butterfly.constructive reference candidate concrete legalWings Butterfly.walk Butterfly.repair_law Butterfly.Stack.preserve Butterfly.Stack.collision Butterfly.walkToPSI; do
   grep -Fqx "'$thm' depends on axioms: [propext, Classical.choice, Quot.sound]" log
 done
 bash "$here/negative.sh"

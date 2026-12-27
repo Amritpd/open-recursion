@@ -70,8 +70,22 @@ period of $f=R\circ B$ at the start $s$. Reflection gives
 $R(f^i(s))=f^{p-i}(s)$. An odd period would give a blue fixed point.
 The midpoint is a different red fixed point. [Local.lean](Local.lean)
 checks both delicate bit operations, including the target tag when
-the two target bits coincide. The assembly of these local rules and
-the stack into the full Python transition system is argued here by hand.
+the two target bits coincide. [Stack.lean](Stack.lean)
+proves that push, pop, enter and leave form a fixed-point-free involution
+on their phase data, preserve each column's load and transport arbitrary
+rowwise second-step conditions. For a collision it proves the same laws
+at a given pair of equal intermediate rows. The top of the stack is
+written first in Lean and last in Python.
+
+[Endpoint.lean](Endpoint.lean) shows that first marks must be empty at a
+layered stop. Each agreement then needs a second mark. No wing has such
+a mark and each column has the required bound. The theorem
+`walkToPSI` links the actual orbit to the desired permutation **given**
+a finite state space with the two matchings and a classification of the
+other red stops. For Python, the assembly into a finite state space,
+the selection of the first eligible positions, the matching laws across
+all branches and the classification of stops are justified by the written
+argument above. The Lean interface leaves those obligations explicit.
 
 ## 2. Why the general Lean proof works
 

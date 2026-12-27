@@ -41,6 +41,8 @@ assert steps == 333
 | Same statement as PSI | [Compare.lean](Compare.lean) checks the upstream term and our result against one type. The two extra upstream premises are discarded by our term. |
 | Alternation terminates given two valid matchings | [Walk.lean](Walk.lean), with an explicit half-period bound |
 | Local wing and over-budget rules | [Local.lean](Local.lean), finite Boolean proofs |
+| Stack and collision rules | [Stack.lean](Stack.lean) proves reversal, absence of fixed points, conservation of marks and transport of row constraints |
+| Stopped walk gives the PSI conditions | [Endpoint.lean](Endpoint.lean) proves the endpoint implication and the conditional link to the orbit |
 | Actual 333-step output | [emit.py](emit.py) exports the permutation and inverse. [Witness.lean](Witness.lean) checks the exact table at the PSI contract. A negative control replaces it with the identity. |
 | Other Python outputs | [Separate exhaustive oracle](challenge.py), recorded below |
 
