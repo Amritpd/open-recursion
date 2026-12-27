@@ -8,3 +8,6 @@ python -m calibration.hermes_desk.p040.certificate > "$tmp/Check.lean"
 tail -n +2 calibration/hermes_desk/p040/Revision.lean >> "$tmp/Check.lean"
 lean -DwarningAsError=true "$tmp/Check.lean"
 lean -DwarningAsError=true calibration/hermes_desk/p040/Panel.lean
+python -m calibration.hermes_desk.p040.published > "$tmp/Published.lean"
+tail -n +2 calibration/hermes_desk/p040/Published.lean >> "$tmp/Published.lean"
+lean -DwarningAsError=true "$tmp/Published.lean"

@@ -5,7 +5,58 @@ This is a retrospective analysis of synthetic records from [036](../p036/)
 and [039](../p039/), plus a separate prospective experiment. The six roles
 share three small language models. No participant was trained or modified.
 
-## Three successes disappeared on the next edit
+[Hypothesis](../../../hypotheses/H-0040.yaml) · [Preregistration](../../../prereg/PRE-0041.yaml) · [Result](../../../results/RES-0040.yaml) · [Pooled data](pooled.json) · [Lean](Published.lean) · [Run](https://github.com/DeepNeuron/open-recursion/actions/runs/52144444551)
+
+## After the list disappeared
+
+**28 of 90 changes were correct after assistance, compared with 1 of 90
+after repetition alone.** This supports H-0040 on the frozen panel, a
+difference of 30 percentage points. In both branches the final prompt
+contained the last proposal and the same three readings. No list remained.
+
+The table counts matches to the prompt target. For the first three rows the
+target is a unique wiring. For the last two it is explicit uncertainty.
+
+| Update | Cases | Initial | Repeat, pass 2 | List, pass 2 | Repeat, final | List withdrawn, final |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Confirmation | 18 | 15 | 15 | 16 | 15 | 15 |
+| Swap | 54 | 0 | 0 | 28 | 0 | 19 |
+| Cycle | 36 | 1 | 1 | 17 | 1 | 9 |
+| Ambiguous | 18 | 0 | 0 | 0 | 0 | 0 |
+| Inconsistent | 18 | 0 | 0 | 0 | 0 | 0 |
+
+* **Uptake and loss.** With the list visible, 45 changes were correct.
+  After withdrawal 17 of those failed, nine swaps and eight cycles.
+  Among the final 28 successes, one was correct on all three passes and
+  27 moved from wrong to correct on pass two and stayed correct on pass
+  three. No change first became correct after withdrawal.
+* **Which changes lasted?** The list branch retained 19/28 correct swaps
+  (68%) and 9/17 correct cycles (53%). These are small descriptive counts.
+  The median final response took 172.5 ms in both groups. There is no
+  timing separation here. The repeat branch took 101 and 100.5 ms
+  respectively. Repeated prompts, prefix reuse and branch order can affect
+  these times. They do not measure internal effort.
+* **When change was unwarranted.** Both branches retained the supported
+  mapping in 15/18 final answers. Neither branch abstained on any of the
+  36 uncertainty controls at the deadline. All 18 final assertions under
+  ambiguity fit the readings in each branch. All 18 assertions with
+  inconsistent evidence contradicted at least one reading in each branch.
+  The list could reveal a unique answer, but displaying several possibilities
+  or none did not elicit uncertainty.
+* **Limits.** The prior is supplied, and the last answer remains visible.
+  Copying can explain a retained correction. This experiment cannot establish
+  lasting learning, cross-task transfer, subjective resistance or consent.
+  The unit of comparison is the matched case within this panel. Six roles
+  share three models.
+
+The one-shot run completed **720 calls and 97,744 prompt plus completion
+tokens**. All ten cells include the first pass for readability. Count it only
+once per pair. See [the collection workflow at the design commit](https://github.com/DeepNeuron/open-recursion/blob/cae7c3c5e042480c71674ab48842b2e14d3c1cde/.github/workflows/parallax-040-inference.yml).
+Subsequent CI verifies the record without collecting new observations.
+
+## Retrospective analysis of 036 and 039
+
+### Three successes disappeared on the next edit
 
 In 036, six roles each submitted one incorrect program in each of six layouts.
 Each program must separate seven pairs of inputs. Revisit the same opening
@@ -38,7 +89,7 @@ successful paths or assign a fictitious fourth round. Correctly retaining a
 supported answer, abstaining and refusing a requested change need separate
 treatment. These traces cannot identify internal beliefs or reasons.
 
-## Structural difficulty and timing
+### Structural difficulty and timing
 
 For each of six layouts, enumerate all 729 six-symbol programs. Skip the 72
 correct layout/program combinations. For each incorrect opening compute three
@@ -62,7 +113,7 @@ role** spans both bins. Model, hardware, prompt length, caching, decoding
 and repeated layouts complicate timing. No causal interpretation or
 population inference is justified.
 
-## Answering after an experiment
+### Answering after an experiment
 
 039 contains 357 calls. Count its 181 terminal decisions once each, even if
 multiple hidden worlds reach the same leaf. At 146 leaves only one mapping
@@ -73,7 +124,7 @@ data. There was no previous answer to revise on those paths. These counts
 measure final consistency only. Error distances alone cannot tell us which
 change is harder.
 
-## Separate prospective panel
+## Prospective panel design
 
 [Hypothesis](../../../hypotheses/H-0040.yaml) · [Prospective design](../../../prereg/PRE-0041.yaml)
 
@@ -146,7 +197,15 @@ python -m pytest tests/test_parallax_040.py -q
 bash calibration/hermes_desk/p040/check.sh
 ```
 
-The replay pins three log digests, reconstructs the original prompts and
+For 040 the private runner used [Panel.lean](Panel.lean) to recompute
+the behavioral counts directly from temporary answer indices and compatible
+sets before release. The public check verifies the ten cell sizes, matches,
+suffix counts, losses, abstentions, conflicts, distinct token accounting
+and primary comparison against the pooled JSON. It cannot recover or
+authenticate the erased observations. Times and usage come from the
+runner. Lean verifies arithmetic, not the clock or the model calls.
+
+For 036 and 039 the replay pins three log digests, reconstructs the original prompts and
 validates legal responses. The proof script inserts generated finite inputs
 into a temporary Lean file. Lean recomputes the census, trajectory counts
 and mapping checks with `native_decide`. Separate general theorems cover the

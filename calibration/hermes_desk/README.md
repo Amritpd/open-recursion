@@ -8,8 +8,9 @@ the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
 [Evidence integration and belief revision · PARALLAX-040](p040/README.md)
-measures missed corrections, reversals and collateral errors in archived
-trials. A separate group view relies only on public readings.
+tests whether the roles retain corrections after an aid is removed.
+The 720-call panel publishes pooled results only. A separate group
+view relies on public readings.
 
 [Active translation discovery · PARALLAX-039](p039/README.md)
 lets six roles choose diagnostic tests on new instruments, then checks

@@ -186,3 +186,36 @@ def test_group_page_contains_only_public_evidence():
     assert all(s.lower() not in page.lower() for s in h.SEATS)
     assert all(x not in page for x in ("__DATA__", "median_ms", "const data=", "tokens"))
     assert "default-src 'none'" in page and "fetch(" not in page
+
+
+def test_published_budget_and_disclosure():
+    from calibration.hermes_desk.p040 import published
+    panel = json.loads((h.HERE / "pooled.json").read_text())
+    cells = published.validate(panel)
+    assert panel["calls"] == 720 and len(cells) == 10
+    assert not any(seat in json.dumps(panel) for seat in h.SEATS)
+    repeat, assisted, tokens = published.totals(cells)
+    assert 0 <= repeat <= 90 and 0 <= assisted <= 90
+    assert tokens == sum(sum(r["tokens"]) for r in cells.values()) - sum(
+        r["tokens"][0] for k, r in cells.items() if k.endswith("/repeat"))
+
+
+@pytest.mark.parametrize("damage", ["extra", "usage", "shared", "missing", "budget", "suffix"])
+def test_invalid_aggregate_refused(damage):
+    from calibration.hermes_desk.p040 import published
+    panel = json.loads((h.HERE / "pooled.json").read_text())
+    r = panel["conditions"]["cycle/list"]
+    if damage == "extra":
+        r["private"] = []
+    elif damage == "usage":
+        r["tokens"][2] = -1
+    elif damage == "shared":
+        r["median_ms"][0] += 1
+    elif damage == "missing":
+        del panel["conditions"]["confirm/repeat"]
+    elif damage == "budget":
+        panel["calls"] += 144
+    elif damage == "suffix":
+        r["suffix_start"][0] += 1
+    with pytest.raises(ValueError):
+        published.validate(panel)
