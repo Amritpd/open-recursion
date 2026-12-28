@@ -57,3 +57,28 @@ def test_teach_registration():
     src = Path(p.__file__)
     pre = yaml.safe_load((src.parents[4]/"prereg/PRE-5747.yaml").read_text())
     assert hashlib.sha256(src.read_bytes()).hexdigest() == pre["evaluation_data_sha256"]
+
+
+def test_transport_and_failure(tmp_path, monkeypatch):
+    import contextlib
+    from calibration.hermes_desk.p047.teachback import collect as c
+    monkeypatch.setattr(c, "inference", lambda *a: contextlib.nullcontext("local"))
+    def offline(*args):
+        raise RuntimeError("hidden example")
+    monkeypatch.setattr(c, "request", offline)
+    with pytest.raises(RuntimeError):
+        c.collect(None, None, tmp_path)
+    assert json.loads((tmp_path/"failure.json").read_text()) == dict(
+        completed=0, stage="teacher", category="RuntimeError")
+    def answer(url, model, messages, grammar):
+        return dict(model=model, choices=[dict(finish_reason="stop",
+                    message=dict(content="DE" if grammar else "hidden example"))],
+                    usage=dict(prompt_tokens=20, completion_tokens=2))
+    monkeypatch.setattr(c, "request", answer)
+    monkeypatch.setattr(c, "audit", lambda a, b: p.margins(a, b)[0])
+    c.collect(None, None, tmp_path)
+    public = (tmp_path/"aggregate.json").read_text()
+    assert "hidden" not in public and json.loads(public)["calls"] == 210
+    assert len(json.loads((tmp_path/"cards.json").read_text())) == 6
+    pre = yaml.safe_load((Path(p.__file__).parents[4]/"prereg/PRE-6747.yaml").read_text())
+    assert hashlib.sha256(Path(p.__file__).read_bytes()).hexdigest() == pre["evaluation_data_sha256"]

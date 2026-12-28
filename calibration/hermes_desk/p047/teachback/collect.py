@@ -1,8 +1,6 @@
 """Isolated CPU inference and private rescoring of the synthetic listening test."""
 from contextlib import ExitStack
-from importlib.metadata import version
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -28,50 +26,66 @@ def audit(cards, records):
     return data
 
 
+def request(url, model, messages, grammar):
+    from urllib.request import Request, urlopen
+    payload = dict(model=model, messages=messages, temperature=0, seed=73,
+                   max_tokens=16 if grammar else 192, stream=False)
+    if grammar:
+        payload["grammar"] = grammar
+    req = Request(url + "/chat/completions", data=json.dumps(payload).encode(),
+                  headers={"Content-Type": "application/json"})
+    with urlopen(req, timeout=300) as response:
+        return json.load(response)
+
+
 def collect(server, weights, dest):
-    from agent.auxiliary_client import call_llm
-    with ExitStack() as stack:
-        active = url = None
-        tokens = calls = capped = 0
+    stage = "setup"
+    calls = tokens = capped = 0
+    active = url = None
+    try:
+        with ExitStack() as stack:
+            def ask(model, messages, grammar):
+                nonlocal active, url, calls, tokens, capped, stage
+                if active != model:
+                    stage = "server"
+                    stack.close()
+                    url = stack.enter_context(inference(server, weights, model, 19547))
+                    active = model
+                stage = "listener" if grammar else "teacher"
+                result = request(url, model, messages, grammar)
+                stage = "format"
+                choice, = result["choices"]
+                allowed = ("stop",) if grammar else ("stop", "length")
+                if result["model"] != model or choice["finish_reason"] not in allowed:
+                    raise ValueError()
+                stage = "usage"
+                used = result["usage"]["prompt_tokens"] + result["usage"]["completion_tokens"]
+                if type(used) is not int or not 0 < used <= 2048:
+                    raise ValueError()
+                calls += 1
+                tokens += used
+                capped += int(choice["finish_reason"] == "length")
+                stage = "answer"
+                return choice["message"]["content"] or ""
 
-        def ask(model, messages, grammar):
-            nonlocal active, url, tokens, calls, capped
-            if active != model:
-                stack.close()
-                url = stack.enter_context(inference(server, weights, model, 19547))
-                active = model
-            extra = {"seed": 73}
-            if grammar:
-                extra["grammar"] = grammar
-            result = call_llm(provider="custom", model=model, base_url=url, api_key="local",
-                              messages=messages, temperature=0, max_tokens=16 if grammar else 192,
-                              timeout=120, extra_body=extra)
-            choice, = result.choices
-            allowed = ("stop",) if grammar else ("stop", "length")
-            if result.model != model or choice.finish_reason not in allowed:
-                raise ValueError("unexpected completion")
-            used = result.usage.prompt_tokens + result.usage.completion_tokens
-            if type(used) is not int or not 0 < used <= 2048:
-                raise ValueError("usage")
-            calls += 1
-            tokens += used
-            capped += int(choice.finish_reason == "length")
-            return choice.message.content or ""
-
-        cards, rows = p.run(ask)
-    if calls != p.CALLS:
-        raise ValueError("call count")
-    report = audit(cards, rows)
-    report.update(calls=calls, tokens=tokens, capped=capped)
-    # Only cleaned teaching material for private human reading. No listener answers.
-    packet = [[cards[i][k] for k in (1, 2)] for i in range(6)]
-    (dest/"cards.json").write_text(json.dumps(packet))
-    (dest/"aggregate.json").write_text(json.dumps(report))
+            cards, rows = p.run(ask)
+            stage = "shutdown"
+        stage = "size"
+        if calls != p.CALLS:
+            raise ValueError()
+        stage = "scoring"
+        report = audit(cards, rows)
+        report.update(calls=calls, tokens=tokens, capped=capped)
+        stage = "write"
+        packet = [[cards[i][k] for k in (1, 2)] for i in range(6)]
+        (dest/"cards.json").write_text(json.dumps(packet))
+        (dest/"aggregate.json").write_text(json.dumps(report))
+    except Exception as exc:
+        # No prompts, completions, identifiers or exception messages in logs.
+        (dest/"failure.json").write_text(json.dumps(dict(
+            stage=stage, category=type(exc).__name__, completed=calls)))
+        raise
 
 
 if __name__ == "__main__":
-    if version("hermes-agent") != "0.19.0":
-        raise ValueError("wrong version")
-    with tempfile.TemporaryDirectory() as home:
-        os.environ["HERMES_HOME"] = home
-        collect(*map(Path, sys.argv[1:]))
+    collect(*map(Path, sys.argv[1:]))

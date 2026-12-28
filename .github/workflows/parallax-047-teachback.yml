@@ -2,7 +2,7 @@ name: parallax-047-teachback
 
 on:
   pull_request:
-    types: [opened]
+    types: [synchronize]
     paths:
       - '.github/workflows/parallax-047-teachback.yml'
 
@@ -61,6 +61,7 @@ jobs:
           trap 'rm -rf "$tmp"' EXIT
           export TMPDIR="$tmp"
           timeout 1800 python -m calibration.hermes_desk.p047.teachback.collect "$wrapper" "$RUNNER_TEMP/weights" "$tmp" >/dev/null 2>&1 || {
+            if test -f "$tmp/failure.json"; then jq -c '{stage,category,completed}' "$tmp/failure.json"; fi
             echo "Panel incomplete or private verification failed. No release."
             exit 1
           }
