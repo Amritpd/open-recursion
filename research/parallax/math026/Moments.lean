@@ -1,5 +1,6 @@
 /- The moment test uses even set partitions, independently of audit.py.
-   Linear entries are repaired numerators. Others are original seed entries. -/
+   Linear entries are repaired numerators. Others are original seed entries.
+   All terms share denominator 10^8 * 441^21 after applying scale. -/
 namespace Moments
 set_option maxRecDepth 12000
 set_option maxHeartbeats 12000000

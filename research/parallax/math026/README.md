@@ -55,7 +55,9 @@ bash research/parallax/math026/check-lean.sh /path/to/clean/mathlib4
 * [Moments.lean](Moments.lean) checks the three repaired coefficient
   lists, both moment equations via even set partitions, weighted
   degree budgets and top terms, and the sign disagreement. The
-  Python tests bind the lists to the exact repaired seeds.
+  Python tests bind the lists to the exact repaired seeds. They also
+  recompute the peak by flipping all 18 active sites of a block and
+  integrating the other 440 blocks under conditional binomial laws.
 * [Compensation.lean](Compensation.lean) proves the real quadratic
   bound, signed interval implication, projection adjustment and
   local energy identity. The script checks reported axioms with
