@@ -121,3 +121,71 @@ end Layers
 #print axioms Layers.lower_energy
 #print axioms Layers.lower_influence
 #print axioms Layers.ratios
+
+/- Exploratory strengthening. The six weights bound all odd degree-11
+   responses that have the required signs. The replacement has degree 13. -/
+namespace Layers
+set_option maxRecDepth 16000
+set_option maxHeartbeats 8000000
+def signDen : Nat := 16245555253714869390129246925311959745102457170482329457313952409037632812494794783659267203756384821123481600000
+def preserve (x : Nat) : Parts :=
+  (386733407429241368320372737363316927813946121809471029020879070723885837970461844449526877215069025424961011650 * x^1 +
+    999055231260687473731263561983139508931244404006793343213466618097741705204672986895418748355837759769 * x^5 +
+    75684301416370115738490752697697161649038404151008611621548404091487449251274831390595143252 * x^9 +
+    297002579906189264962372926552004162283571834506908393745813401882939485908166529 * x^13,
+   36388077522341348601432488419157506962723117906646327693391400382107903685169339866688870003877391008556539 * x^3 +
+    12194832362611551268146222230125220539001155814310476270948288522974224120689819102059343626740862 * x^7 +
+    236406662221276623715512745798742053354010946921549180941524623842298652607863155999799 * x^11)
+def weightDen : Nat := 30881868807447690936874016615732309652746240
+/-- Absolute node, negative node flag, negative weight flag, absolute numerator. -/
+def nodes : List (Nat × Bool × Bool × Nat) := [
+  (197, true, false, 268631352143189472301203060949464934429837650),
+  (441, true, false, 7998090914198314344799770869520089433136512),
+  (133, true, true, 330416979333649409047822678236469004524492050),
+  (259, true, true, 105294198182072923621044125201914343824740693),
+  (381, false, true, 33856600716030532884619179672082149300120555),
+  (415, true, true, 28311199763203828386467966530983147736224000)]
+
+def sameSign (x : Nat) : Bool :=
+  let u := preserve x
+  let v := old x
+  (u.1 > u.2 && v.1 > v.2 || u.1 < u.2 && v.1 < v.2) &&
+  size u ≤ signDen && 4 * size v * signDen ≤ 5 * size u * oldDen &&
+  1000 * size (sub (times oldDen u) (times signDen v)) < 135 * signDen * oldDen
+
+theorem signs : (rows 441).all (fun t => sameSign t.1) = true := by decide +kernel
+
+theorem sign_fixed : zero (sub (times oldDen (slope preserve))
+    (times signDen (slope old))) = true := by decide +kernel
+
+theorem endpoint : zero (sub (preserve 441) (0,signDen)) = true ∧
+    zero (sub (candidate 441) (newDen,0)) = true ∧
+    zero (sub (old 441) (0,oldDen)) = true := by decide +kernel
+
+theorem sign_ratio : checkRatio preserve 117 signDen 8046 8047 = true := by decide +kernel
+
+def exactMoment (j : Nat) : Bool :=
+  let u := total (nodes.map fun t =>
+    let v := t.2.2.2 * t.1^j
+    if t.2.1 == t.2.2.1 then (v,0) else (0,v))
+  zero (sub (times (2^440) u) (weightDen * moment (j+1), 0))
+
+theorem quadrature : [1,3,5,7,9,11].all exactMoment = true := by decide +kernel
+
+theorem node_signs : nodes.all (fun t =>
+    let v := old t.1
+    if t.2.1 then decide (v.1 < v.2) else decide (v.1 > v.2)) = true := by
+  decide +kernel
+
+theorem positive_cap :
+    ((nodes.map fun t => if t.2.2.1 then 0 else t.2.2.2).sum) < 9*weightDen := by
+  decide +kernel
+
+end Layers
+#print axioms Layers.signs
+#print axioms Layers.sign_fixed
+#print axioms Layers.endpoint
+#print axioms Layers.sign_ratio
+#print axioms Layers.quadrature
+#print axioms Layers.node_signs
+#print axioms Layers.positive_cap

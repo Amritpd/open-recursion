@@ -16,11 +16,11 @@ export LEAN_PATH="$work:$deps"
 for module in Layers Stability; do
   "$leanbin" -j1 -DElab.async=false -DwarningAsError=true -o "$module.olean" "$module.lean"
 done | tee log
-for theorem in Layers.normalization Layers.box Layers.fixed Layers.aligned Layers.tight Layers.kkt Layers.lower_energy Layers.lower_influence Layers.ratios Stability.dual Stability.minimum Stability.clipped Stability.support Stability.selector Stability.angular Stability.floor_degree Stability.ratio Stability.dual_sign; do
+for theorem in Layers.normalization Layers.box Layers.fixed Layers.aligned Layers.tight Layers.kkt Layers.lower_energy Layers.lower_influence Layers.ratios Layers.signs Layers.sign_fixed Layers.endpoint Layers.sign_ratio Layers.quadrature Layers.node_signs Layers.positive_cap Stability.dual Stability.minimum Stability.clipped Stability.support Stability.selector Stability.angular Stability.floor_degree Stability.ratio Stability.dual_sign; do
   line=$(grep -F "'$theorem' " log)
   case "$line" in
     "'$theorem' does not depend on any axioms"|"'$theorem' depends on axioms: [propext]"|"'$theorem' depends on axioms: [propext, Classical.choice, Quot.sound]") ;;
     *) echo "Unexpected axiom list $line"; exit 1 ;;
   esac
 done
-echo 'All 18 MATH-025 axiom checks passed.'
+echo 'All 25 MATH-025 axiom checks passed.'

@@ -126,3 +126,21 @@ def test_nonsymmetric_angular_probe():
         d = max(m.bit_count() for m, c in enumerate(coeff) if c)
         bias = [sum(f(x)*row(x)[i] for x in cube)/256 for i in range(3)]
         assert sum(abs(y)*k for y, k in zip(bias, (2, 2, 3))) <= d
+
+
+def test_all_input_sign_certificate():
+    spec2 = importlib.util.spec_from_file_location('tail_signs', ROOT/'math025/signs.py')
+    signs = importlib.util.module_from_spec(spec2)
+    spec2.loader.exec_module(signs)
+    result = signs.run()
+    assert result['first_moment_cap'] < 9 < result['required']
+    assert result['replacement']['degree'] == 117
+    assert 80 < result['replacement']['ratio'] < 81
+    weights = signs.separator()
+    # Same quadrature in the independent Krawtchouk basis.
+    for j in range(1, 12, 2):
+        assert sum(w*a.kraw(x, j) for w, x in zip(weights, signs.NODES)) == (441 if j == 1 else 0)
+    p = signs.table()
+    for x in a.GRID:
+        assert a.BASE[x]*p[x] > 0
+        assert abs(p[x]-a.BASE[x]) < Q(135, 1000)

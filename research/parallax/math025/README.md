@@ -27,6 +27,7 @@ open.
 |---|---:|---:|---:|:---:|
 | Original | 189 | 1.02749% | 209.98 | Yes |
 | Five-contact polynomial | 99 | 1.02332% | 57.61 | Yes |
+| Preserve all output signs | 117 | 1.02564% | 80.47 | Yes |
 | Rescaled degree-11 wave | 99 | 1.23632% | 57.73 | Yes |
 | Least tail at original degree | 189 | 0.88750% | 209.78 | Yes |
 | Clip overshoots | 3969 | 0.47362% | 97360.37 | No |
@@ -36,6 +37,13 @@ The small change in tail share hides a large change in *where*
 that weight can occur. The first replacement needs only eleven
 logical signs per monomial. We minimize tail variance at each
 logical cap. We do not claim the minimum possible ratio.
+
+**An important distinction.** The degree-99 replacement preserves
+the loop reversal but changes the output sign on a tiny set of
+inputs, including complete alignment. Requiring agreement on every
+input raises the minimum degree among decoded readouts to 117.
+The [additional sign test](PROOF.md#6-what-if-the-sign-on-every-input-matters)
+gives a witness with worst absolute error below 0.135.
 
 ## Why the rare inputs matter
 
@@ -65,6 +73,7 @@ From the repository root, using Python 3.12 with assertions enabled,
 
 ~~~sh
 python3 research/parallax/math025/audit.py | diff -u research/parallax/math025/panel.json -
+python3 research/parallax/math025/signs.py
 python3 -m pytest tests/test_parallax_math025.py -q
 bash research/parallax/math025/check-lean.sh /path/to/clean/mathlib4
 ~~~
@@ -72,11 +81,11 @@ bash research/parallax/math025/check-lean.sh /path/to/clean/mathlib4
 [Layers.lean](Layers.lean) checks the explicit monomial witness by
 kernel reduction on integer layer sums. This includes boundedness,
 the first moment, positive contacts and stationarity, energy and
-influence comparisons, and both ratio intervals. [Stability.lean](Stability.lean)
+influence comparisons, ratio intervals and the extra sign certificates. [Stability.lean](Stability.lean)
 checks the finite optimality and clipping inequalities, support and
 channel algebra, degree and ratio implications, and a sign bound
 used in the limiting argument. The [workflow](../../../.github/workflows/parallax-math025-lean.yml)
-pins Lean and Mathlib 4.19.0 and checks 18 declarations.
+pins Lean and Mathlib 4.19.0 and checks 25 declarations.
 
 Identifying these sums with cube observables, the symmetry reduction,
 the physical encoding, the angular density and Bernstein arguments,

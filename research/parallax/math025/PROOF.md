@@ -274,3 +274,57 @@ piece at frequency nine allows a bounded degree-six observable
 equal to that piece to have a ninth harmonic. There is no degree-six
 Bernstein certificate for that curve. This is a failure of the proof
 step, not a disproof of a stronger floor on the matched class.
+
+## 6. What if the sign on every input matters?
+
+This stricter question arose after the registered comparison.
+The optimal degree-99 repair differs in sign from the original
+with probability about $2.10\cdot10^{-10}$. In particular it returns
+$+1$ where the original returns $-1$ at $S=441$. ABAB reverses each
+output individually, which does not guarantee agreement between
+the two readouts.
+
+**The minimum physical degree among decoded readouts increases to
+117** if we also preserve the original output sign everywhere.
+The following proof does not assume that a competitor is symmetric.
+
+### Lower certificate
+
+Odd projection and permutation averaging preserve the band, the
+box and sign agreement since the reference is odd and symmetric.
+If logical degree were at most 12, the resulting $p(S)$ would be odd
+of degree at most 11. At each of the six signed nodes
+$$
+t=(-197,-441,-133,-259,381,-415)
+$$
+the reference is strictly positive, so $0\le p(t_i)\le1$.
+Choose weights $w_i$ solving
+$\sum_i w_i t_i^j=\mathbb E[S^{j+1}]$ for $j=1,3,5,7,9,11$.
+The system is invertible by the Vandermonde formula in the distinct
+squares after removing the nonzero factors $t_i$. The first two
+weights are positive, the other four negative. The sum of the
+positive weights is $8.95766525\ldots<9$. Linearity gives
+$$
+\mathbb E[S p(S)]=\sum_i w_i p(t_i)\le w_1+w_2<9<b,
+$$
+a contradiction. The argument even allows zero outputs at these
+six nodes.
+
+### Upper certificate
+
+Solve for an odd polynomial of degree at most 13 with the original
+moment $b$, value one at $65,-439,-441$, and value
+$4 f_{21}(t)/5$ at $131,-259,-383$. These seven linear equations
+give a rational witness. On every layer its magnitude lies between
+$0.8|f_{21}|$ and one, its sign is correct and its absolute error
+is less than 0.135. The aligned endpoints match exactly. The physical
+ratio is $80.467631\ldots$ and the tail share is $1.0256404\ldots\%$.
+
+A floating-point linear program suggested the nodes and contacts.
+[signs.py](signs.py) reconstructs them using exact linear systems,
+independently of that solver. [Layers.lean](Layers.lean) checks the
+six quadrature moments, node signs and positive weight cap, along with
+the degree-13 monomial witness's projection, output bounds, sign,
+error, endpoints and ratio interval. The bridge to arbitrary logical
+functions is the written argument above. We claim minimum degree,
+without claiming best uniform error or ratio at that degree.
