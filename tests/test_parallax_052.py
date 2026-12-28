@@ -140,3 +140,59 @@ def test_transport(tmp_path,monkeypatch,fail):
         assert next(cases,None) is None
         assert json.loads((tmp_path/"aggregate.json").read_text()) == score.pool(
             fixture(lambda c:2 if c.arm & 4 else oracle(c)))[0]
+
+
+def test_public_margins():
+    from copy import deepcopy
+    from calibration.hermes_desk.p052 import replay
+    rng = random.Random(428)
+    for fn in (oracle,lambda c:3,lambda c:0,lambda c:rng.randrange(4)):
+        data,_ = score.pool(fixture(fn))
+        assert sum("fits observed" in line for line in replay.claims(data)) == 8
+    for patch in ({"calls":959},{"private":[]},{"tokens":True},{"dual":[]},{"cells":[]}):
+        with pytest.raises(ValueError):
+            list(replay.claims({**data,**patch}))
+    for field in ("valid","cue_switch","perfect","first_symbol"):
+        bad = deepcopy(data)
+        bad["cells"][0][field] = 49
+        with pytest.raises(ValueError):
+            list(replay.claims(bad))
+    mat = data["contrasts"]["placement"][1]
+    mat[0] -= 1
+    mat[1] += 1
+    with pytest.raises(ValueError):
+        list(replay.claims(data))
+
+
+@pytest.mark.skipif(not shutil.which("lean"),reason="separate Lean job")
+def test_lean_detects_false_claim(tmp_path):
+    import subprocess
+    from calibration.hermes_desk.p052 import replay
+    source = [(score.HERE/f).read_text() for f in ("Apparatus.lean","Release.lean")]
+    for i,fn in enumerate((lambda c:oracle(c)^int(not c.arm&2),
+                           lambda c:oracle(c)^int(bool(c.arm&2)),
+                           lambda c:oracle(c) if c.arm&2 else 2)):
+        d,_ = score.pool(fixture(fn))
+        source.extend(line.replace("namespace Apparatus.Release",
+                                   f"namespace Example{i}\nopen Apparatus Apparatus.Release")
+                      .replace("end Apparatus.Release",f"end Example{i}") for line in replay.claims(d))
+    path = tmp_path/"Check.lean"
+    path.write_text("\n".join(source))
+    subprocess.run(["lean","-j1",str(path)],check=True,timeout=180)
+    wrong = path.read_text().replace("= .supports","= .refutes")
+    assert wrong != path.read_text()
+    path.write_text(wrong)
+    bad = subprocess.run(["lean","-j1",str(path)],capture_output=True,text=True,timeout=180)
+    assert bad.returncode != 0 and "verdict" in bad.stdout and "refutes" in bad.stdout
+
+
+def test_registered_release():
+    from calibration.hermes_desk.p052 import replay
+    root = score.HERE.parents[2]
+    record = yaml.safe_load((root/"results/RES-5752.yaml").read_text())
+    d = json.loads((score.HERE/"pooled.json").read_text())
+    assert record["prereg"] == "PRE-5752"
+    assert score.decision(d["contrasts"]["placement"][1])[-1] == record["outcome"]
+    assert any("= ."+record["outcome"]+" " in line for line in replay.claims(d))
+    for item in record["reproduction"]["artifacts"]:
+        assert hashlib.sha256((root/item["path"]).read_bytes()).hexdigest() == item["sha256"]
