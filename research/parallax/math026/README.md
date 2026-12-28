@@ -11,11 +11,18 @@ provenance:
 
 # PARALLAX-MATH-026 — Microscopic Bypass and Cross-Scale Compensation
 
-**The degree gap narrows from 70–99 to 70–91.** The degree-99
+**The degree gap narrows from 70–99 to 78–91.** The degree-99
 minimum in [MATH-025](../math025/README.md) applies to readouts
 of the 441 decoded signs alone. A single extra bit per block lets
 the correction depend on how those signs were realized. The extra
 bit has a physical Fourier cost, included below.
+
+**[MATH-026B](FLOOR.md)** adds the lower bound after the initial
+70–91 result. A five-node interpolation test forces a large
+order-eleven coefficient. Biasing the microscopic branches bounds
+the same coefficient from above. The two bounds clash through
+degree 77 for arbitrary physical readouts, through 84 for majority
+flags and through 91 for the first-tree split.
 
 All rows preserve the entire projection on levels 6–9 of the
 [MATH-024](../math024/PROOF.md) wave, pointwise ABAB reversal and
@@ -46,7 +53,8 @@ From the repository root with Python 3.12 and assertions enabled,
 
 ~~~sh
 python3 research/parallax/math026/audit.py | diff -u research/parallax/math026/panel.json -
-python3 -m pytest tests/test_parallax_math026.py -q
+python3 research/parallax/math026/floor.py
+python3 -m pytest tests/test_parallax_math026*.py -q
 bash research/parallax/math026/check-lean.sh /path/to/clean/mathlib4
 ~~~
 
@@ -62,6 +70,10 @@ bash research/parallax/math026/check-lean.sh /path/to/clean/mathlib4
   bound, signed interval implication, projection adjustment and
   local energy identity. The script checks reported axioms with
   Lean 4.19.0 and pinned Mathlib.
+* [FloorNumbers.lean](FloorNumbers.lean) checks the integer
+  quadrature and cap certificates. [FloorBridge.lean](FloorBridge.lean)
+  checks the reconstruction, cancellation and inequality steps.
+  [FLOOR.md](FLOOR.md) identifies the analytic steps proved on paper.
 * Python checks all 97,682 intervals per witness, variance, peak
   influence and ratios in exact arithmetic. The physical projection
   argument, link from the moment formulas to expectations, degree

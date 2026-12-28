@@ -256,6 +256,10 @@ giving 91 for this stricter question in the majority class.
 | Signs and majority flags | 75–91 | 91–107 |
 | Arbitrary physical inputs | 70–91 | 78–107 |
 
+These are the original MATH-026 bounds. The subsequent
+[MATH-026B proof](FLOOR.md) improves the two lower endpoints
+75 and 70 to 85 and 78 for the fixed projection alone.
+
 All are bounds on the *minimum*. No interpolation between integers
 is asserted. The previous $R\ge(225/8)(P/W)^2$ still applies. A
 finite reduction at fixed band cannot refute the universal
