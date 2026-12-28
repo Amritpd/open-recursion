@@ -10,7 +10,10 @@ summary: >-
   injection (h = h + x_anchor without per-loop RMSNorm) caused activation norm
   drift past K=24: Looped ID dropped 99.0% (K=16) -> 95.0% (K=48) and OOD-Med
   dropped 29.8% (K=24) -> 17.2% (K=48) vs Flat 53.4% (Gate 1 FAIL, -27.8 pp).
-  Gate 3 failed (AUROC 0.5854, 1.07x reduction). Directly motivated bounded
+  Gate 3 failed (AUROC 0.5854, 1.07x reduction). Gate 3 caveat: wall count
+  alone perfectly separates solvable mazes (128 walls) from impossible ones
+  (129 walls), so this v1 benchmark alone cannot distinguish a wall-count
+  shortcut from detecting a disconnected path. Directly motivated bounded
   fixed-point Recall-Injection in PRE-0049.
 reproduction:
   command: python research/nano-recursion/v1/run_prereg.py --steps 1400 --batch-size 64 --seed 42

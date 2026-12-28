@@ -11,7 +11,10 @@ summary: >-
   wall-clock speedup (3.67 vs 13.32 ms, mean_K=6.5) with 100.6% retention.
   Gate 3 partial: zero-shot OOD+Impossible AUROC reached 0.8322 (empty
   wavefront) vs Flat 0.6281, cutting 80/20 error 1.70x (44.2% -> 26.0%, just
-  below 2.0x gate). OOD-Hard (L=30..50) remained 0.0% for both models.
+  below 2.0x gate). Gate 3 caveat: wall count alone perfectly separates
+  solvable mazes (128 walls) from impossible ones (129 walls), so this v1
+  benchmark cannot tell us whether the model uses that shortcut or detects a
+  disconnected path. OOD-Hard (L=30..50) remained 0.0% for both models.
 reproduction:
   command: python research/nano-recursion/v1/run_pre_nano_003.py --steps 1200 --batch-size 64 --seed 42
   environment: Apple M5 Max (48 GB unified memory), macOS, Python 3.12, MLX 0.32.5, NumPy.

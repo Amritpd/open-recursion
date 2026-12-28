@@ -15,7 +15,11 @@ summary: >-
   Zero-shot impossible-maze abstention passed overwhelmingly on ID+Impossible
   (AUROC 0.9994; 80/20 error cut from 20.0% to 0.00% on 469 answered mazes at
   25% abstain) while remaining partial on OOD-Med+Impossible (AUROC 0.7504,
-  1.43x reduction vs Flat 0.6646 / 1.02x). OOD-Hard (L=30..50) remained 0.0%
+  1.43x reduction vs Flat 0.6646 / 1.02x). Gate 3 caveat: wall count alone
+  perfectly separates solvable mazes (128 walls) from impossible ones (129
+  walls), so this v1 benchmark cannot tell us whether the model uses that
+  shortcut or detects a disconnected path; matched 129-wall paired twin
+  controls are deferred to follow-up work. OOD-Hard (L=30..50) remained 0.0%
   for both models. Recorded as inconclusive on the full 3-gate bundle because
   OOD-Med+Impossible and OOD-Hard remain open limitations; full 8/8 denominator
   and standalone repo published at https://github.com/rbethencourt/nano-recursion.
