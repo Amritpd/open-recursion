@@ -155,3 +155,45 @@ def test_registration():
     pre = yaml.safe_load((root/"prereg/PRE-4747.yaml").read_text())
     assert hashlib.sha256(Path(p.__file__).read_bytes()).hexdigest() == pre["evaluation_data_sha256"]
     assert pre["hypothesis"] == "H-4747"
+
+
+def test_public_margin_checks_and_registration():
+    from calibration.hermes_desk.p047 import published
+    import copy
+
+    report = json.loads((score.HERE/"pooled.json").read_text())
+    root = score.HERE.parents[2]
+    result = yaml.safe_load((root/"results/RES-4747.yaml").read_text())
+    counts = report["arms"]
+    total = {k: sum(c["both"] for c in cells.values()) for k, cells in counts.items()}
+    success = all(total["coached"] > total[k] for k in ("reset", "self", "neutral"))
+    success &= all(counts["coached"][k]["both"] > counts["reset"][k]["both"]
+                   for k in p.BANKS)
+    assert result["prereg"] == "PRE-4747"
+    assert result["outcome"] == ("supports" if success else "refutes")
+    assert f"= {str(success).lower()}" in list(published.claims(report))[-2]
+    for artifact in result["reproduction"]["artifacts"]:
+        assert hashlib.sha256((root/artifact["path"]).read_bytes()).hexdigest() == artifact["sha256"]
+    for field, bad in (("calls", 1523), ("pairs", 109), ("tokens", True),
+                       ("reset_drift", 217), ("private", [])):
+        with pytest.raises(ValueError):
+            list(published.claims({**report, field: bad}))
+    wrong = copy.deepcopy(report)
+    wrong["cards"]["after"] += 1
+    with pytest.raises(ValueError):
+        list(published.claims(wrong))
+    wrong = copy.deepcopy(report)
+    wrong["arms"]["coached"]["routes"]["both"] = "0"
+    with pytest.raises(ValueError):
+        list(published.claims(wrong))
+
+
+def test_no_aggregate_only_shortcut():
+    # Best constant and best policy seeing only one correct direction.
+    for seat in p.order():
+        for bank in p.BANKS:
+            answers = [p.target(c) for c in p.panel(seat) if c.bank == bank]
+            assert max(answers.count(x) for x in p.OUTPUTS) == 1
+            for j in (0, 1):
+                assert sum(max(answers.count(x) for x in p.OUTPUTS if x[j] == d)
+                           for d in "DSE") == 3
