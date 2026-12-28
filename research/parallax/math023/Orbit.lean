@@ -21,7 +21,8 @@ theorem entry (t : Finset J) (v : J → ℝ) (j : J) (hj : j ∈ t)
     (t.card : ℝ)*(v j)^2 ≤ ((t.card:ℝ)-1)*∑ k ∈ t, (v k)^2 := by
   classical
   have h1 := sum_erase_add _ v hj
-  have h2 := sum_erase_add _ (fun k => (v k)^2) hj
+  have h2 : (∑ k ∈ t.erase j, (v k)^2) + (v j)^2 = ∑ k ∈ t, (v k)^2 :=
+    sum_erase_add _ (fun k => (v k)^2) hj
   have hc : (∑ k ∈ t.erase j, v k)^2 ≤
       ((t.erase j).card : ℝ) * ∑ k ∈ t.erase j, (v k)^2 := by
     simpa using sum_mul_sq_le_sq_mul_sq (t.erase j) (fun _ => (1:ℝ)) v
@@ -30,7 +31,7 @@ theorem entry (t : Finset J) (v : J → ℝ) (j : J) (hj : j ∈ t)
   rw [show (∑ k ∈ t.erase j, v k) = -v j by linarith,
     show ((t.erase j).card : ℝ) = (t.card : ℝ)-1 by linarith, neg_sq] at hc
   rw [← h2]
-  linarith
+  linarith only [hc]
 
 theorem chosen (s : Finset I) (t : Finset J) (v : I → J → ℝ) (pick : I → J)
     (hp : ∀ i ∈ s, pick i ∈ t) (hv : ∀ i ∈ s, ∑ j ∈ t, v i j = 0) :
@@ -41,7 +42,7 @@ theorem chosen (s : Finset I) (t : Finset J) (v : I → J → ℝ) (pick : I →
 
 /-- Weighted triangle estimate in coordinates. -/
 theorem combine (s : Finset I) (x y : I → ℝ) (L a b : ℝ)
-    (hl : 0 ≤ L) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hx : L*(∑ i ∈ s, (x i)^2) = a^2)
     (hy : L*(∑ i ∈ s, (y i)^2) ≤ b^2) :
     L*(∑ i ∈ s, (x i+y i)^2) ≤ (a+b)^2 := by
@@ -74,7 +75,7 @@ theorem localization (s : Finset I) (t : Finset J) (mean : I → ℝ)
     rw [he, hw, mul_sum, ← sum_add_distrib]
     exact sum_congr rfl fun i hi => decomposition _ _ _ (hv i hi)
   apply (mul_le_mul_of_nonneg_left hg (Nat.cast_nonneg _)).trans
-  apply combine s mean (fun i => v i (pick i)) _ a b (Nat.cast_nonneg _) ha hb
+  apply combine s mean (fun i => v i (pick i)) _ a b ha hb
   · linarith
   · rw [hb', hw]
     exact chosen s t v pick hp hv

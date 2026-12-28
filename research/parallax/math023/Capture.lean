@@ -50,7 +50,7 @@ theorem cells (s : Finset I) (n u : I → ℝ) (d : ℝ)
 theorem local_budget (E G H W L n M : ℝ) (hl : 0 < L)
     (charge : W ≤ n*L*M) (orbit : L*G ≤ 2*E+2*L*W) :
     G+H ≤ 2*E/L + 2*n*L*M + H := by
-  apply add_le_add_left
+  suffices G ≤ 2*E/L + 2*n*L*M by linarith
   apply le_of_mul_le_mul_left _ hl
   rw [mul_add L (2*E/L), mul_div_cancel₀ _ hl.ne']
   linarith [mul_le_mul_of_nonneg_left charge hl.le]
