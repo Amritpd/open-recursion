@@ -1,4 +1,4 @@
-"""Check local usage controls and optionally the experimental A2A #2670 retry examples."""
+"""Check A2A #2670 usage examples or the separate local retry-scope pairs."""
 import argparse
 import json
 from pathlib import Path
@@ -88,8 +88,18 @@ def check_controls():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("vectors", type=Path, nargs="?", help="Optional upstream retry.json")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--scope", action="store_true", help="Compare local retry-scope pairs only")
+    mode.add_argument("vectors", type=Path, nargs="?", help="Optional upstream retry.json")
     args = parser.parse_args()
-    if args.vectors is not None:
-        check(args.vectors)
-    check_controls()
+    if args.scope:
+        if __package__:
+            from .retry_scope import check_scope
+        else:
+            from retry_scope import check_scope
+
+        check_scope()
+    else:
+        if args.vectors is not None:
+            check(args.vectors)
+        check_controls()
