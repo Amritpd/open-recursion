@@ -127,3 +127,57 @@ def test_transport(tmp_path,monkeypatch,fail):
         collect.collect(None,None,tmp_path)
         assert json.loads((tmp_path/"aggregate.json").read_text())==score.pool(fixture())[0]
         assert next(cases,None) is None
+
+
+def test_key_from_text():
+    """Recover answers from rendered prompts, without inspecting task metadata."""
+    import re
+    for c in p.panel():
+        t = p.messages(c)[1]["content"]
+        if "digit" in t:
+            x = re.search(r"digit:? ([01])",t)[1]
+        elif "red" in t:
+            name = re.search(r"(?:value of|Read) (red|blue)",t)[1]
+            x = re.search(name+r"=([01])",t)[1]
+        elif "[" in t:
+            x = re.search(r"\[([01])\]",t)[1]
+        else:
+            a,b = re.search(r"Bits: ([01]) ([01])",t).groups()
+            x = a if "Flag=0" in t else b
+        if "If selected bit is 0 return 1, else return 0" in t:
+            x = "0" if x == "1" else "1"
+        assert x == p.solve(c)
+
+
+def test_public_constraints():
+    from calibration.hermes_desk.p051.replay import claims
+    for fn in (p.solve,lambda c:"0",lambda c:str(c.right)):
+        d,_ = score.pool(fixture(fn))
+        assert sum("margins task" in line for line in claims(d)) == 5
+    for bad in ({"calls":527},{"tokens":True},{"extra":0},{"profiles":{}}):
+        with pytest.raises(ValueError):
+            list(claims({**d,**bad}))
+    d["skills"]["attention"]["cue_switch"] += 1
+    with pytest.raises(ValueError):
+        list(claims(d))
+
+
+@pytest.mark.skipif(not shutil.which("lean"),reason="separate Lean job")
+def test_verdict_and_false_claim(tmp_path):
+    import subprocess
+    from calibration.hermes_desk.p051.replay import claims
+    src = [(score.HERE/f).read_text() for f in ("Conditional.lean","Release.lean")]
+    for i,miss in enumerate((0,2,9)):
+        data,_ = score.pool(fixture(lambda c:str(int(p.solve(c)) ^ (c.skill == miss))))
+        lines = list(claims(data))
+        src.extend(line.replace("namespace Conditional.Release",
+                                f"namespace Example{i}\nopen Conditional Conditional.Release")
+                   .replace("end Conditional.Release",f"end Example{i}") for line in lines)
+    path = tmp_path/"Check.lean"
+    path.write_text("\n".join(src))
+    subprocess.run(["lean","-j1",str(path)],check=True,timeout=180)
+    changed = path.read_text().replace("= .supports","= .refutes")
+    assert changed != path.read_text()
+    path.write_text(changed)
+    bad = subprocess.run(["lean","-j1",str(path)],capture_output=True,text=True,timeout=180)
+    assert bad.returncode != 0 and "refutes" in bad.stdout and "verdict" in bad.stdout
