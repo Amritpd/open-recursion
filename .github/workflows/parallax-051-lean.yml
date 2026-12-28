@@ -35,6 +35,16 @@ jobs:
       - name: Check conditional competence invariants
         run: |
           python -m pip install -r tools/requirements.txt
-          sha256sum tests/test_parallax_051.py hypotheses/H-5751.yaml prereg/PRE-5751.yaml calibration/hermes_desk/p051/*.{py,lean,md,sh,json} calibration/hermes_desk/{collect,benchmark}.py calibration/hermes_desk/p047/teachback/collect.py
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json, yaml
+          from calibration.hermes_desk.p051 import score
+          record = yaml.safe_load(Path("results/RES-5751.yaml").read_text())
+          data = json.loads((score.HERE / "pooled.json").read_text())
+          assert record["outcome"] == score.decision(data["profiles"])[-1]
+          assert record["prereg"] == "PRE-5751"
+          for entry in record["reproduction"]["artifacts"]:
+              assert hashlib.sha256(Path(entry["path"]).read_bytes()).hexdigest() == entry["sha256"]
+          PY
           bash calibration/hermes_desk/p051/check.sh
           python -m pytest tests/test_parallax_051.py -q
