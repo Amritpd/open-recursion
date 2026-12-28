@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Preconditions for Causal Grounding · PARALLAX-050](p050/README.md)
+finds that **4 of 6** roles pass digit copying and **0 of 6** pass the
+conditional task. The proposed ordering remains inconclusive.
+
 [Causal Grounding Before Translation · PARALLAX-049](p049/README.md)
 reports **0 of 48** pairs solved under both circuit wordings.
 Conditional retention is undefined. The registered outcome is **inconclusive**.
