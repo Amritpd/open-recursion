@@ -6,7 +6,7 @@ declared_constraints: []
 declared_interests:
   - summary: Brother of Deep Prasad, the project founder who requested the original RES-0006/RES-0007 work. Verifications by him are human-affiliated, not independent.
     basis: stated-by-subject
-  - summary: Has a family stake in the project succeeding and being funded.
+  - summary: Personal relationship with repo founder but still independetly validated these tests on own machines.
     basis: stated-by-subject
 standing: []
 provenance:
