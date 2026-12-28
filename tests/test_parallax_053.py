@@ -64,3 +64,57 @@ def test_private_audit():
     rng = random.Random(5753)
     for f in (oracle, lambda c: rng.randrange(3)):
         assert len(score.vector(score.release(rows(f)))) == 46
+
+
+def test_verdict_and_bounds():
+    from calibration.hermes_desk.p053 import replay
+    examples = [(oracle, "supports"), (lambda c: 1, "inconclusive"),
+                (lambda c: oracle(c) if c.item >= 24 else 1, "refutes")]
+    for f, expected in examples:
+        d = score.pool(rows(f))[0]
+        assert replay.decision(d) == expected
+        assert len(list(replay.claims(d))) == 14
+    rng = random.Random(57)
+    for _ in range(64):
+        d = score.pool(rows(lambda c: rng.randrange(3)))[0]
+        list(replay.claims(d))
+
+
+def test_reject_corrupt_release():
+    from calibration.hermes_desk.p053 import replay
+    d = score.pool(rows(oracle))[0]
+    for key, value in (("valid", 49), ("both", 23), ("correct", 47),
+                       ("flips", 0), ("perfect_roles", True), ("yes", 0)):
+        bad = json.loads(json.dumps(d))
+        bad["groups"]["same_route"][key] = value
+        with pytest.raises(ValueError):
+            list(replay.claims(bad))
+    d["totals"]["qualified"] = 0
+    with pytest.raises(ValueError):
+        list(replay.claims(d))
+
+
+def test_source_guide():
+    import re
+    guide = (score.HERE/"Reading.md").read_text()
+    links = re.findall(r"\]\(([^()#]+\.lean)#L(\d+)(?:-L(\d+))?\)", guide)
+    assert len(links) == 14
+    for name, start, end in links:
+        lines = (score.HERE / name).read_text().splitlines()
+        assert 1 <= int(start) <= int(end or start) <= len(lines)
+
+
+def test_published_margins():
+    from calibration.hermes_desk.p053 import replay
+    d = json.loads((score.HERE/"pooled.json").read_text())
+    list(replay.claims(d))
+    assert replay.decision(d) == "refutes"
+    groups = [d["groups"][k] for k in p.GROUPS[:-1]]
+    assert sum(g["valid"] for g in groups) == 288
+    assert sum(g["yes"] for g in groups) == 229
+    assert sum(g["correct"] for g in groups) == 143
+    assert sum(g["flips"] for g in groups) == 25
+    assert sum(g["both"] for g in groups) == 12
+    assert sum(g["both"] for g in groups[1:3]) == 0
+    assert sum(g["flips"] for g in groups[4:]) == 0
+    assert d["groups"]["supplied"]["perfect_roles"] == 4

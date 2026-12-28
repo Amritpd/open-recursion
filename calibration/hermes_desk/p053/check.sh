@@ -11,4 +11,8 @@ if [[ $# -eq 1 ]]; then
 else
   lean -j1 -DElab.async=false -DwarningAsError=true "$tmp/Proofs.lean"
 fi
-lean -j1 -DwarningAsError=true "$p/Counts.lean"
+{
+  cat "$p/Counts.lean" "$p/Release.lean"
+  python -m calibration.hermes_desk.p053.replay
+} > "$tmp/Report.lean"
+lean -j1 -DwarningAsError=true "$tmp/Report.lean"
