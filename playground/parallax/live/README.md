@@ -402,6 +402,56 @@ Task status, measurement accuracy and A2A conformance remain outside scope.
 python -m playground.parallax.live.check_retry /path/to/a2a_prop/v1/vectors/retry.json
 ```
 
+### Can the latest application be retried after restore?
+
+Run the two pairs separately from the usage checks. This local model
+requires only Python.
+
+```sh
+python -m playground.parallax.live.check_retry --scope
+```
+
+[ÆLYSIA (@Staceymoe)](https://github.com/a2aproject/A2A/issues/2670#issuecomment-8134073072)
+suggested the first pair. The second holds the number of applications and
+the latest application fixed. Each row uses one skill, no artifacts and a
+successful retry costing one search. Each application costs one search
+unless marked otherwise.
+
+| Before retry, oldest first | Stored skill status | Uninterrupted | Restore aggregate first |
+| --- | --- | --- | --- |
+| Failed (two searches) | Failed | Completed | Completed |
+| Failed, failed | Failed | Partial | Completed |
+| Completed, failed | Partial | Completed | Completed |
+| Partial, failed | Partial | Partial | Completed |
+
+Within each pair the stored records agree. All paths total three searches.
+In the last row the first application remains partial after the second
+succeeds. Even knowing the count and the latest outcome leaves that earlier
+status ambiguous. A matching row alone cannot establish that the retry
+covered the right work.
+
+The model follows [Chamudu's updater at 4ae3bb2](https://github.com/Chamudu/a2a_prop/blob/4ae3bb27adb37e3bc14184b0d949400f21865758/src/a2a_skill_outcome/server.py#L77-L81).
+In memory it keeps the earlier aggregate separate from the latest
+application. On restore it treats the stored aggregate as one application.
+These controls cover attempted applications only, with integer search
+counts. They make no claim about task status, a live restart or A2A
+conformance.
+
+For an optional comparison with the real local updater, set `REF` to a
+checkout of that commit. From this repository's root, in an environment
+with the reference test dependencies (tested with `a2a-sdk==1.4.1`),
+run the following command.
+
+```sh
+PYTHONPATH="$REF/src:$REF/tests:$REF/examples" python -m playground.parallax.live.compare_retry_scope
+```
+
+This compares both pairs including their full `dump_record` values. It
+also checks all 120 sequences of one to four applications with one search
+each and statuses completed, failed or partial. The retry takes any of
+those three statuses and uses zero or one search. This gives 720 comparisons.
+The frequency of differences in this grid says nothing about production rates.
+
 ```yaml
 provenance:
   author: codex-gpt-6
