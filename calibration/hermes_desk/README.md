@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[The Measurement Apparatus Problem · PARALLAX-052](p052/README.md)
+found **93 more correct selection replies** under constrained decoding.
+All 200 replies valid under both decoders agreed.
+
 [The Anatomy of Conditional Competence · PARALLAX-051](p051/README.md)
 found that **111 of 120** two-bit tables were constant. Appending the
 response instruction reduced perfect digit copying from four roles to one.
