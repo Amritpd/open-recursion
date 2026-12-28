@@ -5,6 +5,7 @@ on:
     paths:
       - 'hypotheses/H-5750.yaml'
       - 'prereg/PRE-5750.yaml'
+      - 'results/RES-5750.yaml'
       - 'calibration/hermes_desk/p050/**'
       - 'tests/test_parallax_050.py'
       - '.github/workflows/parallax-050-lean.yml'
@@ -34,5 +35,5 @@ jobs:
       - name: Check grounding and translation invariants
         run: |
           python -m pip install -r tools/requirements.txt
-          lean -j1 -DwarningAsError=true calibration/hermes_desk/p050/Ladder.lean
+          bash calibration/hermes_desk/p050/check.sh
           python -m pytest tests/test_parallax_050.py -q

@@ -132,3 +132,47 @@ def test_end_to_end(tmp_path,monkeypatch,fail):
         collect.collect(None,None,tmp_path)
         assert json.loads((tmp_path/"aggregate.json").read_text()) == score.pool(fixture())[0]
         assert next(cases,None) is None
+
+
+def test_public_constraints():
+    from copy import deepcopy
+    from calibration.hermes_desk.p050.replay import claims
+    for fn in (p.solve,lambda c:"0",lambda c:p.solve(c) if c.part else "0"):
+        d,_ = score.pool(fixture(fn))
+        assert sum("consistent" in line for line in claims(d)) == 22
+    for patch in [{"calls":503},{"tokens":True},{"extra":{}},{"structure":7},{"passes":[[6]*5]*2}]:
+        with pytest.raises(ValueError):
+            list(claims({**d,**patch}))
+    corrupt = deepcopy(d)
+    corrupt["parts"]["copy"][1][1] += 1
+    with pytest.raises(ValueError):
+        list(claims(corrupt))
+
+
+@pytest.mark.skipif(not shutil.which("lean"),reason="separate Lean CI")
+def test_lean_outcomes_and_rejection(tmp_path):
+    import subprocess
+    from calibration.hermes_desk.p050.replay import claims
+    source = [(score.HERE/name).read_text() for name in ("Ladder.lean","Release.lean")]
+    for i,fn in enumerate((p.solve,lambda c:"0",lambda c:p.solve(c) if c.part else "0")):
+        lines = list(claims(score.pool(fixture(fn))[0]))
+        source.extend(line.replace("namespace Ladder", f"namespace Experiment{i}\nopen Ladder")
+                      .replace("end Ladder", f"end Experiment{i}") for line in lines)
+    path = tmp_path/"Outcomes.lean"
+    path.write_text("\n".join(source))
+    subprocess.run(["lean","-j1",str(path)],check=True,timeout=180)
+    path.write_text(path.read_text().replace("= .supports","= .refutes"))
+    bad = subprocess.run(["lean","-j1",str(path)],capture_output=True,text=True,timeout=180)
+    assert bad.returncode != 0 and "refutes" in bad.stdout and "verdict" in bad.stdout
+
+
+def test_published_record():
+    from calibration.hermes_desk.p050.replay import claims
+    root = score.HERE.parents[2]
+    result = yaml.safe_load((root/"results/RES-5750.yaml").read_text())
+    data = json.loads((score.HERE/"pooled.json").read_text())
+    assert result["prereg"] == "PRE-5750"
+    assert score.summary(data["profiles"])[-1] == result["outcome"]
+    assert any(f"= .{result['outcome']} " in line for line in claims(data))
+    for item in result["reproduction"]["artifacts"]:
+        assert hashlib.sha256((root/item["path"]).read_bytes()).hexdigest() == item["sha256"]
