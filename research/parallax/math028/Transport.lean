@@ -96,7 +96,20 @@ theorem control :
     987*ampDen < 1000*ampNum ∧ 1000*ampNum < 989*ampDen ∧
     (9:Int) * 441^21 * 10^8 < 441*target := by decide +kernel
 
+def defect (j : Nat) : Nat :=
+  let k := 14-4*j
+  let obs := (samples.map fun (x,y,w,part,c) =>
+    let z := powers x y k
+    c * (if part == 0 then z.1 else z.2) * (w:Int)^j).sum
+  let unit : Int := 10^(100+6*k+3*j)
+  ((if j == 0 then unit else 0) - obs).natAbs * 1000 / unit.natAbs + 1
+
+theorem boundary :
+    (List.range 4).map defect = [561,148,40,11] ∧
+    512*1000+561*21 < (524:Nat)*1000 := by decide +kernel
+
 end Transport
+#print axioms Transport.boundary
 #print axioms Transport.budget
 #print axioms Transport.coverage
 #print axioms Transport.mass

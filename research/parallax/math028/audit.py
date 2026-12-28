@@ -61,6 +61,14 @@ def threshold():
     need = (N*a.A - sum(map(abs, weights)) - abs(gain(13))*limit13)/abs(gain(11))
     assert need > Q(524, 1000)
     assert Q(1015, 1000)*Q(504, 1000)+Q(1, 10**42) < Q(512, 1000)
+    rows = [tuple(map(int, line.split())) for line in
+            (phase.HERE/'phase.txt').read_text().splitlines()]
+    for j, ceil in enumerate((561, 148, 40, 11)):
+        k = 14-4*j
+        value = sum(c*phase.power(x, y, k)[part]*w**j for x, y, w, part, c in rows)
+        error = abs((j == 0) - Q(value, 10**(100+6*k+3*j)))
+        assert ceil-1 < 1000*error < ceil
+    assert 512000+561*21 < 524000
     return need
 
 
@@ -100,7 +108,7 @@ def relaxation(levels):
     peak = abs(q)*amplification(PROFILE, counts)
     assert Q(987, 1000) < peak < Q(989, 1000)
     assert 6*sum(PROFILE)+sum(i*r for i, r in enumerate(PROFILE)) == 80
-    assert levels[1] > 9
+    assert levels[1] > 9 and phase.f.wave_num(N) == -(2*N)**21
     return peak
 
 

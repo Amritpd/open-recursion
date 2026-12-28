@@ -13,7 +13,7 @@ export LEAN_PATH="$work"
 for module in Routing Rows Phase Grids Transport; do
   "$leanbin" -j2 -DElab.async=false -DwarningAsError=true -o "$module.olean" "$module.lean"
 done | tee log
-for theorem in budget coverage mass signal leakage28 top control; do
+for theorem in budget coverage mass signal leakage28 top control boundary; do
   name="Transport.$theorem"
   line=$(grep -F "'$name' " log)
   case "$line" in
@@ -21,4 +21,4 @@ for theorem in budget coverage mass signal leakage28 top control; do
     *) echo "Unexpected axiom list $line"; exit 1 ;;
   esac
 done
-echo 'All 7 MATH-028 axiom checks passed.'
+echo 'All 8 MATH-028 axiom checks passed.'
