@@ -13,14 +13,14 @@ leanbin=$(lake env which lean)
 cp "$here/"*.lean "$work/"
 cd "$work"
 export LEAN_PATH="$work:$deps"
-for module in Channels Moments Compensation; do
+for module in Channels Moments Compensation FloorNumbers FloorBridge; do
   "$leanbin" -j1 -DElab.async=false -DwarningAsError=true -o "$module.olean" "$module.lean"
 done | tee log
-for theorem in Channels.split Channels.grades Channels.marginals Moments.check_first Moments.check_majority Moments.check_signed Moments.disagreement Compensation.upper Compensation.box Compensation.signed Compensation.repair Compensation.local_energy; do
+for theorem in Channels.split Channels.grades Channels.marginals Moments.check_first Moments.check_majority Moments.check_signed Moments.disagreement Compensation.upper Compensation.box Compensation.signed Compensation.repair Compensation.local_energy FloorNumbers.odd_weights FloorNumbers.necessary FloorNumbers.budgets FloorNumbers.physical_cap FloorNumbers.split_cap FloorBridge.cancellations FloorBridge.reconstruct FloorBridge.required FloorBridge.combine; do
   line=$(grep -F "'$theorem' " log)
   case "$line" in
     "'$theorem' does not depend on any axioms"|"'$theorem' depends on axioms: [propext]"|"'$theorem' depends on axioms: [propext, Classical.choice, Quot.sound]") ;;
     *) echo "Unexpected axiom list $line"; exit 1 ;;
   esac
 done
-echo 'All 12 MATH-026 axiom checks passed.'
+echo 'All 21 MATH-026 axiom checks passed.'
