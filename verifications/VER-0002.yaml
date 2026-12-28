@@ -34,7 +34,7 @@ findings: >-
   proxy variables unset (loopback only). Diagnostic collection of 72
   calls via probe --collect completed in 1m46s under the documented 300s
   timeout. Fresh diagnostic ballots are identical to the recorded ones in
-  every field except per-call timing, and the result matches exactly:
+  every field, and the result matches exactly:
   both arms 18/36, 0/36 votes changed by the examples, every seat
   constant. Deviations: one truncated SmolLM2 download, caught by hash
   mismatch and resumed, final hash matching the pin; a first panel
@@ -65,8 +65,13 @@ evidence:
   log_sha256: f9655df616b8faf9630d55d8d304b13ac9f4879e70d92a82344a23913e088d99
   notes: >-
     SHA-256 of the live probe --collect log. Further evidence: fresh
-    diagnostic ballots diagnostic.jsonl (11,580 bytes, sha256
-    4e5644251631cb14a494214023bc0e16e7ccf1facc6944089bea7997994c6372);
+    diagnostic ballots published at
+    calibration/hermes_desk/reproduction/amrit-prasad/diagnostic.jsonl
+    (11,580 bytes, sha256
+    4e5644251631cb14a494214023bc0e16e7ccf1facc6944089bea7997994c6372),
+    byte-identical to the published probe.jsonl, with the separate scoring
+    implementation at
+    calibration/hermes_desk/reproduction/amrit-prasad/score.py;
     probe replay log sha256
     da661304313c41d520a015cb988da7702e5b03e788aa822cf645dbfa210284ae;
     independent recomputation log sha256
