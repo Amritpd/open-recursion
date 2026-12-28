@@ -5,6 +5,7 @@ on:
     paths:
       - 'hypotheses/H-4747.yaml'
       - 'prereg/PRE-4747.yaml'
+      - 'results/RES-4747.yaml'
       - 'calibration/hermes_desk/p047/**'
       - 'tests/test_parallax_047.py'
       - '.github/workflows/parallax-047-lean.yml'

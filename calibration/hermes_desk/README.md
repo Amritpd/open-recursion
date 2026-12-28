@@ -8,8 +8,8 @@ the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
 [Reciprocal Epistemic Development · PARALLAX-047](p047/README.md)
-compares external notes before and after a fixed coaching exchange with
-matched no-note probes on six frozen roles.
+found that six roles solved **12 of 108** pairs with their revised note
+and **10** after a reset. An explicit correct rule solved **11**.
 
 [Human–AI Epistemic Coevolution · PARALLAX-046](p046/README.md)
 preregisters a proposed three-arm human study of unaided transfer and
