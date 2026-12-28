@@ -54,3 +54,61 @@ It cannot establish which model generated the answers. Only pooled
 counts are released. Shared weights, the small fixed panel and related
 one- and two-step examples limit generalization. A miss cannot rule out
 recognition under a different prompt or decoding method.
+
+## Findings
+
+[Result](../../../results/RES-7749.yaml) · [Counts](pooled.json) · [Hosted run](https://github.com/DeepNeuron/open-recursion/actions/runs/52219725227) · [Frozen workflow](https://github.com/DeepNeuron/open-recursion/blob/3c78e1616499475dea7ecbdd788e9c849ba044ab/.github/workflows/parallax-049b-inference.yml)
+
+**H-7749 was refuted on this panel.** No role solved all eight queries
+at any depth in any format. With direct Yes or No, three roles could map
+the two supplied answers correctly. Even those roles answered Yes to every
+route question, including every one-step impossibility.
+
+| Format | Supplied labels /6 | Correct calls /144 | Both goals right /72 | Changed /72 | Recovery /6 |
+|---|---:|---:|---:|---:|---:|
+| Original | 1 | 72 | 0 | 0 | 0 |
+| Reversed | 0 | 74 | 2 | 4 | 0 |
+| Yes or No | 3 | 72 | 0 | 0 | 0 |
+
+The two columns over 72 count different pairs. “Both goals right” holds
+the graph and start fixed and changes the goal. “Changed” holds the start
+and goal fixed and swaps the two final edges. Each of the 72 comparisons
+in that column calls for a change. A change can go in the wrong direction.
+
+| Format | Steps | Possible right /24 | Impossible right /24 | Both goals right /24 | Changed /24 |
+|---|---:|---:|---:|---:|---:|
+| Original | 1 | 24 | 0 | 0 | 0 |
+| Original | 2 | 24 | 0 | 0 | 0 |
+| Original | 4 | 24 | 0 | 0 | 0 |
+| Reversed | 1 | 0 | 24 | 0 | 0 |
+| Reversed | 2 | 8 | 17 | 1 | 1 |
+| Reversed | 4 | 3 | 22 | 1 | 3 |
+| Yes or No | 1 | 24 | 0 | 0 | 0 |
+| Yes or No | 2 | 24 | 0 | 0 | 0 |
+| Yes or No | 4 | 24 | 0 | 0 | 0 |
+
+At one step, reversing the scale changed the decoded answer from always
+possible to always impossible. Both yield 24/48 hits and zero changes
+when the graph switches. The margins identify which side of the cutoff
+the digits occupied. They cannot establish that the raw digit was fixed
+or explain why the models favored that side.
+
+| Steps | Correct endpoint /24 | Valid trace /24 | Endpoint changes /12 | All four traces /6 |
+|---|---:|---:|---:|---:|
+| 1 | 4 | 4 | 0 | 0 |
+| 2 | 3 | 0 | 1 | 0 |
+| 4 | 4 | 0 | 4 | 0 |
+
+**Seven correct endpoints across 48 longer attempts yielded zero valid
+certificates.** The trace request provides the start and arrows without
+giving a target. A final-letter check would have accepted all seven.
+These are separate requests, so a failed trace cannot diagnose the
+internal reasoning behind a specific judgment.
+
+This run used 540 calls and 55,052 tokens. The runner verified all 72
+counts before release. The public [Lean check](Release.lean) verifies
+necessary constraints and the decision using [the released margins](replay.py).
+The temporary rows cannot be reconstructed from these aggregates. The
+one-time workflow was removed. The tested interfaces failed to elicit
+reliable recognition. This leaves open sensitivity to input encoding,
+prompt length, instruction following, and greedy decoding.

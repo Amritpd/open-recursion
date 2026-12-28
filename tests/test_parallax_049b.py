@@ -159,3 +159,18 @@ def test_private_recount(tmp_path, monkeypatch):
     c.collect(None, None, tmp_path)
     assert json.loads((tmp_path/"aggregate.json").read_text()) == expected
     assert set(expected) == {"calls", "tokens", "arms", "traces"}
+
+
+def test_published_aggregates():
+    import json
+    from calibration.hermes_desk.p049b.replay import claims
+
+    r = json.loads((s.HERE/"pooled.json").read_text())
+    assert len(s.values(r)) == 72
+    assert s.verdict(r) == yaml.safe_load(Path("results/RES-7749.yaml").read_text())["outcome"]
+    assert list(claims(r))[-1].startswith("theorem observed")
+    with pytest.raises(ValueError):
+        list(claims(dict(r, rows=[])))
+    r["arms"]["direct"]["labels"] = True
+    with pytest.raises(ValueError):
+        list(claims(r))
