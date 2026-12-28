@@ -1,0 +1,25 @@
+name: parallax-051-lean
+
+on:
+  push:
+    branches: ['parallax/051-conditional-competence']
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Verify base and freeze panel digest
+        run: |
+          sha256sum calibration/hermes_desk/p051/protocol.py
+          python -m pip install -r tools/requirements.txt
+          python -m pytest tests -q
