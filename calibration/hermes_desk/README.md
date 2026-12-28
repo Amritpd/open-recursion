@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[The Anatomy of Conditional Competence · PARALLAX-051](p051/README.md)
+found that **111 of 120** two-bit tables were constant. Appending the
+response instruction reduced perfect digit copying from four roles to one.
+
 [Preconditions for Causal Grounding · PARALLAX-050](p050/README.md)
 finds that **4 of 6** roles pass digit copying and **0 of 6** pass the
 conditional task. The proposed ordering remains inconclusive.
