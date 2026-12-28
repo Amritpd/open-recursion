@@ -124,3 +124,64 @@ def test_whole_transport(tmp_path, monkeypatch):
     collect.collect(None, None, tmp_path)
     assert json.loads((tmp_path/"aggregate.json").read_text()) == score.pool(fixture())[0]
     assert next(cases, None) is None
+
+
+def test_decision_coverage_tie_and_zero_denominator():
+    from calibration.hermes_desk.p049 import published
+    data = score.pool(fixture())[0]
+    assert published.decision(data) == (48, 48, "supports")
+    for cell in data["tasks"].values():
+        h = cell["patterns"]
+        h["1100"] = h["1111"] = h["1111"]//2
+    assert published.decision(data) == (48, 24, "refutes")
+    h = data["tasks"]["identify"]["patterns"]
+    h["1111"], h["1100"], h["0011"] = 1, 0, 11
+    assert published.decision(data) == (37, 19, "inconclusive")
+    none = score.pool(fixture(lambda c: "0"))[0]
+    assert published.decision(none) == (0, 0, "inconclusive")
+
+
+def test_release_integrity():
+    from calibration.hermes_desk.p049 import published
+    root = score.HERE.parents[2]
+    result = yaml.safe_load((root/"results/RES-6749.yaml").read_text())
+    report = json.loads((score.HERE/"pooled.json").read_text())
+    n, w, outcome = published.decision(report)
+    assert result["prereg"] == "PRE-6749"
+    assert outcome == result["outcome"] and 0 <= w <= n <= 48
+    assert any(f"= .{outcome} " in line for line in published.replay(report))
+    for f in result["reproduction"]["artifacts"]:
+        assert hashlib.sha256((root/f["path"]).read_bytes()).hexdigest() == f["sha256"]
+    for patch in ({"calls":671}, {"tokens":True}, {"private":[]}, {"tasks":{}}):
+        with pytest.raises(ValueError):
+            list(published.replay({**report, **patch}))
+    report["tasks"]["identify"]["patterns"]["0000"] += 1
+    with pytest.raises(ValueError):
+        list(published.replay(report))
+
+
+@pytest.mark.skipif(not shutil.which("lean"), reason="separate Lean replay")
+def test_reject_false_majority(tmp_path):
+    import subprocess
+    from calibration.hermes_desk.p049 import published
+    data = score.pool(fixture())[0]
+    claims = list(published.replay(data))
+    i, = (i for i, line in enumerate(claims) if line.startswith("theorem observed "))
+    assert ".supports" in claims[i]
+    claims[i] = claims[i].replace(".supports", ".refutes")
+    src = [(score.HERE/f).read_text() for f in ("Ground.lean", "Published.lean")]
+    path = tmp_path/"False.lean"
+    path.write_text("\n".join(src+claims))
+    run = subprocess.run(["lean", "-j1", str(path)], capture_output=True, text=True, timeout=180)
+    assert run.returncode != 0 and "outcome" in run.stdout and "refutes" in run.stdout
+
+
+def test_paired_answer_identity():
+    for key in score.MASKS:
+        d = score.pool(fixture(lambda c: p.solve(c) if key[c.bank] == "1" else "0"))[0]
+        for t, size in zip(p.TASKS, (12, 12, 24), strict=True):
+            task = d["tasks"][t]
+            assert task["patterns"][key] == size
+            for i, bank in enumerate(p.BANKS):
+                wins = sum(v for k,v in task["patterns"].items() if k[i] == "1")
+                assert size + 2*wins - task["hits"][bank] == size*int(key[i])

@@ -1,12 +1,72 @@
 # PARALLAX-049 · Causal Grounding Before Translation
 
-[Hypothesis](../../../hypotheses/H-5749.yaml) · [Preregistration](../../../prereg/PRE-5749.yaml) · [Panel](protocol.py) · [Scorer](score.py) · [Lean](Ground.lean)
+[Hypothesis](../../../hypotheses/H-6749.yaml) · [Repeat plan](../../../prereg/PRE-6749.yaml) · [Result](../../../results/RES-6749.yaml) · [Panel](protocol.py) · [Scorer](score.py) · [Lean](Ground.lean)
 
 [048B](../p048b/README.md) found that only one of 144 matched pairs
 tracked the direct cause correctly for both wirings. How much could be
 lost in translation if a role already struggled in the circuit itself?
 Here the source is a binary circuit. “Native” means the original
 representation of the problem. We have no access to internal concepts.
+
+## Findings
+
+[Released counts](pooled.json) · [Successful run](https://github.com/DeepNeuron/open-recursion/actions/runs/52207918172) · [Frozen collection workflow](https://github.com/DeepNeuron/open-recursion/blob/39fef5716ed262c559650fdf1ca62063b017d39d/.github/workflows/parallax-049-inference.yml)
+
+**Conditional retention is undefined.** None of the 48 informative
+pairs passed even the first circuit wording. None passed the rewording,
+water or archive independently either. The pool included 12 identification,
+12 prediction and 24 refutation pairs per setting. All 48 fell into
+pattern `0000`. The preregistered two-per-task minimum was missed in
+each task, so the majority hypothesis is **inconclusive**.
+
+### Why the apparent single-answer transfer is misleading
+
+| Task | Items | First correct | Also reworded | Also water | Also archive |
+|---|---:|---:|---:|---:|---:|
+| Identification | 24 | 12 | 12 | 12 | 8 |
+| Prediction | 24 | 12 | 8 | 12 | 3 |
+| Refutation | 48 | 24 | 16 | 24 | 24 |
+| All | 96 | 48 | 36 | 48 | 35 |
+
+Each “also” column intersects with the first correct set separately.
+A fixed binary answer earns one hit in every informative pair and
+solves no complete pairs. Do not use single hits as the primary rate.
+
+Every setting scored 48 of 96 informative questions, with 12 of
+24 in identification, 12 of 24 in prediction and 24 of 48 in refutation.
+All 48 native hits also succeeded in water. That apparent 48/48 overlap
+coexists with zero solved wiring pairs.
+
+**Post hoc diagnostic.** In each pair the correct answers are opposite.
+The same response to both variants earns one hit. Changing the response
+earns either two hits or zero. If H counts hits, C counts changes, W
+counts pairs right twice and N counts all pairs, then H + C = N + 2W.
+Here H = N and W = 0 in every setting. Thus **none of the 192 informative
+pairs changed answer within the pair**. This does not imply one constant
+response across unrelated questions. Lean proves the identity and checks
+the observed margins in each task and setting.
+
+### Controls and limitations
+
+| Non-diagnostic control pairs right twice | First | Reworded | Water | Archive |
+|---|---:|---:|---:|---:|
+| Prediction /12 | 6 | 6 | 6 | 5 |
+| Refutation /24 | 12 | 10 | 12 | 12 |
+| Total /36 | 18 | 16 | 18 | 17 |
+
+No informative passes survived the stronger control or two-direction
+requirements because there were no passes to filter. These data cannot
+isolate a cost of translating. A formatting bias, misreading the binary
+labels and insensitivity to the changed evidence remain possible. A
+follow-up could first calibrate whether a model can switch the response
+bit on an explicit copy task with the same decoder.
+
+The first [registration](../../../prereg/PRE-5749.yaml) ended in a
+[failed execution](../../../results/RES-5749.yaml) at the first format
+check with zero completed calls. The technical repeat validates one
+binary digit directly. Its panel digest, model settings, metrics and
+thresholds are unchanged. No earlier answers entered this run. The
+fresh run used 672 calls and 58,096 tokens.
 
 ## A pair that can expose a mistake
 
@@ -62,3 +122,10 @@ models with two roles each. No claims about learning over time follow.
 bash calibration/hermes_desk/p049/check.sh
 python -m pytest tests/test_parallax_049.py -q
 ```
+
+[Public replay](Published.lean) checks necessary bounds, the four-way
+partition of qualified pairs, the denominator and decision. Each four-bit
+pattern in the aggregate gives pass flags in native, reworded, water,
+archive order (1 for both wiring variants right). The hosted audit uses
+native evaluation before discarding private rows. Public replay cannot
+reconstruct predictions or verify their origin.
