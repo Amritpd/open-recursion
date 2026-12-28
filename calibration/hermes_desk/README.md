@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Human–AI Epistemic Coevolution · PARALLAX-046](p046/README.md)
+preregisters a proposed three-arm human study of unaided transfer and
+retention. The package contains synthetic checks only.
+
 [Ontological rupture · PARALLAX-045](p045/README.md)
 found that the six roles solved **15 of 108** mirrored pairs from raw records. All 15 involved
 ambiguous or conflicting evidence. No role selected a memory rule.
