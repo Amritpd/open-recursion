@@ -37,20 +37,20 @@ theorem upper (a b c l r t d : ℝ) (hl : l ≤ t) (hr : t ≤ r)
 
 theorem box (a b c l r t d : ℝ) (hl : l ≤ t) (hr : t ≤ r)
     (left : |q a b c l| ≤ d) (right : |q a b c r| ≤ d)
-    (vertex : (2*a*l+b)*(2*a*r+b) < 0 → |4*a*c-b^2| ≤ 4*|a|*d) :
+    (vertex : (2*a*l+b)*(2*a*r+b) < 0 → |4*a*c-b^2| ≤ 4 * |a| * d) :
     |q a b c t| ≤ d := by
   rw [abs_le] at left right ⊢
   constructor
   · have neg (x : ℝ) : q (-a) (-b) (-c) x = -q a b c x := by unfold q; ring
     have H : q (-a) (-b) (-c) t ≤ d := by
-      apply upper _ _ _ _ _ _ _ hl hr (by rw [neg]; linarith) (by rw [neg]; linarith)
+      apply upper (-a) (-b) (-c) l r t d hl hr (by rw [neg]; linarith) (by rw [neg]; linarith)
       intro ha h₁ h₂
       have v := vertex (mul_neg_of_neg_of_pos (by linarith) (by linarith))
       rw [abs_le, abs_of_pos (show 0 < a by linarith)] at v
       linarith
     rw [neg] at H
     linarith
-  · apply upper _ _ _ _ _ _ _ hl hr left.2 right.2
+  · apply upper a b c l r t d hl hr left.2 right.2
     intro ha h₁ h₂
     have v := vertex (mul_neg_of_pos_of_neg h₁ h₂)
     rw [abs_le, abs_of_neg ha] at v
