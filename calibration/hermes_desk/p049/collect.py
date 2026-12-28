@@ -28,7 +28,7 @@ def collect(server, weights, folder):
                 item, = result["choices"]
                 answer = item["message"]["content"]
                 if (result["model"] != model or item["finish_reason"] != "stop"
-                        or answer not in p.ANSWERS):
+                        or answer not in ("0", "1")):
                     raise ValueError("unexpected completion")
                 usage = result["usage"]
                 rows.append((case, answer, usage["prompt_tokens"] + usage["completion_tokens"]))

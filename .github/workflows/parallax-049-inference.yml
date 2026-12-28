@@ -2,7 +2,7 @@ name: parallax-049-inference
 
 on:
   pull_request:
-    types: [opened]
+    types: [synchronize]
     paths:
       - '.github/workflows/parallax-049-inference.yml'
 

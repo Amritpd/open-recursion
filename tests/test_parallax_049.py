@@ -105,3 +105,22 @@ def test_no_private_failure_output(tmp_path, monkeypatch):
     assert json.loads((tmp_path/"failure.json").read_text()) == dict(
         stage="request", category="RuntimeError", completed=0)
     assert not (tmp_path/"aggregate.json").exists()
+
+
+def test_whole_transport(tmp_path, monkeypatch):
+    root = score.HERE.parents[2]
+    a, b = [yaml.safe_load((root/f"prereg/PRE-{i}.yaml").read_text()) for i in (5749, 6749)]
+    for field in ("evaluation_data_sha256", "metrics", "analysis_plan", "stop_conditions"):
+        assert a[field] == b[field]
+    cases = iter(p.panel())
+    monkeypatch.setattr(collect, "inference", lambda *a: nullcontext("local"))
+    def send(url, model, messages, grammar):
+        c = next(cases)
+        assert model == p.MODELS[c.seat] and messages == p.messages(c) and grammar == p.GRAMMAR
+        return dict(model=model, choices=[dict(message=dict(content=p.solve(c)), finish_reason="stop")],
+                    usage=dict(prompt_tokens=49, completion_tokens=1))
+    monkeypatch.setattr(collect, "request", send)
+    monkeypatch.setattr(score, "release", lambda rows: score.pool(rows)[0])
+    collect.collect(None, None, tmp_path)
+    assert json.loads((tmp_path/"aggregate.json").read_text()) == score.pool(fixture())[0]
+    assert next(cases, None) is None
