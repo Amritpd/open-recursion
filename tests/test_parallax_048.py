@@ -131,3 +131,32 @@ def test_private_recount():
     report = s.release(rows, len(calls))
     assert report == s.pool(rows, p.CALLS)
     assert set(report) == {"graphs", "calls", "tokens", "banks"}
+
+
+def test_switched_graphs_cancel_endpoint_only_predictions():
+    # Every start-goal combination appears with each truth value on a switch.
+    sessions = fixture()
+    for idx, session in enumerate(sessions):
+        rows = []
+        for r in session.rows:
+            scores = "".join(str((ord(a) + ord(b)) % 4) for a in r.graph.starts
+                             for b in r.graph.goals)
+            rows.append(replace(r, scores=scores))
+        sessions[idx] = replace(session, rows=tuple(rows))
+    report = s.pool(sessions, p.CALLS)
+    for bank in report["banks"].values():
+        for group in ("all", "unbuilt"):
+            assert bank[group]["wins"] == bank[group]["losses"]
+            assert bank[group]["perfect"] == bank[group]["reversed"]
+
+
+def test_extra_fields_and_booleans_rejected():
+    from calibration.hermes_desk.p048.published import propositions
+
+    report = s.pool(fixture(), p.CALLS)
+    assert ".supports" in list(propositions(report))[-1]
+    with pytest.raises(ValueError):
+        list(propositions(dict(report, rows=[])))
+    report["banks"]["4"]["all"]["perfect"] = True
+    with pytest.raises(ValueError):
+        list(propositions(report))

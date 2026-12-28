@@ -72,3 +72,56 @@ implication and shortcut bounds. Before release it also recomputes 68
 counts from temporary anonymous graphs, ratings and routes by native
 evaluation. Only pooled counts leave the runner. These checks cannot
 authenticate model responses or recover discarded observations.
+
+## Results
+
+[Reported result](../../../results/RES-4748.yaml) · [Counts](pooled.json) · [Hosted run](https://github.com/DeepNeuron/open-recursion/actions/runs/52199873110) · [One-time collector workflow](https://github.com/DeepNeuron/open-recursion/blob/a0d069334e2d32df12ce4b2c2d836f8a232f91ba/.github/workflows/parallax-048-inference.yml)
+
+**H-4748 was refuted on this panel.** The roles called every query
+possible. They classified 288/288 reachable and 0/288 unreachable queries
+correctly. Every pair tied even before thresholding. This implies equal
+ratings within each pair. The margins cannot tell us whether all pairs
+received the same digit.
+
+| Steps | Graphs | Count | All four right | All four wrong | Wins | Ties | Losses |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2 | All | 72 | 0 | 0 | 0 | 144 | 0 |
+| 2 | No route built | 40 | 0 | 0 | 0 | 80 | 0 |
+| 4 | All | 72 | 0 | 0 | 0 | 144 | 0 |
+| 4 | No route built | 68 | 0 | 0 | 0 | 136 | 0 |
+
+The primary subsets required at least 3 perfect graphs out of 40 and
+5 out of 68 to exceed the fair-bit reference. Both also failed the
+strict comparisons with reversals and ranking losses.
+
+Each graph contributes two starts. The table below groups each start
+by its own construction attempts. A zero here can coexist with a valid
+construction from the other start on that graph.
+
+| Steps | Valid attempts | Starts | Possible right | Impossible right | Both right | Both wrong | W / T / L |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2 | 0/2 | 109 | 109 | 0 | 0 | 0 | 0 / 109 / 0 |
+| 2 | 1/2 | 17 | 17 | 0 | 0 | 0 | 0 / 17 / 0 |
+| 2 | 2/2 | 18 | 18 | 0 | 0 | 0 | 0 / 18 / 0 |
+| 4 | 0/2 | 140 | 140 | 0 | 0 | 0 | 0 / 140 / 0 |
+| 4 | 1/2 | 4 | 4 | 0 | 0 | 0 | 0 / 4 / 0 |
+| 4 | 2/2 | 0 | 0 | 0 | 0 | 0 | 0 / 0 / 0 |
+
+There were 53/288 valid attempts at two steps and 4/288 at four. Each
+start has one valid answer among 4 or 64 strings respectively. Uniform
+guessing would yield 72 and 4.5 valid attempts in expectation. Construction
+hits alone therefore offer weak evidence of a learned routing procedure.
+The run used 142,916 tokens in 1,152 calls.
+
+Even on the 18 starts where **both** attempts succeeded, the role gave
+the impossible goal the same rating as the possible one. Changing the
+cutoff alone cannot split a tie. A useful next experiment would test
+obvious one-step cases, reverse the rating scale and compare direct
+yes/no answers before drawing conclusions about recognition. Those
+controls were outside this run. These results leave Ryan's maze findings
+untouched.
+
+[Published.lean](Published.lean) proves the exact-witness equivalence and
+checks aggregate consistency and the decision against [published.py](published.py).
+The one-time collection trigger was retired after the run. The private
+recount and public checks use different inputs and serve different purposes.
