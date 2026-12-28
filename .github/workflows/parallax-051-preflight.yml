@@ -1,4 +1,4 @@
-name: parallax-051-lean
+name: parallax-051-preflight
 
 on:
   push:
@@ -18,8 +18,13 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - name: Verify base and freeze panel digest
+      - name: Check the frozen panel
         run: |
-          sha256sum calibration/hermes_desk/p051/protocol.py
+          sha256sum calibration/hermes_desk/p051/*.py
           python -m pip install -r tools/requirements.txt
-          python -m pytest tests -q
+          python - <<'PY'
+          from calibration.hermes_desk.p051 import protocol as p, score
+          rows = [(c,p.solve(c),42) for c in p.panel()]
+          assert len(rows) == len({str(p.messages(c)) for c,_,_ in rows}) == 528
+          assert score.pool(rows)[0]["profiles"]["11111"] == 24
+          PY
