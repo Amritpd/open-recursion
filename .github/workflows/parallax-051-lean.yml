@@ -35,6 +35,6 @@ jobs:
       - name: Check conditional competence invariants
         run: |
           python -m pip install -r tools/requirements.txt
-          sha256sum calibration/hermes_desk/p051/*.py calibration/hermes_desk/p051/*.lean calibration/hermes_desk/{collect,benchmark}.py calibration/hermes_desk/p047/teachback/collect.py
+          sha256sum tests/test_parallax_051.py hypotheses/H-5751.yaml prereg/PRE-5751.yaml calibration/hermes_desk/p051/*.py calibration/hermes_desk/p051/*.lean calibration/hermes_desk/{collect,benchmark}.py calibration/hermes_desk/p047/teachback/collect.py
           lean -j1 -DwarningAsError=true calibration/hermes_desk/p051/Conditional.lean
           python -m pytest tests/test_parallax_051.py -q

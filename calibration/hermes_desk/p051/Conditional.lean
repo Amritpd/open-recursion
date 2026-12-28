@@ -29,10 +29,12 @@ def selective (a b c d : Bool) := a ≠ c ∧ b ≠ d ∧ a = b ∧ c = d
 theorem polarity (a b c d : Bool) : selective a b c d ↔
     (a = false ∧ b = false ∧ c = true ∧ d = true) ∨
     (a = true ∧ b = true ∧ c = false ∧ d = false) := by
+  unfold selective
   cases a <;> cases b <;> cases c <;> cases d <;> decide
 
 theorem oriented (a b c d : Bool) : (selective a b c d ∧ a = false) ↔
     [a,b,c,d] = [false,false,true,true] := by
+  unfold selective
   cases a <;> cases b <;> cases c <;> cases d <;> decide
 
 abbrev Bits := List Bool

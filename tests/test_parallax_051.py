@@ -15,6 +15,9 @@ def fixture(fn=p.solve):
 
 
 def test_frozen_panel():
+    root = score.HERE.parents[2]
+    pre = yaml.safe_load((root/"prereg/PRE-5751.yaml").read_text())
+    assert pre["evaluation_data_sha256"] == hashlib.sha256((score.HERE/"protocol.py").read_bytes()).hexdigest()
     cases = list(p.panel())
     assert cases == list(p.panel()) and len(set(cases)) == len(cases) == 528
     assert len({json.dumps(p.messages(c)) for c in cases}) == 528
