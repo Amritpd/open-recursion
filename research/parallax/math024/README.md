@@ -56,7 +56,9 @@ tree with its full cubic decoder recovers the logical bits exactly.
 
 In the explicit family of §6 the variance is at least $5/36$, the
 degree is $9h$ and the maximum influence is at most $1/(6h^2)$ for
-odd $h$. Its ratio stays bounded away from zero. No counterexample
+odd $h$. **At least $8/9$ of the loop score lies on degrees 6 to 9.**
+This share tends to $1/(4\sinh(1/4))$, about 98.97%. High degrees
+still matter for boundedness. The ratio stays bounded away from zero. No counterexample
 or general lower bound follows.
 
 ## Verification
@@ -65,6 +67,7 @@ From the repository root, with assertions enabled and Python 3.12,
 
 ~~~sh
 python3 research/parallax/math024/audit.py | diff -u research/parallax/math024/panel.json -
+python3 research/parallax/math024/wave.py  # h, variance, band share, squared error, peak influence
 python3 -m pytest tests/test_parallax_math024.py -q
 bash research/parallax/math024/check-lean.sh /path/to/clean/mathlib4
 ~~~
@@ -79,8 +82,8 @@ three factors each contributing at most one half in norm.
 [Transport.lean](Transport.lean) covers the cubic cancellation,
 odd-part and averaging algebra, general finite tensor contraction,
 iteration, survival, weighted aggregation, ratio arithmetic and
-the last moment implication. The [workflow](../../../.github/workflows/parallax-math024-lean.yml)
-pins Lean and Mathlib 4.19.0 and checks 17 declarations. The partition
+the moment and low-band implications. The [workflow](../../../.github/workflows/parallax-math024-lean.yml)
+pins Lean and Mathlib 4.19.0 and checks 20 declarations. The partition
 generator's completeness, Walsh interpretation, construction of the
 tensor network, logical substitution, degree and influence derivation,
 optimality, analytic estimates and end-to-end reduction remain written

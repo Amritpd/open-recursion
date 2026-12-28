@@ -125,3 +125,17 @@ def test_pair_masking_control():
     f = tuple(a.sign(x, 0)*a.sign(x, 2) for x in range(16))
     assert a.hidden(f) and a.classify(f) == (2, 2, 4096, True)
     assert a.walsh([f[j] for j in a.ROLES]) == {3: 64}
+
+
+def test_low_band_on_odd_waves():
+    from fractions import Fraction as Q
+
+    spec = importlib.util.spec_from_file_location('interaction_wave', ROOT/'wave.py')
+    wave = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(wave)
+    for h in (1, 3, 5, 7, 9, 15, 21):
+        v, share, err, peak = wave.layers(h)
+        assert v >= Q(5, 36) and peak <= Q(1, 6*h*h)
+        assert v*(1-share) <= err <= Q(5, 324)
+        assert Q(8, 9) <= share <= 1
+    assert Q(98972511, 10**8) < share < Q(98972513, 10**8)

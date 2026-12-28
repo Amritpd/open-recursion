@@ -104,3 +104,27 @@ end Hidden
 #print axioms Hidden.anchor
 #print axioms Hidden.ratio
 #print axioms Hidden.wave
+
+namespace Hidden
+
+/-- Pointwise error of the linear surrogate on the nonnegative half.
+    The signed inequalities come from the sine addition and Taylor bounds. -/
+theorem residual (f y z : ℝ) (hf : f ≤ y) (hy : y ≤ z)
+    (hs : z-f ≤ z^3/6) : 36*(f-y)^2 ≤ z^6 := by
+  have h : 6*(y-f) ≤ z^3 := by linarith
+  nlinarith [mul_self_le_mul_self (by linarith : 0 ≤ 6*(y-f)) h]
+
+theorem sixth (n : ℝ) (hn : 1 ≤ n) :
+    15*n^3 - 30*n^2 + 16*n ≤ 15*n^3 := by
+  nlinarith
+
+/-- P is the squared norm of the low-degree projection. -/
+theorem band (W P err sixthMoment : ℝ) (hw : 5/36 ≤ W)
+    (fit : W-P ≤ err) (mse : 36*err ≤ sixthMoment)
+    (moment : sixthMoment ≤ 5/9) : 8*W ≤ 9*P := by
+  linarith
+
+end Hidden
+#print axioms Hidden.residual
+#print axioms Hidden.sixth
+#print axioms Hidden.band

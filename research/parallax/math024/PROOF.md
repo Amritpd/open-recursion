@@ -240,6 +240,57 @@ three while the total degree grows. A fixed total degree with
 nonvanishing variance and vanishing peak influence is excluded already
 by the [published preprint bound](https://hexagonmath.org/2612.03302v1).
 
+### How low is the Fourier order?
+
+For these same waves, **at least $8/9$ of variance lies on physical
+degrees 6 through 9**, uniformly in $h$. The limiting fraction is
+$1/(4\sinh(1/4))$, about 98.97%. These terms also reverse perfectly,
+so this is their fraction of the loop score.
+
+In fact, one logical input expands onto three active trees with two
+or three sites per tree. All other nonzero logical masks have at least
+three inputs by oddness and therefore physical degree at least 18.
+There is no cancellation across logical masks. Hence the requested
+band mass $P$ equals the logical linear mass. Its terms involve six
+leaves, with possible additional switches. Conditional on the
+switches each term uses three winners and three losers.
+
+Set $y=hu$. For $y\ge0$,
+$$
+0\le y-\sin z\le z-\sin z\le z^3/6.
+$$
+The first inequality follows by iterating the sine addition formula
+to get $|\sin(h\theta)|\le h|\sin\theta|$. The last follows by
+integrating $1-\cos t\le t^2/2$. Use oddness on the negative half.
+Counting even multiplicities gives sixth moment
+$15n^3-30n^2+16n\le15n^3$ for the raw sum. Hence
+$$
+W-P\le\mathbb E(f-y)^2\le\mathbb E z^6/36
+\le(2/\sqrt3)^6\frac{15}{64\cdot36}=\frac5{324}\le W/9 .
+$$
+The first inequality is optimality of orthogonal projection.
+In particular, the linear surrogate need not stay in the unit box.
+Simply discarding the high degrees does not produce an admissible
+bounded low-degree counterexample.
+
+For the limit, the same moment bound and
+$|\arcsin u-u|\le |u|^3$ on this interval (integrate the derivative)
+give $\|f-\sin y\|_2=O(h^{-2})$. By symmetry,
+$P=4(\mathbb E[yf])^2$ since $\mathbb E y^2=1/4$.
+The characteristic function of $y$ is
+$\phi_h(t)=\cos(t/(2h))^{h^2}$. Thus
+$$
+W=(1-\phi_h(2))/2+o(1)\to (1-e^{-1/2})/2,
+\quad
+\mathbb E[yf]=-\phi_h'(1)+o(1)\to e^{-1/8}/4.
+$$
+The limits follow directly from the expansion of cosine at zero and
+the derivative of this finite product. Dividing gives the stated limit
+of $P/W$. The [exploratory calculation](wave.py) uses exact rational
+arithmetic on Hamming layers. For $h=21$ it gives $P/W$ between
+0.98972511 and 0.98972513 and $W$ about 0.19685. These checks were
+added after the registered panel.
+
 ## 7. Adversarial checks and open question
 
 The [registered panel](../../../prereg/PRE-3524.yaml) tests all sign
