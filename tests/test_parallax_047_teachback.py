@@ -82,3 +82,20 @@ def test_transport_and_failure(tmp_path, monkeypatch):
     assert len(json.loads((tmp_path/"cards.json").read_text())) == 6
     pre = yaml.safe_load((Path(p.__file__).parents[4]/"prereg/PRE-6747.yaml").read_text())
     assert hashlib.sha256(Path(p.__file__).read_bytes()).hexdigest() == pre["evaluation_data_sha256"]
+
+
+def test_published():
+    from calibration.hermes_desk.p047.teachback.published import replay
+    folder = Path(p.__file__).parent
+    data = json.loads((folder/"pooled.json").read_text())
+    root = folder.parents[3]
+    result = yaml.safe_load((root/"results/RES-6747.yaml").read_text())
+    verdict = list(replay(data))[-2]
+    assert result["prereg"] == "PRE-6747"
+    assert result["outcome"] == ("supports" if "= true " in verdict else "refutes")
+    for item in result["reproduction"]["artifacts"]:
+        assert hashlib.sha256((root/item["path"]).read_bytes()).hexdigest() == item["sha256"]
+    for patch in ({"calls": 209}, {"gain": data["gain"]+1}, {"lessons": []},
+                  {"changed": True}, {"tokens": 0}):
+        with pytest.raises(ValueError):
+            list(replay({**data, **patch}))
