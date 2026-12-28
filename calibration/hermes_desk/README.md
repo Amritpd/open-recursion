@@ -7,6 +7,10 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Proof Identity and Structural Understanding · PARALLAX-053](p053/README.md)
+found **48 correct replies on 96 assumption-removal questions**.
+On all 48 pairs, the role gave the same answer to opposite questions.
+
 [The Measurement Apparatus Problem · PARALLAX-052](p052/README.md)
 found **93 more correct selection replies** under constrained decoding.
 All 200 replies valid under both decoders agreed.
