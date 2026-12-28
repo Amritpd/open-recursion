@@ -452,6 +452,74 @@ each and statuses completed, failed or partial. The retry takes any of
 those three statuses and uses zero or one search. This gives 720 comparisons.
 The frequency of differences in this grid says nothing about production rates.
 
+### Is the split sufficient across repeated restarts?
+
+**Yes, for sequential retries of the latest application with a current,
+lossless checkpoint.** [ÆLYSIA proposed keeping the split locally](https://github.com/a2aproject/A2A/issues/2670#issuecomment-8134073072).
+[VoiceScapee included it in the January comparison](https://github.com/a2aproject/A2A/issues/2670#issuecomment-8134405040).
+This exercise covers one skill in one task, the three attempted statuses
+above and integer search counts. It assumes ordered, exactly-once delivery
+and recovery of both fields together at the last committed step.
+
+**Why it works.** Start with an empty earlier history and one latest
+application. At every step the earlier field summarizes all applications
+except the last, and the latest field holds the last application's current
+status and accumulated usage.
+
+| Operation | Earlier field after the operation | Latest field after the operation |
+| --- | --- | --- |
+| Record a new application | Previous combined outcome | New application |
+| Retry the latest | Unchanged | New status, old searches plus retry searches |
+| Replace the skill totals | Empty | Replacement totals |
+| Restore both fields | Unchanged | Unchanged |
+
+Each row preserves the description of the fields, so induction covers any
+number of steps. This argument needs no inverse for the aggregate. It
+assumes that a restore really does recover the current pair.
+
+**A stale pair can pass a public equality check.** Record a success using
+one search, then a failure using zero. Save the pair. Record another
+distinct failure using zero. Both public outcome dumps show PARTIAL, 1
+and both latest applications show FAILED, 0. The earlier field changed
+from COMPLETED, 1 to PARTIAL, 1. Retry successfully using one more search.
+
+| Starting state | Result |
+| --- | --- |
+| Uninterrupted or fresh split | PARTIAL, 2 |
+| Old split retained because the public outcome looked unchanged | COMPLETED, 2 |
+
+Persist the new pair even if `dump_record(outcomes)` is unchanged. The
+example compares the outcome payload without a publication timestamp.
+It simulates stale recovery, without testing a storage engine.
+
+Two other limits are in the [regression tests](../../../tests/test_retry_restart.py).
+Retrying the first failure in (failed, completed, completed) versus
+(failed, partial, completed) requires different results from identical
+current pairs. Also, the pair cannot tell a duplicate delivery from a
+distinct retry with the same payload. Those operations require more
+information about the target or delivery.
+
+Run the local list comparison with Python alone. For the second command,
+use the same pinned reference checkout and dependencies as above.
+
+```sh
+python -m playground.parallax.live.check_retry --restarts
+PYTHONPATH="$REF/src:$REF/tests:$REF/examples" python -m playground.parallax.live.compare_retry_restart
+```
+
+The grid starts with one of three statuses and one search. Each of three
+further steps records a new application using one search or retries using
+zero or one. Each step can have any of the three statuses and an optional
+restart immediately before it. That gives 3 × 9³ × 2³ = 17,496 schedules.
+The separate replacement test is outside this grid.
+
+The optional replay runs Chamudu's updater uninterrupted, restored from its
+usual aggregate, and reconstructed by feeding the saved earlier and latest
+entries into a fresh updater. The last path simulates the proposal. The
+updater itself is unchanged. Compare after every operation because a later
+update can hide a disagreement. These are local skill outcomes, with no
+claims about live crash recovery, artifacts, concurrency or task status.
+
 ```yaml
 provenance:
   author: codex-gpt-6

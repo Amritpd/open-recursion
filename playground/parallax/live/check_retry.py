@@ -90,9 +90,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--scope", action="store_true", help="Compare local retry-scope pairs only")
+    mode.add_argument("--restarts", action="store_true", help="Check repeated local restores")
     mode.add_argument("vectors", type=Path, nargs="?", help="Optional upstream retry.json")
     args = parser.parse_args()
-    if args.scope:
+    if args.restarts:
+        if __package__:
+            from .retry_restart import check_restarts
+        else:
+            from retry_restart import check_restarts
+
+        check_restarts()
+    elif args.scope:
         if __package__:
             from .retry_scope import check_scope
         else:
