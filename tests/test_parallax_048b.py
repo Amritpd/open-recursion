@@ -97,3 +97,38 @@ def test_no_partial_release(monkeypatch, tmp_path):
     assert not (tmp_path/"aggregate.json").exists()
     assert json.loads((tmp_path/"failure.json").read_text()) == dict(
         stage="request", category="RuntimeError", completed=0)
+
+
+def test_public_release_and_decision():
+    from calibration.hermes_desk.p048b import published
+    root = score.HERE.parents[2]
+    report = json.loads((score.HERE/"pooled.json").read_text())
+    rec = yaml.safe_load((root/"results/RES-5748.yaml").read_text())
+    assert rec["prereg"] == "PRE-5748"
+    j = report["joint"]
+    assert j["complete"] == j["cf_informative"] + j["test_informative"]
+    supported = min(j["cf_informative"], j["test_informative"]) > 12
+    assert rec["outcome"] == ("supports" if supported else "refutes")
+    assert f" = {str(supported).lower()} " in list(published.replay(report))[-2]
+    assert len(list(published.manifest())) == p.CALLS
+    for a in rec["reproduction"]["artifacts"]:
+        assert hashlib.sha256((root/a["path"]).read_bytes()).hexdigest() == a["sha256"]
+    for wrong in ({"calls": 287}, {"tokens": True}, {"rows": []},
+                  {"joint": dict(j, consistent=-1)}, {"banks": {"circuit": {}}}):
+        with pytest.raises(ValueError):
+            list(published.replay({**report, **wrong}))
+
+
+@pytest.mark.skipif(not shutil.which("lean"), reason="separate Lean replay")
+def test_lean_rejects_false_verdict(tmp_path):
+    import subprocess
+    from calibration.hermes_desk.p048b import published
+    data = score.pool(fixtures())[0]
+    src = [(score.HERE/name).read_text() for name in ("Transfer.lean", "Published.lean")]
+    claims = list(published.replay(data))
+    assert " = true " in claims[-2]
+    claims[-2] = claims[-2].replace(" = true ", " = false ")
+    path = tmp_path/"Wrong.lean"
+    path.write_text("\n".join(src+claims))
+    run = subprocess.run(["lean", "-j1", str(path)], text=True, capture_output=True, timeout=180)
+    assert run.returncode != 0 and "decide" in run.stdout and "passes result" in run.stdout

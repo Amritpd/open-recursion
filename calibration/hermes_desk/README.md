@@ -7,6 +7,11 @@ and missed six valid buys. More importantly, no agent changed its vote when
 the price changed. A numerical check using just the visible exchanges got
 **21 of 24** right.
 
+[Ontological Translation · PARALLAX-048B](p048b/README.md)
+reports **0 of 48** complete blocks across circuits, parallel
+valves and serial approvals. [Recognition vs Construction](p048/README.md)
+is the separate PARALLAX-048 maze study.
+
 [Reciprocal Epistemic Development · PARALLAX-047](p047/README.md)
 found that six roles solved **12 of 108** pairs with their revised note
 and **10** after a reset. An explicit correct rule solved **11**.
